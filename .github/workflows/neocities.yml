@@ -24,9 +24,12 @@ jobs:
           mkdir -p public/images
           curl -fsSL --retry 2 --max-time 40 -A 'Kozmonotizen/1.0 (https://github.com/ahmetbark/kozmonotizen-neocities)' https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG -o public/images/geographer.jpg
           file public/images/geographer.jpg | grep 'JPEG image data'
-          curl --max-time 25 -fsSL --retry 1 'https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/843,/0/default.jpg' -o public/images/27992.jpg && file public/images/27992.jpg | grep 'JPEG image data' || { rm -f public/images/27992.jpg; echo "Use museum link for 27992"; }
-          curl --max-time 25 -fsSL --retry 1 'https://www.artic.edu/iiif/2/6644829f-f292-c5c4-a73c-0356a6fdbf0d/full/843,/0/default.jpg' -o public/images/28560.jpg && file public/images/28560.jpg | grep 'JPEG image data' || { rm -f public/images/28560.jpg; echo "Use museum link for 28560"; }
-          curl --max-time 25 -fsSL --retry 1 'https://www.artic.edu/iiif/2/3c27b499-af56-f0d5-93b5-a7f2f1ad5813/full/843,/0/default.jpg' -o public/images/16568.jpg && file public/images/16568.jpg | grep 'JPEG image data' || { rm -f public/images/16568.jpg; echo "Use museum link for 16568"; }
+          curl -A 'Kozmonotizen/1.0 (Neocities)' --max-time 25 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg/960px-Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg' -o public/images/27992.jpg || curl --max-filesize 7500000 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/b/b7/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg' -o public/images/27992.jpg
+          file public/images/27992.jpg | grep 'JPEG image data'
+          curl -A 'Kozmonotizen/1.0 (Neocities)' --max-time 25 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Van_Gogh_-_The_Bedroom,_1889_Chicago.jpg/960px-Van_Gogh_-_The_Bedroom,_1889_Chicago.jpg' -o public/images/28560.jpg || curl --max-filesize 7500000 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/c/ce/Van_Gogh_-_The_Bedroom,_1889_Chicago.jpg' -o public/images/28560.jpg
+          file public/images/28560.jpg | grep 'JPEG image data'
+          curl -A 'Kozmonotizen/1.0 (Neocities)' --max-time 25 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg/960px-Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg' -o public/images/16568.jpg || curl --max-filesize 7500000 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/6/65/Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg' -o public/images/16568.jpg
+          file public/images/16568.jpg | grep 'JPEG image data'
       - name: Verify site and publish public files
         env:
           KEY: ${{ secrets.NEOCITIES_API_KEY }}
