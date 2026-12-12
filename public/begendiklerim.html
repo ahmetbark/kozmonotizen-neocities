@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beğendiklerim · kozmonotizen</title>
+<style>body{background:black;color:#d5a84b;font:17px Georgia,serif;display:grid;place-content:center;text-align:center;margin:0;min-height:100svh}a{color:inherit;text-underline-offset:4px}a:hover,a:focus-visible{color:#fff2bc}h1{font:italic 30px Georgia,serif;margin:1.6em 0}#lang{font:14px monospace}</style>
+<main><a id="lang" href="?lang=en">ENG</a><h1>Beğendiklerim</h1><a id="back" href="/">← Odaya dön</a></main>
+<script>
+const lang=new URLSearchParams(location.search).get('lang');
+let en=lang==='en';
+try{if(!lang)en=localStorage.getItem('language')==='en';localStorage.setItem('language',en?'en':'tr')}catch{}
+const t=(tr,eng)=>en?eng:tr;
+document.documentElement.lang=t('tr','en');
+const change=document.getElementById('lang');
+change.textContent=t('ENG','TR');
+change.setAttribute('aria-label',t('Switch to English','Türkçeye geç'));
+change.href='?lang='+t('en','tr');
+window.addEventListener('pageshow',e=>{if(e.persisted)location.replace(location.pathname)});
+document.querySelector('h1').textContent=t('Beğendiklerim','Favorites');
+document.title=t('Beğendiklerim','Favorites')+' · kozmonotizen';
+const back=document.getElementById('back');
+back.textContent=t('← Odaya dön','← Back to the study');
+back.href='/?lang='+document.documentElement.lang;
+</script></html>
