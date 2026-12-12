@@ -13,3 +13,11 @@ footer{gap:clamp(6px,2vw,24px);flex-wrap:wrap}
 
 
 body,button,a,dialog{ text-transform:lowercase }
+/* Magnifying Glass Tilted Left, Twemoji © Twitter and other contributors.
+   https://github.com/twitter/twemoji/blob/master/assets/svg/1f50d.svg
+   https://creativecommons.org/licenses/by/4.0/ — display size set to 32px. */
+@media (any-pointer: fine) {
+  :root { --lens: url("data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20fill%3D%22%239AAAB4%22%20d%3D%22M27.388%2024.642L24.56%2027.47l-4.95-4.95%202.828-2.828z%22%2F%3E%3Cpath%20fill%3D%22%2366757F%22%20d%3D%22M34.683%2029.11l-5.879-5.879c-.781-.781-2.047-.781-2.828%200l-2.828%202.828c-.781.781-.781%202.047%200%202.828l5.879%205.879c1.562%201.563%204.096%201.563%205.658%200%201.56-1.561%201.559-4.094-.002-5.656z%22%2F%3E%3Ccircle%20fill%3D%22%238899A6%22%20cx%3D%2213.586%22%20cy%3D%2213.669%22%20r%3D%2213.5%22%2F%3E%3Ccircle%20fill%3D%22%23BBDDF5%22%20cx%3D%2213.586%22%20cy%3D%2213.669%22%20r%3D%229.5%22%2F%3E%3C%2Fsvg%3E") 12 12; }
+  html, body, body *, dialog::backdrop { cursor: var(--lens), auto; }
+  a, button, button *, section button, #lang { cursor: var(--lens), pointer; }
+}
