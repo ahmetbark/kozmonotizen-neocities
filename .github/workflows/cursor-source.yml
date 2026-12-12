@@ -15,7 +15,8 @@ jobs:
               file sample
               wc -c sample
               sha256sum sample
-              convert 'sample[0]' -sample '300x300>' png32:preview.png
+              python -m pip install -q pillow
+              python -c "from PIL import Image; im=Image.open('sample');print('sample:',im.getbbox(),im.getpixel((0,0)));im.resize((260,260),0).save('preview.png')"
               base64 -w 2000 preview.png | sed 's/^/PREVIEW /'
               break
             fi
