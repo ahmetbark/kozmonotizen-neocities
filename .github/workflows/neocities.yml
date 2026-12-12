@@ -2,7 +2,7 @@ name: Neocities
 on:
   push:
     branches: [main]
-    paths: ['public/**', '.github/workflows/neocities.yml']
+    paths: ['public/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,13 +18,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Retrieve public site assets for embedding
+      - name: Verify site and publish public files
+        env:
+          KEY: ${{ secrets.NEOCITIES_API_KEY }}
         run: |
-          set -eu
-          curl -fsSL 'https://i.pinimg.com/originals/f8/39/ff/f839ff0f8f70a134a404b8bf51d33405.jpg' -o cat.jpg
-          curl -fsSL 'https://i.pinimg.com/originals/92/8c/14/928c14bad5bbc258894b050af1e17ba8.gif' -o fire.gif
-          test "$(wc -c < cat.jpg)" = 19321
-          test "$(wc -c < fire.gif)" = 69064
-          for img in cat.jpg fire.gif; do
-            base64 -w 2048 "$img" | sed "s/^/SOURCE-$img /"
-          done
+          set -euo pipefail
+          : "${KEY:?Set NEOCITIES_API_KEY in repository secrets}"
+          api() {
+            curl --fail-with-body --silent --show-error --max-time 120 -H "Authorization: Bearer $KEY" "https://neocities.org/api/$1" "${@:2}"
+          }
+          api info | jq -e '.result == "success" and .info.sitename == "kozmonotizen"' >/dev/null
+          echo "Verified kozmonotizen.neocities.org"
+          [[ -d public && ! -L public ]] || exit 0
+          cd public
+          args=()
+          while IFS= read -r -d '' file; do
+            path=${file#./}
+            [[ "$path" =~ ^[[:alnum:]_./\ -]+$ ]] || { echo 'Unsupported filename'; exit 1; }
+            args+=(-F "$path=@$file")
+          done < <(find . -type f ! -path '*/.*' -print0)
+          if (( ${#args[@]} )); then
+            api upload "${args[@]}" | jq -e '.result == "success"'
+          fi
