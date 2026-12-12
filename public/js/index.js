@@ -1,22 +1,22 @@
-// Johannes Vermeer, The Geographer (1669), public domain. https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG
+// johannes vermeer, the geographer (1669), public domain. https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG
 const rooms=[
 ['pencere',4,17,19,53,'https://en.wikipedia.org/wiki/Special:Random'],
-['kitaplık',38,10,17,18,'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">Goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">Letterboxd</a></p>'],
-['coğrafyacı',34,31,19,34,'<p>Ben Ahmet. Burası internetteki çalışma odam.</p><p>Kitaplıkta okuduklarım ve izlediklerim, masada projelerim var. Pencere İngilizce Vikipedi’de rastgele bir maddeye açılıyor.</p>'],
-['Projeler',23,70,36,22,'<p><a href="https://wanderrealm.vercel.app/">Wanderrealm</a> · fotoğrafla şehir keşfi</p>'],
-['Sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?lang='+document.documentElement.lang+'">Beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?lang='+document.documentElement.lang+'">Yaptıklarım</a></p>'],
+['kitaplık',38,10,17,18,'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>'],
+['coğrafyacı',34,31,19,34,'<p>ben ahmet. Burası internetteki çalışma odam.</p><p>kitaplıkta okuduklarım ve izlediklerim, masada projelerim var. pencere ingilizce vikipedi’de rastgele bir maddeye açılıyor.</p>'],
+['projeler',23,70,36,22,'<p><a href="https://wanderrealm.vercel.app/">wanderrealm</a> · fotoğrafla şehir keşfi</p>'],
+['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
 ];
 const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
 if(en){
  document.title='kozmonotizen • study';
- area.setAttribute('aria-label','Study');
- area.querySelector('img').alt='Johannes Vermeer, The Geographer, 1669';
- $('nav').setAttribute('aria-label','Categories');
+ area.setAttribute('aria-label','study');
+ area.querySelector('img').alt='johannes vermeer, the geographer, 1669';
+ $('nav').setAttribute('aria-label','categories');
  $('dialog button').textContent='close ×';
  $('#hint').textContent='show objects';
- const names=['window','bookshelf','geographer','Projects','Art'];
- rooms[2][5]='<p>I’m Ahmet. This is my study on the web.</p><p>The bookshelf holds my reading and film diaries. My projects are on the desk. The window opens a random article on English Wikipedia.</p>';
- const words=[['fotoğrafla şehir keşfi','explore cities through photography'],['Beğendiklerim','Favorites'],['Yaptıklarım','My work'],['Coğrafyacı','The Geographer'],['Tablonun renkli aslı','Original painting in color'],['kamu malı','public domain'],['Oda fikri','Room inspired by'],[' sitesinden esinlendi','']];
+ const names=['window','bookshelf','geographer','projects','art'];
+ rooms[2][5]='<p>i’m ahmet. this is my study on the web.</p><p>the bookshelf holds my reading and film diaries. my projects are on the desk. the window opens a random article on english wikipedia.</p>';
+ const words=[['fotoğrafla şehir keşfi','explore cities through photography'],['beğendiklerim','favorites'],['yaptıklarım','my work'],['coğrafyacı','the geographer'],['Tablonun renkli aslı','Original painting in color'],['kamu malı','public domain'],['Oda fikri','Room inspired by'],[' sitesinden esinlendi','']];
  rooms.forEach((r,i)=>{r[0]=names[i];for(const [a,b] of words)r[5]=r[5].replace(a,b)});
  document.querySelectorAll('[data-room]').forEach(b=>b.textContent=names[b.dataset.room]);
 }
@@ -40,5 +40,5 @@ rooms.forEach(([name,x,y,w,h],i)=>{
 });
 $('#hint').onclick=function(){let on=area.classList.toggle('show');this.setAttribute('aria-pressed',on);this.textContent=on?t('nesneleri gizle','hide objects'):t('nesneleri göster','show objects')};
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' UTC'}
+function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' utc'}
 clock();setInterval(clock,1000)

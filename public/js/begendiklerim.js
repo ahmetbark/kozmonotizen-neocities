@@ -1,5 +1,5 @@
-document.querySelector('h1').textContent=t('Beğendiklerim','Favorites');
-document.title=t('Beğendiklerim','Favorites')+' · kozmonotizen';
+document.querySelector('h1').textContent=t('beğendiklerim','favorites');
+document.title=t('beğendiklerim','favorites')+' · kozmonotizen';
 const back=document.getElementById('back');
-back.textContent=t('← Odaya dön','← Back to the study');
+back.textContent=t('← odaya dön','← back to the study');
 back.href='/?lang='+document.documentElement.lang;

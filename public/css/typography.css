@@ -11,3 +11,5 @@ footer{gap:clamp(6px,2vw,24px);flex-wrap:wrap}
 
 @media(max-width:520px){header{font-size:23px}section span{font-size:16px}footer,#lang{font-size:17px}#lang{right:0}}
 
+
+body,button,a,dialog{ text-transform:lowercase }
