@@ -1,0 +1,22 @@
+name: Check cursor source
+on:
+  push:
+    paths: ['.github/workflows/cursor-source.yml']
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check original formats of the supplied Pinterest image
+        run: |
+          set -eu
+          for ext in webp png gif jpg; do
+            if curl --max-time 12 -fsSL "https://i.pinimg.com/originals/0e/b3/d1/0eb3d19691037c7a4c2d305a9f8715ce.$ext" -o sample; then
+              file sample
+              wc -c sample
+              sha256sum sample
+              convert 'sample[0]' -sample '300x300>' png32:preview.png
+              base64 -w 2000 preview.png | sed 's/^/PREVIEW /'
+              break
+            fi
+          done
