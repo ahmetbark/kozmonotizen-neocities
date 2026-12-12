@@ -1,23 +1,23 @@
 *{box-sizing:border-box}
-body{margin:0;background:#050202;color:#ff5858}
+body{margin:0;background:#050202;color:#d6cfc4}
 main{width:min(1100px,92vw);margin:auto;padding:24px 0 48px}
 header,footer,nav,figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 header,footer{border-bottom:1px solid #752222;padding:10px 0}
 footer{border-top:1px solid #752222;border-bottom:none;justify-content:center;margin-top:50px}
 a,button{color:inherit;text-underline-offset:4px}
-a:hover,button:hover,:focus-visible{color:#fff1db}
+header a:is(:hover,:focus-visible),footer a:is(:hover,:focus-visible),nav button:is(:hover,:focus-visible){background:#813036;color:#fff6ec}
 h1{text-align:center;letter-spacing:.12em;margin:38px 0 16px}
-nav{justify-content:center;flex-wrap:wrap;margin-bottom:38px;color:#d78d82;font-size:20px}
+nav{justify-content:center;flex-wrap:wrap;margin-bottom:38px;color:#d6cfc4;font-size:20px}
 button{background:none;border:1px solid #823535;padding:4px 18px;font:inherit;cursor:pointer}
-button[aria-pressed=true]{background:#ff5858;color:black}
+button[aria-pressed=true]{background:#70252c;color:#fff6ec}
 #gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 38px;align-items:end}
 figure{margin:0}
 figure a{display:block}
 img{display:block;width:100%;max-height:52vh;object-fit:contain;object-position:bottom}
-figure a:hover img{outline:1px solid #ff5858;outline-offset:5px}
+figure a:hover img{outline:1px solid #a63d40;outline-offset:5px}
 figcaption{margin-top:14px;border-top:1px solid #722;padding-top:8px}
-small,time{color:#d69d91;font-size:19px}
-.slot{display:grid;place-items:center;aspect-ratio:5/3;border:1px dashed #7c3434;color:#b84b4b;font-size:48px}
+small,time{color:#d6cfc4;font-size:19px}
+.slot{display:grid;place-items:center;aspect-ratio:5/3;border:1px dashed #7c3434;color:#d6cfc4;font-size:48px}
 #gallery[data-kind=heykel] .slot{aspect-ratio:1/1}
 #gallery[data-kind=muzik]{grid-template-columns:1fr;gap:0}
 .track{display:flex;gap:24px;padding:18px 0;border-bottom:1px dotted #8f3535}
