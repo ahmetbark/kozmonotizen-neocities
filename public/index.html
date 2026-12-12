@@ -32,6 +32,7 @@ nav{display:flex;gap:2em;justify-content:center;margin:.45rem auto}
 nav button{letter-spacing:.08em;text-underline-offset:5px}
 nav button:hover,nav button:focus-visible{color:#fff2bc;text-shadow:0 0 9px #ffb42b}
 @media(prefers-reduced-motion:reduce){#glow{transition:none}}
+summary{cursor:pointer;font-size:1.12em}summary:hover,summary:focus-visible{color:#fff2bc}details+details{margin-top:1em}details p{padding-left:1em}
 </style>
 <main>
 <header id="caption">kozmonotizen</header>
@@ -44,15 +45,15 @@ nav button:hover,nav button:focus-visible{color:#fff2bc;text-shadow:0 0 9px #ffb
 <dialog><form method="dialog"><button>kapat ×</button></form><article></article></dialog>
 <script>
 const rooms=[
-['pencere',4,17,19,53,'<p><a href="https://apod.nasa.gov/apod/astropix.html">Günün gökyüzü fotoğrafı</a></p><p><a href="https://stellarium-web.org/">Stellarium’da göğe bak</a></p>'],
+['pencere',4,17,19,53,'https://tr.wikipedia.org/wiki/Special:Random'],
 ['kitaplık',38,10,17,18,'<p><a href="https://www.marxists.org/turkce/">Marksist İnternet Arşivi</a></p><p><a href="https://www.gutenberg.org/">Project Gutenberg</a></p><p><a href="https://plato.stanford.edu/">Stanford Felsefe Ansiklopedisi</a></p>'],
-['coğrafyacı',34,31,19,34,'<p>Ben Ahmet. Burası internetteki çalışma odam.</p><p>Kitaplıkta siyaset ve felsefe, masada projelerim var. Pencereden bakarsan her gün başka bir gökyüzü görürsün.</p>'],
-['Projeler',23,70,36,22,'<p><a href="https://github.com/ahmetbark/wanderrealm">Wanderrealm</a> · fotoğrafla şehir keşfi</p><p><a href="https://github.com/ahmetbark/istanbul-kutuphane-etkinlik-haritasi">İstanbul kütüphane etkinlik haritası</a></p><p><a href="https://github.com/ahmetbark">GitHub arşivi</a></p>'],
-['Sanat',76,15,20,34,'<p><a href="https://www.rijksmuseum.nl/en/collection/SK-C-5">Rembrandt · Gece Devriyesi</a></p><p><a href="https://www.moma.org/collection/works/79802">Van Gogh · Yıldızlı Gece</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG">Vermeer · Coğrafyacı</a></p>'],
+['coğrafyacı',34,31,19,34,'<p>Ben Ahmet. Burası internetteki çalışma odam.</p><p>Kitaplıkta siyaset ve felsefe, masada projelerim var. Pencere her tıklamada rastgele bir Vikipedi maddesine açılıyor.</p>'],
+['Projeler',23,70,36,22,'<p><a href="https://wanderrealm.vercel.app/">Wanderrealm</a> · fotoğrafla şehir keşfi</p><p><a href="https://github.com/ahmetbark/istanbul-kutuphane-etkinlik-haritasi">İstanbul kütüphane etkinlik haritası</a></p><p><a href="https://github.com/ahmetbark">GitHub arşivi</a></p>'],
+['Sanat',76,15,20,34,'<details name="sanat" open><summary>Beğendiklerim</summary><p><a href="https://www.rijksmuseum.nl/en/collection/SK-C-5">Rembrandt · Gece Devriyesi</a></p><p><a href="https://www.moma.org/collection/works/79802">Van Gogh · Yıldızlı Gece</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG">Vermeer · Coğrafyacı</a></p></details><details name="sanat"><summary>Yaptıklarım</summary><p>Henüz eser eklenmedi.</p></details>'],
 ['künye',0,0,0,0,'<p>Johannes Vermeer, <i>Coğrafyacı</i>, 1669. Städel Museum, Frankfurt.</p><p><a href="https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG">Tablonun renkli aslı</a> · kamu malı</p><p>Oda fikri <a href="https://shpeck.neocities.org/main2">shpeck’s shack</a> sitesinden esinlendi.</p>']
 ];
 const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
-function openRoom(i){$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.showModal()}
+function openRoom(i){if(i===0){location.assign(rooms[i][5]);return}$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.showModal()}
 const glow=area.querySelector('img').cloneNode(false);
 glow.id='glow';glow.alt='';area.append(glow);
 function light(b){
