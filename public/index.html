@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#d5a84b;min-height:100svh;display:grid;place-items:center;font:16px Georgia,serif}
-main{width:min(100vw,116svh,1150px);text-align:center}
+main{width:min(100vw,108svh,1150px);text-align:center}
 header,footer{height:3rem;display:flex;align-items:center;justify-content:center;gap:1.6em}
 header{letter-spacing:.17em;font-size:17px}
 section{position:relative;aspect-ratio:1.5;overflow:hidden;isolation:isolate}
@@ -24,12 +24,21 @@ h1{font:italic 24px Georgia;margin:0 0 1em}
 p{margin:.65em 0}
 @media(pointer:coarse){section span{opacity:1;font-size:11px;padding:2px}footer button{display:none}}
 @media(max-aspect-ratio:4/5){section{aspect-ratio:1.1}img{height:125%;top:-5%}section button{top:calc(12% + var(--y)*.734)}}
+#glow{opacity:0;filter:grayscale(1) contrast(1.24) sepia(1) saturate(2.4) brightness(1.55);transition:opacity .16s}
+#glow.lit{opacity:1}
+section button{touch-action:manipulation}
+section button:hover span,section button:focus-visible span{color:#fff3bd;box-shadow:0 0 12px #ffc34a75;transform:translate(-50%,60%)}
+nav{display:flex;gap:2em;justify-content:center;margin:.45rem auto}
+nav button{letter-spacing:.08em;text-underline-offset:5px}
+nav button:hover,nav button:focus-visible{color:#fff2bc;text-shadow:0 0 9px #ffb42b}
+@media(prefers-reduced-motion:reduce){#glow{transition:none}}
 </style>
 <main>
 <header id="caption">kozmonotizen</header>
 <section aria-label="Çalışma odası">
 <img src="astronomer.jpg" alt="Johannes Vermeer, Astronom, 1668">
 </section>
+<nav aria-label="Kategoriler"><button data-room="4">Projeler</button><button data-room="5">Sanat</button></nav>
 <footer><time></time><button id="hint" aria-pressed="false">nesneleri göster</button><button id="credit">künye</button></footer>
 </main>
 <dialog><form method="dialog"><button>kapat ×</button></form><article></article></dialog>
@@ -39,17 +48,31 @@ const rooms=[
 ['gök küresi',25,47,19,30,'<p><a href="https://eyes.nasa.gov/apps/solar-system/">Güneş Sistemi’ni dolaş</a></p><p><a href="https://earth.nullschool.net/">Dünya üzerindeki rüzgârları izle</a></p>'],
 ['kitaplık',26,9,28,22,'<p><a href="https://www.marxists.org/turkce/">Marksist İnternet Arşivi</a></p><p><a href="https://www.gutenberg.org/">Project Gutenberg</a></p><p><a href="https://plato.stanford.edu/">Stanford Felsefe Ansiklopedisi</a></p>'],
 ['astronom',61,29,17,32,'<p>Ben Ahmet. Burası internetteki çalışma odam.</p><p>Kitaplıkta siyaset ve felsefe, masada projelerim var. Pencereden bakarsan her gün başka bir gökyüzü görürsün.</p>'],
-['defter',44,76,22,14,'<p><a href="https://github.com/ahmetbark/wanderrealm">Wanderrealm</a> · fotoğrafla şehir keşfi</p><p><a href="https://github.com/ahmetbark/istanbul-kutuphane-etkinlik-haritasi">İstanbul kütüphane etkinlik haritası</a></p><p><a href="https://github.com/ahmetbark">GitHub arşivi</a></p>'],
-['tablo',81,5,15,28,'<p>Johannes Vermeer, <i>Astronom</i>, 1668. Louvre, Paris.</p><p><a href="https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg">Tablonun renkli aslı</a> · kamu malı</p><p>Oda fikri <a href="https://shpeck.neocities.org/main2">shpeck’s shack</a> sitesinden esinlendi.</p>']
+['Projeler',44,76,22,14,'<p><a href="https://github.com/ahmetbark/wanderrealm">Wanderrealm</a> · fotoğrafla şehir keşfi</p><p><a href="https://github.com/ahmetbark/istanbul-kutuphane-etkinlik-haritasi">İstanbul kütüphane etkinlik haritası</a></p><p><a href="https://github.com/ahmetbark">GitHub arşivi</a></p>'],
+['Sanat',81,5,15,28,'<p><a href="https://www.rijksmuseum.nl/en/collection/SK-C-5">Rembrandt · Gece Devriyesi</a></p><p><a href="https://www.moma.org/collection/works/79802">Van Gogh · Yıldızlı Gece</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg">Vermeer · Astronom</a></p>'],
+['künye',0,0,0,0,'<p>Johannes Vermeer, <i>Astronom</i>, 1668. Louvre, Paris.</p><p><a href="https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg">Tablonun renkli aslı</a> · kamu malı</p><p>Oda fikri <a href="https://shpeck.neocities.org/main2">shpeck’s shack</a> sitesinden esinlendi.</p>']
 ];
 const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
 function openRoom(i){$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.showModal()}
-rooms.forEach(([name,x,y,w,h],i)=>{
+const glow=area.querySelector('img').cloneNode(false);
+glow.id='glow';glow.alt='';area.append(glow);
+function light(b){
+ const r=b.getBoundingClientRect(),g=glow.getBoundingClientRect();
+ glow.style.maskImage='radial-gradient(ellipse '+r.width*.78+'px '+r.height*.78+'px at '+(r.left-g.left+r.width/2)+'px '+(r.top-g.top+r.height/2)+'px, black 28%,transparent 100%)';
+ glow.classList.add('lit')
+}
+function dim(){glow.classList.remove('lit')}
+function wire(el,b,i){
+ el.onpointerenter=el.onfocus=()=>light(b);
+ el.onpointerleave=el.onblur=dim;
+ el.onclick=()=>{dim();openRoom(i)}
+}
+rooms.slice(0,6).forEach(([name,x,y,w,h],i)=>{
  const b=document.createElement('button');b.style.cssText='--x:'+x+'%;--y:'+y+'%;--w:'+w+'%;--h:'+h+'%';
- b.innerHTML='<span>'+name+'</span>';b.onclick=()=>openRoom(i);area.append(b)
+ b.innerHTML='<span>'+name+'</span>';area.append(b);wire(b,b,i);const link=document.querySelector('[data-room="'+i+'"]');if(link)wire(link,b,i)
 });
 $('#hint').onclick=function(){let on=area.classList.toggle('show');this.setAttribute('aria-pressed',on);this.textContent=on?'nesneleri gizle':'nesneleri göster'};
-$('#credit').onclick=()=>openRoom(5);
+$('#credit').onclick=()=>openRoom(6);
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 function clock(){$('time').textContent=new Date().toISOString().slice(11,19)+' UTC'}
 clock();setInterval(clock,1000)
