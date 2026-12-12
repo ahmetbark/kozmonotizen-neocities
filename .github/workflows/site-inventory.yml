@@ -27,4 +27,15 @@ jobs:
             curl --fail-with-body --silent --show-error --max-time 120 -H "Authorization: Bearer $KEY" "https://neocities.org/api/$1" "${@:2}"
           }
           api info | jq -e '.result == "success" and .info.sitename == "kozmonotizen"' >/dev/null
+          api list > "$RUNNER_TEMP/list.json"
+          check() {
+            jq -e --arg p "$1" --arg h "$2" '.files | any(.path == $p and .is_directory == false and .sha1_hash == $h)' "$RUNNER_TEMP/list.json" >/dev/null
+          }
+          check images/geographer.jpg 33b9ef4789f038ad9144fd262d150140ddcdbcc2
+          check geographer.jpg 33b9ef4789f038ad9144fd262d150140ddcdbcc2
+          check fire.gif f8f97aa930e6323ddf5c4fa06e77d0cf8b64bc3e
+          check neko.gif 702b32bfc7961dcab8b041e510cfbff872976b90
+          check astronomer.jpg dfc5de3cd562461bf87ea42b0a9518b7af32db57
+          if grep -RE 'astronomer\.jpg|neko\.gif|fire\.gif|["'\'']/??geographer\.jpg' public; then exit 1; fi
+          api delete -d 'filenames[]=geographer.jpg' -d 'filenames[]=neko.gif' -d 'filenames[]=fire.gif' -d 'filenames[]=astronomer.jpg' | jq -e '.result == "success"'
           api list | jq -r '.files[] | select(.is_directory==false) | "SITEFILE \(.path) \(.size) \(.sha1_hash)"'
