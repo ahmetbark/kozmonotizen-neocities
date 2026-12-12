@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+/* Afterglow CRT, adapted from https://github.com/HauntedCrusader/afterglow-crt
+MIT License
+
+Copyright (c) 2026 HauntedCrusader
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/* BASE ================================================= */
+:root{
+    --crt-flicker-speed: 3.5s;
+
+    --crt-warp-x: 1.0015;
+    --crt-warp-y: 0.9985;
+    --crt-warp-speed: 6s;
+
+    --crt-breath-brightness: 1.04;
+    --crt-breath-speed: 8s;
+
+    --crt-scanline-dark: .18;
+    --crt-scanline-light: .02;
+    --crt-scanline-opacity: .9;
+    --crt-scanline-size: 2px;
+
+    --crt-beam-height: 140px;
+    --crt-beam-blur: 6px;
+    --crt-beam-speed: 9.5s;
+    --crt-beam-opacity: .6;
+
+    --crt-ghost-opacity: .04;
+    --crt-ghost-blur: 2px;
+
+    --crt-overscan: -3px;
+}
+
+
+.screen {
+position: fixed;
+inset: var(--crt-overscan);
+pointer-events: none;
+z-index:3;
+
+box-shadow:
+    inset 0 0 80px rgba(0,0,0,1),
+    inset 0 0 140px rgba(0,0,0,.8);
+
+
+}
+
+/* Scanlines */
+.screen::before {
+content: "";
+position: absolute;
+inset: 0;
+pointer-events: none;
+z-index: 4;
+
+background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,var(--crt-scanline-dark)) 0px,
+    rgba(0,0,0,var(--crt-scanline-dark)) var(--crt-scanline-size),
+    rgba(0,0,0,var(--crt-scanline-light)) var(--crt-scanline-size),
+    rgba(0,0,0,var(--crt-scanline-light)) calc(var(--crt-scanline-size) * 2)
+);
+
+opacity: var(--crt-scanline-opacity);
+mix-blend-mode: multiply;
+}
+
+/* Vidro */
+.screen::after {
+content: "";
+position: absolute;
+inset: 0;
+pointer-events: none;
+z-index: 5;
+
+background: radial-gradient(
+    ellipse at center,
+    rgba(255,255,255,.13) 0%,
+    rgba(255,255,255,.06) 30%,
+    rgba(0,0,0,.55) 90%,
+    rgba(0,0,0,.92) 100%
+);
+}
+
+/* Feixe */
+.screen .beam {
+position: absolute;
+left: 0;
+width: 100%;
+z-index: 3;
+pointer-events: none;
+
+background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255,255,255,.05) 40%,
+    rgba(255,255,255,.18) 50%,
+    rgba(255,255,255,.05) 60%,
+    transparent 100%
+);
+
+height: var(--crt-beam-height);
+filter: blur(var(--crt-beam-blur));
+opacity: var(--crt-beam-opacity);
+animation: beamDrop var(--crt-beam-speed) cubic-bezier(.25,.1,.25,1) infinite;
+}
+
+
+@keyframes beamDrop {
+
+0% { top: -160px; opacity: 0; }
+
+15% { opacity: .6; }
+
+48% {
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: .4;
+}
+
+58% {
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 1;
+}
+
+70% { opacity: 0; }
+
+100% {
+    top: 55%;
+    opacity: 0;
+}
+}
+.screen{box-shadow:inset 0 0 5vmin #0007;--crt-scanline-dark:.24;--crt-beam-speed:14s;--crt-overscan:0px}
+.screen::after{opacity:.21}
+.screen .beam{filter:blur(6px) opacity(.26)}
+@media(prefers-reduced-motion:reduce){.screen .beam{display:none}}
+body,button,a,section span,footer,dialog,dialog button,h1,#lang,header{font-family:'VT323',monospace;font-weight:400;font-style:normal}
+body,dialog,nav button{font-size:23px}
+header,h1{font-size:32px}
+header{letter-spacing:.09em}
+footer,dialog button,#lang,section span,#crt{font-size:20px}
+footer{gap:clamp(6px,2vw,24px);flex-wrap:wrap}
+#crt{display:inline-block;background:none;border:0;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:5px}
+#crt:hover,#crt:focus-visible{color:#ffd1ce}
+main>#crt{display:block;margin:2rem auto 0}
+html:has(.screen:not([hidden])) main{text-shadow:0 0 7px #ff20205c}
+@media(max-width:520px){header{font-size:23px}section span{font-size:16px}footer,#crt,#lang{font-size:17px}#lang{right:0}}
