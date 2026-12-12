@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+body,button,a,section span,footer,dialog,dialog button,h1,#lang,header{font-family:'VT323',monospace;font-weight:400;font-style:normal}
+body,dialog,nav button{font-size:23px}
+header,h1{font-size:32px}
+header{letter-spacing:.09em}
+footer,dialog button,#lang,section span{font-size:20px}
+footer{gap:clamp(6px,2vw,24px);flex-wrap:wrap}
+
+
+
+
+@media(max-width:520px){header{font-size:23px}section span{font-size:16px}footer,#lang{font-size:17px}#lang{right:0}}
+

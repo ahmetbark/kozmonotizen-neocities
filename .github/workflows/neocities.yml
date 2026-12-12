@@ -46,3 +46,12 @@ jobs:
           if (( ${#args[@]} )); then
             api upload "${args[@]}" | jq -e '.result == "success"'
           fi
+
+          # Retire only the two obsolete CRT resources after successful upload.
+          api list > "$RUNNER_TEMP/site.json"
+          for old in css/crt.css js/crt.js; do
+            if jq -e --arg p "$old" '.files | any(.path == $p and .is_directory == false)' "$RUNNER_TEMP/site.json" >/dev/null; then
+              api delete -d "filenames[]=$old" | jq -e '.result == "success"'
+            fi
+          done
+          api list | jq -e '.files | all(.path != "css/crt.css" and .path != "js/crt.js")'
