@@ -3,88 +3,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kozmonotizen</title>
+<!--
+Neko animated.gif — CompuHacker, BSD 3-Clause
+https://commons.wikimedia.org/wiki/File:Neko_animated.gif
+Copyright © The author Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+  1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+  2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+  3. Neither the name of The author nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+This software is provided by The author and contributors "as is" and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed.
+In no event shall The author and contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
+
+Fire-animation.gif — Nevit, public domain
+https://commons.wikimedia.org/wiki/File:Fire-animation.gif
+-->
 <style>
-body{margin:0;background:black;display:grid;place-items:center;min-height:100vh;min-height:100svh}
-canvas{width:min(98vw,96vh,576px);image-rendering:pixelated}
+body{margin:0;min-height:100vh;min-height:100svh;background:black;display:grid;place-items:center}
+main{width:min(94vmin,480px);aspect-ratio:1;position:relative;display:grid;place-items:center;isolation:isolate;image-rendering:pixelated;background:black}
+img{width:53.333%;height:auto;image-rendering:pixelated}
+i{position:absolute;inset:0;transform:rotate(var(--angle));pointer-events:none;mix-blend-mode:screen}
+b{display:block;height:20%;background:url("https://upload.wikimedia.org/wikipedia/commons/3/36/Fire-animation.gif") repeat-x center/20% 100%}
 </style>
-<canvas width="144" height="144" role="img" aria-label="Alevli krom çerçeveden bakan piksel kedi"></canvas>
-<script>
-const c=document.querySelector('canvas').getContext('2d');
-function box(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
-function poly(k,...p){
- for(let y=0;y<144;y++){
- let xs=[];
- for(let i=0;i<p.length;i+=2){
- let j=(i+2)%p.length,a=p[i+1],b=p[j+1];
- if((a<=y)!=(b<=y))xs.push(Math.round(p[i]+(p[j]-p[i])*(y-a)/(b-a)))
- }
- xs.sort((a,b)=>a-b);
- for(let i=0;i<xs.length;i+=2)box(xs[i],y,xs[i+1]-xs[i]+1,1,k)
- }}
-function both(fn){fn();c.save();c.translate(144,0);c.scale(-1,1);fn();c.restore()}
-const ink='#160f23',white='#fff7df',shade='#d6bbbd',fur='#797187',dark='#423c58',pink='#ff91a1';
-function cat(blink){
- both(()=>{
- poly(ink,33,90,37,77,34,77,39,66,37,49,39,39,45,41,60,50,66,49,75,49,75,116,42,116,48,105,38,102,41,100,33,96,37,95);
- poly(white,36,89,41,74,38,74,42,67,40,50,41,42,46,44,59,53,66,52,75,52,75,115,46,115,52,104,43,101,46,99,37,96,41,94);
- poly(shade,36,89,40,80,45,95,62,102,73,104,73,109,56,108,50,112,52,104,43,101,46,99,37,96,41,94);
- poly(fur,41,43,59,53,66,52,73,52,73,67,68,63,62,70,48,75,41,83,39,74,42,67);
- poly(dark,43,47,56,57,44,68);
- poly(pink,44,50,54,58,46,64);
- poly('#ffced1',45,54,50,58,46,59);
- poly(dark,57,54,61,53,64,63);
- poly(dark,67,52,72,52,70,61);
- poly(white,62,77,70,63,74,63,74,89);
- box(45,85,9,3,pink);
- if(!blink){
- poly(ink,46,75,49,70,54,68,60,68,64,72,65,79,62,84,58,85,51,85,47,82);
- box(49,74,13,7,'#21718a');box(51,80,10,3,'#74efef');box(54,82,5,1,'#deffff');
- box(51,71,10,8,ink);box(53,79,6,2,ink);
- box(50,71,5,5,'white');box(55,72,1,3,'white');box(59,78,2,2,'white')
- }else{box(48,77,16,3,ink);box(50,75,12,2,ink)}
- 
- box(58,88,2,1,fur);box(55,91,2,1,fur);
- for(let i=0;i<17;i++){box(32+i,87+(i>>3),1,1,ink);box(34+i,95-(i>>2),1,1,ink)}
- });
- both(()=>{box(64,91,5,2,ink);box(68,90,3,2,ink);box(70,88,2,3,ink);box(63,89,2,3,ink)});
- poly(ink,67,84,76,84,72,90,71,90);box(69,85,6,2,pink);
-}
-function paws(){
- both(()=>{
- poly(ink,43,117,43,110,46,105,51,103,58,103,63,106,65,111,65,117,61,122,48,122);
- poly(shade,45,116,45,110,49,106,58,105,62,108,63,116,60,120,49,120);
- poly(white,45,114,45,110,49,106,58,105,62,108,63,114,60,117,48,117);
- for(let x of [50,57]){box(x,113,2,6,fur);box(x+1,112,1,1,fur)}
- })
-}
-const fire=['#000','#000','#76000a','#b60009','#ec1602','#ff4400','#ff7400','#ffa600','#ffde17','#fff477','#fffec2'];
-function render(t){
- box(0,0,144,144,'#000');
- const {sin,cos,hypot}=Math;
- for(let y=0;y<137;y++)for(let x=5;x<139;x++){
- const dx=Math.max(0,Math.abs(x-71.5)-44),dy=Math.max(0,Math.abs(y-72)-44);
- if(!dx&&!dy)continue;
- let a=x+2*sin(y*.35+t)+1.5*cos(y*.19+t*.9+x*.23),b=y+t*5;
- let n=sin(a*.66+b*.15)+.65*sin(a*.32-b*.12)+.48*cos(a*1.34+b*.32)+.35*sin(x*2.3+y*.8+t);
- let d=hypot(dx,dy*(y<72?.58:1.35));
- let f=Math.floor(11-d*.94+n*(1.1+d*.18));
- if(f>1)box(x,y,1,1,fire[Math.min(10,f)])
- }
- for(let i=0;i<46;i++){
- let y=122-((i*29+t*7)%119),x=10+(i*31%122)+Math.round(2*sin(i+t));
- if(x<25||x>118||y<24)box(x,y|0,1,2,i%3?'#ff5400':'#ffdb20')
- }
- ;['#3a1423','#fff9ca','#9091ae','#49425d','#edefff','#211729','#080613'].forEach((k,i)=>box(26+i,26+i,92-i*2,92-i*2,k));
- for(let [x,y] of [[40,38],[62,41],[97,46],[37,59],[105,88],[85,38],[95,101]]){
- let l=sin(t+x)>.1?2:1;box(x-l,y,2*l+1,1,'#aaa3ed');box(x,y-l,1,2*l+1,'#fff')
- }
- cat(t%27>26);box(32,111,80,1,ink);
- ['#211729','#edefff','#49425d','#9091ae','#fff9ca','#3a1423'].forEach((k,i)=>box(32,112+i,80,1,k));
- paws()
-}
-render(0);
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- let frame=0;setInterval(()=>{if(!document.hidden)render(++frame*.5)},85)
-}
-</script>
+<main>
+<img src="https://upload.wikimedia.org/wikipedia/commons/5/52/Neko_animated.gif" width="32" height="32" alt="Alevli çerçevenin içindeki Neko">
+<i style="--angle:0deg"><b></b></i>
+<i style="--angle:90deg"><b></b></i>
+<i style="--angle:180deg"><b></b></i>
+<i style="--angle:270deg"><b></b></i>
+</main>
 </html>
