@@ -292,3 +292,7 @@ footer{gap:clamp(6px,2vw,24px);flex-wrap:wrap}
 main>#crt{display:block;margin:2rem auto 0}
 html:has(.screen:not([hidden])) main{text-shadow:0 0 7px #ff20205c}
 @media(max-width:520px){header{font-size:23px}section span{font-size:16px}footer,#crt,#lang{font-size:17px}#lang{right:0}}
+
+/* Preserve the black background and red lettering. */
+.screen::after,body::after{display:none}
+.screen{box-shadow:none;mix-blend-mode:soft-light}
