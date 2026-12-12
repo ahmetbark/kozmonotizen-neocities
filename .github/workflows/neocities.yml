@@ -52,11 +52,3 @@ jobs:
           if (( ${#args[@]} )); then
             api upload "${args[@]}" | jq -e '.result == "success"'
           fi
-
-          api list > "$RUNNER_TEMP/rollback.json"
-          for page in sanat/boya.html sanat/heykel.html sanat/muzik.html; do
-            if jq -e --arg p "$page" '.files | any(.path == $p and .is_directory == false)' "$RUNNER_TEMP/rollback.json" >/dev/null; then
-              api delete -d "filenames[]=$page" | jq -e '.result == "success"'
-            fi
-          done
-          api list | jq -e '.files | all(.path != "sanat/boya.html" and .path != "sanat/heykel.html" and .path != "sanat/muzik.html")'
