@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
-body,button,a,section span,footer,dialog,dialog button,h1,#lang,header{font-family:'VT323',monospace;font-weight:400;font-style:normal}
+body,button,a,section span,footer,dialog,dialog button,h1,#lang,header{font-family:"Times New Roman",Times,serif;font-weight:400;font-style:normal}
 body,dialog,nav button{font-size:23px}
 header,h1{font-size:32px}
 header{letter-spacing:.09em}
