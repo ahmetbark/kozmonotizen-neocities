@@ -21,8 +21,9 @@ jobs:
       - name: Include the public domain Vermeer reproduction
         run: |
           set -eu
-          curl -fsSL --retry 2 --max-time 40 -A 'Kozmonotizen/1.0 (https://github.com/ahmetbark/kozmonotizen-neocities)' https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG -o public/geographer.jpg
-          file public/geographer.jpg | grep 'JPEG image data'
+          mkdir -p public/images
+          curl -fsSL --retry 2 --max-time 40 -A 'Kozmonotizen/1.0 (https://github.com/ahmetbark/kozmonotizen-neocities)' https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG -o public/images/geographer.jpg
+          file public/images/geographer.jpg | grep 'JPEG image data'
       - name: Verify site and publish public files
         env:
           KEY: ${{ secrets.NEOCITIES_API_KEY }}
