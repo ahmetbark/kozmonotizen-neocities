@@ -42,10 +42,11 @@ function cat(blink){
  box(51,71,10,8,ink);box(53,79,6,2,ink);
  box(50,71,5,5,'white');box(55,72,1,3,'white');box(59,78,2,2,'white')
  }else{box(48,77,16,3,ink);box(50,75,12,2,ink)}
- box(64,91,5,2,ink);box(68,90,3,2,ink);box(70,88,3,3,ink);box(63,89,2,3,ink);
+ 
  box(58,88,2,1,fur);box(55,91,2,1,fur);
  for(let i=0;i<17;i++){box(32+i,87+(i>>3),1,1,ink);box(34+i,95-(i>>2),1,1,ink)}
  });
+ both(()=>{box(64,91,5,2,ink);box(68,90,3,2,ink);box(70,88,2,3,ink);box(63,89,2,3,ink)});
  poly(ink,67,84,76,84,72,90,71,90);box(69,85,6,2,pink);
 }
 function paws(){
