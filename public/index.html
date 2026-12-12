@@ -10,7 +10,7 @@ main{width:min(100vw,108svh,1150px);text-align:center}
 header,footer{height:3rem;display:flex;align-items:center;justify-content:center;gap:1.6em}
 header{letter-spacing:.17em;font-size:17px}
 section{position:relative;aspect-ratio:1.5;overflow:hidden;isolation:isolate}
-img{position:absolute;left:0;top:-24%;width:100%;height:170.4%;pointer-events:none;filter:grayscale(1) contrast(1.55) sepia(1) saturate(2.8) brightness(.72);mask-image:radial-gradient(ellipse 61% 62% at 48% 51%,black 46%,transparent 96%)}
+img{position:absolute;left:0;top:-15%;width:100%;height:170.4%;pointer-events:none;filter:grayscale(1) contrast(1.55) sepia(1) saturate(2.8) brightness(.72);mask-image:radial-gradient(ellipse 61% 62% at 48% 51%,black 46%,transparent 96%)}
 button,a{color:inherit;font:inherit;cursor:pointer;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
 button:hover,a:hover,:focus-visible{color:#ffe7a4}
 section button{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:0}
@@ -23,7 +23,7 @@ dialog button{float:right;font:14px monospace}
 h1{font:italic 24px Georgia;margin:0 0 1em}
 p{margin:.65em 0}
 @media(pointer:coarse){section span{opacity:1;font-size:11px;padding:2px}footer button{display:none}}
-@media(max-aspect-ratio:4/5){section{aspect-ratio:1.1}img{height:125%;top:-5%}section button{top:calc(12% + var(--y)*.734)}}
+@media(max-aspect-ratio:4/5){section{aspect-ratio:1.1}img{height:125%;top:-5%}section button{top:calc(6% + var(--y)*.734)}}
 #glow{opacity:0;filter:grayscale(1) contrast(1.24) sepia(1) saturate(2.4) brightness(1.55);transition:opacity .16s}
 #glow.lit{opacity:1}
 section button{touch-action:manipulation}
@@ -36,7 +36,7 @@ nav button:hover,nav button:focus-visible{color:#fff2bc;text-shadow:0 0 9px #ffb
 <main>
 <header id="caption">kozmonotizen</header>
 <section aria-label="Çalışma odası">
-<img src="astronomer.jpg" alt="Johannes Vermeer, Astronom, 1668">
+<img src="geographer.jpg" alt="Johannes Vermeer, Coğrafyacı, 1669">
 </section>
 <nav aria-label="Kategoriler"><button data-room="4">Projeler</button><button data-room="5">Sanat</button></nav>
 <footer><time></time><button id="hint" aria-pressed="false">nesneleri göster</button><button id="credit">künye</button></footer>
@@ -44,13 +44,13 @@ nav button:hover,nav button:focus-visible{color:#fff2bc;text-shadow:0 0 9px #ffb
 <dialog><form method="dialog"><button>kapat ×</button></form><article></article></dialog>
 <script>
 const rooms=[
-['pencere',4,13,19,53,'<p><a href="https://apod.nasa.gov/apod/astropix.html">Günün gökyüzü fotoğrafı</a></p><p><a href="https://stellarium-web.org/">Stellarium’da göğe bak</a></p>'],
-['gök küresi',25,47,19,30,'<p><a href="https://eyes.nasa.gov/apps/solar-system/">Güneş Sistemi’ni dolaş</a></p><p><a href="https://earth.nullschool.net/">Dünya üzerindeki rüzgârları izle</a></p>'],
-['kitaplık',26,9,28,22,'<p><a href="https://www.marxists.org/turkce/">Marksist İnternet Arşivi</a></p><p><a href="https://www.gutenberg.org/">Project Gutenberg</a></p><p><a href="https://plato.stanford.edu/">Stanford Felsefe Ansiklopedisi</a></p>'],
-['astronom',61,29,17,32,'<p>Ben Ahmet. Burası internetteki çalışma odam.</p><p>Kitaplıkta siyaset ve felsefe, masada projelerim var. Pencereden bakarsan her gün başka bir gökyüzü görürsün.</p>'],
-['Projeler',44,76,22,14,'<p><a href="https://github.com/ahmetbark/wanderrealm">Wanderrealm</a> · fotoğrafla şehir keşfi</p><p><a href="https://github.com/ahmetbark/istanbul-kutuphane-etkinlik-haritasi">İstanbul kütüphane etkinlik haritası</a></p><p><a href="https://github.com/ahmetbark">GitHub arşivi</a></p>'],
-['Sanat',81,5,15,28,'<p><a href="https://www.rijksmuseum.nl/en/collection/SK-C-5">Rembrandt · Gece Devriyesi</a></p><p><a href="https://www.moma.org/collection/works/79802">Van Gogh · Yıldızlı Gece</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg">Vermeer · Astronom</a></p>'],
-['künye',0,0,0,0,'<p>Johannes Vermeer, <i>Astronom</i>, 1668. Louvre, Paris.</p><p><a href="https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg">Tablonun renkli aslı</a> · kamu malı</p><p>Oda fikri <a href="https://shpeck.neocities.org/main2">shpeck’s shack</a> sitesinden esinlendi.</p>']
+['pencere',4,17,19,53,'<p><a href="https://apod.nasa.gov/apod/astropix.html">Günün gökyüzü fotoğrafı</a></p><p><a href="https://stellarium-web.org/">Stellarium’da göğe bak</a></p>'],
+['yer küresi',56,8,16,24,'<p><a href="https://eyes.nasa.gov/apps/solar-system/">Güneş Sistemi’ni dolaş</a></p><p><a href="https://earth.nullschool.net/">Dünya üzerindeki rüzgârları izle</a></p>'],
+['kitaplık',38,10,17,18,'<p><a href="https://www.marxists.org/turkce/">Marksist İnternet Arşivi</a></p><p><a href="https://www.gutenberg.org/">Project Gutenberg</a></p><p><a href="https://plato.stanford.edu/">Stanford Felsefe Ansiklopedisi</a></p>'],
+['coğrafyacı',34,31,19,34,'<p>Ben Ahmet. Burası internetteki çalışma odam.</p><p>Kitaplıkta siyaset ve felsefe, masada projelerim var. Pencereden bakarsan her gün başka bir gökyüzü görürsün.</p>'],
+['Projeler',23,70,36,22,'<p><a href="https://github.com/ahmetbark/wanderrealm">Wanderrealm</a> · fotoğrafla şehir keşfi</p><p><a href="https://github.com/ahmetbark/istanbul-kutuphane-etkinlik-haritasi">İstanbul kütüphane etkinlik haritası</a></p><p><a href="https://github.com/ahmetbark">GitHub arşivi</a></p>'],
+['Sanat',76,15,20,34,'<p><a href="https://www.rijksmuseum.nl/en/collection/SK-C-5">Rembrandt · Gece Devriyesi</a></p><p><a href="https://www.moma.org/collection/works/79802">Van Gogh · Yıldızlı Gece</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG">Vermeer · Coğrafyacı</a></p>'],
+['künye',0,0,0,0,'<p>Johannes Vermeer, <i>Coğrafyacı</i>, 1669. Städel Museum, Frankfurt.</p><p><a href="https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG">Tablonun renkli aslı</a> · kamu malı</p><p>Oda fikri <a href="https://shpeck.neocities.org/main2">shpeck’s shack</a> sitesinden esinlendi.</p>']
 ];
 const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
 function openRoom(i){$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.showModal()}
