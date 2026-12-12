@@ -1,0 +1,42 @@
+name: Neocities
+on:
+  push:
+    branches: [main]
+    paths: ['public/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kozmonotizen-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify site and publish public files
+        env:
+          KEY: ${{ secrets.NEOCITIES_API_KEY }}
+        run: |
+          set -euo pipefail
+          : "${KEY:?Set NEOCITIES_API_KEY in repository secrets}"
+          api() {
+            curl --fail-with-body --silent --show-error --max-time 120 -H "Authorization: Bearer $KEY" "https://neocities.org/api/$1" "${@:2}"
+          }
+          api info | jq -e '.result == "success" and .info.sitename == "kozmonotizen"' >/dev/null
+          echo "Verified kozmonotizen.neocities.org"
+          [[ -d public && ! -L public ]] || exit 0
+          cd public
+          args=()
+          while IFS= read -r -d '' file; do
+            path=${file#./}
+            [[ "$path" =~ ^[[:alnum:]_./\ -]+$ ]] || { echo 'Unsupported filename'; exit 1; }
+            args+=(-F "$path=@$file")
+          done < <(find . -type f ! -path '*/.*' -print0)
+          if (( ${#args[@]} )); then
+            api upload "${args[@]}" | jq -e '.result == "success"'
+          fi
