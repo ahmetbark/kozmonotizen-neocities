@@ -20,11 +20,16 @@ jobs:
           persist-credentials: false
       - name: Check original image sources against attachment metadata
         run: |
-          for url in https://i.pinimg.com/originals/f8/39/ff/f839ff0f8f70a134a404b8bf51d33405.webp https://i.pinimg.com/originals/92/8c/14/928c14bad5bbc258894b050af1e17ba8.gif; do
-            if curl -fsSL --max-time 20 "$url" -o "$RUNNER_TEMP/${url##*/}"; then
-              file "$RUNNER_TEMP/${url##*/}"
-              wc -c "$RUNNER_TEMP/${url##*/}"
-            fi
+          for size in 236x 474x 564x 736x 1200x 280x 75x75_RS originals; do
+            for ext in webp jpg; do
+              url="https://i.pinimg.com/$size/f8/39/ff/f839ff0f8f70a134a404b8bf51d33405.$ext"
+              path="$RUNNER_TEMP/$size.$ext"
+              if curl -fLs --max-time 8 -H 'Accept: image/webp,image/*' "$url" -o "$path"; then
+                file "$path"
+                wc -c "$path"
+                sha256sum "$path"
+              fi
+            done
           done
       - name: Bundle original GIFs from Wikimedia Commons
         if: hashFiles('public/index.html') != ''
@@ -45,7 +50,7 @@ jobs:
           bundle 'https://upload.wikimedia.org/wikipedia/commons/5/52/Neko_animated.gif' 702b32bfc7961dcab8b041e510cfbff872976b90 neko.gif
           bundle 'https://upload.wikimedia.org/wikipedia/commons/3/36/Fire-animation.gif' f8f97aa930e6323ddf5c4fa06e77d0cf8b64bc3e fire.gif
       - name: Verify site and publish public files
-        if: github.event.head_commit.message != 'Verify original sources for supplied cat and flame files'
+        if: github.event.head_commit.message != 'Check available resolutions of the supplied WebP before deploying'
         env:
           KEY: ${{ secrets.NEOCITIES_API_KEY }}
         run: |
