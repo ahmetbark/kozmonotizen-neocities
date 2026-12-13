@@ -43,10 +43,10 @@ dialog p{margin:.45em 0}
 <script>
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=sitemap1&lang='+t('en','tr');
+$('#lang').href='?v=sixlinks&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 if(en)$('#painting').alt='jan brueghel & peter paul rubens · sight, 1617';
-const query='?v=sitemap1&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+const query='?v=sixlinks&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -59,10 +59,6 @@ const places=[
  [t('yaptıklarım','my work'),40,35,23,18,'/sanat/yaptiklarim.html'+query],
  [t('pencere','window'),26,21,13,37,openLandscape],
  [t('harita','map'),57,54,12,18,room+'harita'],
- [t('defter','notebook'),19,93,13,7,room+'defter'],
- [t('merak kabinesi','cabinet of curiosities'),0,23,8,42,room+'merak'],
- [t('ziyaretçi defteri','guestbook'),10,53,10,12,room+'ziyaret'],
- [t('görme duyusu','sight'),42,1,27,29,()=>show(t('görme duyusu','sight'),'<p>jan brueghel & peter paul rubens</p><p>1617 · museo del prado</p><a href="https://commons.wikimedia.org/wiki/File:Jan_Brueghel_I_%26_Peter_Paul_Rubens_-_Sight_(Museo_del_Prado).jpg">'+t('eseri incele','view artwork')+' ↗</a>')]
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
@@ -80,7 +76,7 @@ places.forEach(([name,x,y,w,h,target],i)=>{
  const spot=document.createElement('button'),link=document.createElement('button');
  spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
  spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
- area.append(spot);if(i<4)$('nav').append(link);
+ area.append(spot);$('nav').append(link);
  function clear(){light.style.opacity=0;link.classList.remove('active')}
  for(const b of [spot,link]){
  b.onpointerenter=b.onfocus=()=>{
