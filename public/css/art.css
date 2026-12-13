@@ -5,11 +5,11 @@ header,footer,nav,figcaption{display:flex;align-items:baseline;justify-content:s
 header,footer{border-bottom:1px solid #752222;padding:10px 0}
 footer{border-top:1px solid #752222;border-bottom:none;justify-content:center;margin-top:50px}
 a,button{color:inherit;text-underline-offset:4px}
-header a:is(:hover,:focus-visible),footer a:is(:hover,:focus-visible),nav button:is(:hover,:focus-visible){background:#813036;color:#fff6ec}
+header a:is(:hover,:focus-visible),footer a:is(:hover,:focus-visible),nav button:is(:hover,:focus-visible){color:#fff6ec}
 h1{text-align:center;letter-spacing:.12em;margin:38px 0 16px}
 nav{justify-content:center;flex-wrap:wrap;margin-bottom:38px;color:#d6cfc4;font-size:20px}
 button{background:none;border:1px solid #823535;padding:4px 18px;font:inherit;cursor:pointer}
-button[aria-pressed=true]{background:#70252c;color:#fff6ec}
+button[aria-pressed=true]{color:#fff6ec}
 #gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 38px;align-items:end}
 figure{margin:0}
 figure a{display:block}
