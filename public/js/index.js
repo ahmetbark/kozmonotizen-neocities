@@ -42,7 +42,7 @@ places.forEach(([name,x,y,w,h,target],i)=>{
  light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+15)/1.704)+'%,black 18%,transparent 100%)';
  light.style.opacity=1;link.classList.add('active')
  };
- hoverTargets.set(b,{showLight,clear});
+ hoverTargets.set(b,{showLight,clear,name});
  b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
  b.onpointerleave=e=>{if(e.pointerType!=='touch')clear()};
  b.onfocus=showLight;b.onblur=clear;
@@ -55,11 +55,14 @@ function point(touch){
  const x=touch.clientX,y=touch.clientY;
  finger.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
  const next=hoverTargets.get(document.elementFromPoint(x,y)?.closest('button'));
- if(next!==lit){lit?.clear();lit=next;lit?.showLight()}
+ if(next!==lit){lit?.clear();lit=next;lit?.showLight();finger.firstChild.textContent=lit?.name||""}
+ const label=finger.firstChild,edge=label.offsetWidth/2+6;
+ label.style.left=(28+Math.max(edge,Math.min(innerWidth-edge,x))-x)+"px";
+ label.style.bottom=y<84?"-78px":"100%";
 }
 function release(){
  if(!contact)return;
- finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
+ finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1||modal.open){release();return}

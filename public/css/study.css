@@ -156,3 +156,5 @@ section::before{animation:raster .6s steps(4) infinite}
  nav{margin:5px auto 0;gap:3px 12px}
  nav button{font-size:16px}
 }
+
+#finger span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;font-size:22px;line-height:1.3;text-shadow:0 1px 3px #000,0 0 7px #000,0 0 12px #000}
