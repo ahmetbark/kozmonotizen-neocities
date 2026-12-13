@@ -1,7 +1,7 @@
 const get=s=>document.querySelector(s),content=get('#content');
-get('#return').href='/?v=atlas86&lang='+document.documentElement.lang;
+get('#return').href='/?v=relief87&lang='+document.documentElement.lang;
 get('#return').textContent=t('← ana sayfa','← home');
-get('#lang').href='?v=atlas86&lang='+t('en','tr');
+get('#lang').href='?v=relief87&lang='+t('en','tr');
 document.body.classList.add('journey');
  document.title=(get('h1').textContent=t('gezdiğim yerler','my travels'))+' · kozmonotizen';
  const places=[
@@ -14,7 +14,7 @@ document.body.classList.add('journey');
  [35.1264,33.4299,t('kıbrıs','cyprus'),'bottom'],
  [36.8969,30.7133,'antalya','top']
  ];
- content.innerHTML='<div class="scroll-map"><svg aria-hidden="true" viewBox="0 0 827 735" preserveAspectRatio="none"><defs><clipPath id="rim"><polygon points="32,76 35,51 45,34 53,33 60,41 76,43 81,23 89,29 95,17 116,27 148,34 339,40 550,36 622,27 652,16 661,38 692,36 703,27 713,38 719,61 718,99 710,119 701,122 690,110 667,105 656,144 659,209 653,214 659,232 653,247 656,287 654,340 659,373 646,431 652,469 657,482 653,609 657,694 665,705 696,702 706,718 711,754 706,781 696,790 663,783 651,805 608,797 416,790 202,795 75,804 68,795 53,800 39,805 27,795 23,767 25,731 37,707 70,717 75,709 90,709 89,671 99,644 89,625 91,599 84,553 92,475 85,403 96,395 110,357 84,324 80,273 93,239 86,208 94,200 86,188 86,143 77,105 59,110 49,118 39,106"/></clipPath><filter id="paper-alpha" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.84 0 0 0 0 0 .78 0 0 0 0 0 .68 0 0 0 0 0 1 0"/></filter></defs><image clip-path="url(#rim)" href="/images/scroll.webp" width="735" height="827" transform="translate(0 735) rotate(-90)" filter="url(#paper-alpha)"/></svg><div id="map"></div></div><button id="reset">'+t('tümünü göster','show all')+'</button><div class="credit"><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://carto.com/attributions">© CARTO</a></div>';
+ content.innerHTML='<div class="scroll-map"><div id="map"></div></div><button id="reset">'+t('tümünü göster','show all')+'</button><div class="credit"><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain · NOAA · USGS · Copernicus EU-DEM</a></div>';
  const leaflet=document.createElement('script');leaflet.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
  leaflet.onerror=()=>get('#map').textContent=places.map(p=>p[2]).join(' · ');
  leaflet.onload=()=>{
@@ -23,21 +23,39 @@ document.body.classList.add('journey');
  let overview=true;
  function fit(){overview=true;map.fitBounds(bounds,{padding:[Math.max(43,map.getSize().x*.16),Math.max(42,map.getSize().y*.18)],animate:false})}
  fit();
- L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:12,opacity:.66}).addTo(map);
- if(typeof atlasShapes!=='undefined'){
- const renderer=L.canvas({padding:.25});
- const draw=(data,style)=>L.geoJSON(data,{renderer,interactive:false,smoothFactor:.18,lineJoin:'round',lineCap:'round',...style}).addTo(map);
- const land=draw(atlasShapes,{color:'#4e311e',weight:.72,opacity:.53,dashArray:'2 3',fill:true,fillColor:'#91592f',fillOpacity:.11});
- const wash=draw(shoreline,{color:'#613918',weight:4,opacity:.12});
- const edge=draw(shoreline,{color:'#452810',weight:1.15,opacity:.88});
- function ink(){
- const detail=map.getZoom()>8;
- land.setStyle({fillOpacity:detail?.02:.11,opacity:detail?.2:.53});
- wash.setStyle({opacity:detail?0:.12});
- edge.setStyle({opacity:detail?0:.88});
+ const base=map.createPane('fallback');base.style.zIndex=150;
+ if(typeof atlasShapes!=='undefined')L.geoJSON(atlasShapes,{pane:'fallback',interactive:false,stroke:false,fillColor:'#dcc09d',fillOpacity:1}).addTo(map);
+ const Relief=L.GridLayer.extend({
+ createTile({x,y,z},done){
+ const tile=document.createElement('canvas');tile.width=tile.height=256;
+ const ctx=tile.getContext('2d'),img=new Image();
+ img.crossOrigin='anonymous';
+ img.onerror=()=>done(new Error('terrain unavailable'),tile);
+ img.onload=()=>{
+ try{
+ ctx.drawImage(img,0,0,256,256);
+ const pixels=ctx.getImageData(0,0,256,256),p=pixels.data,h=new Float32Array(65536);
+ for(let i=0;i<h.length;i++)h[i]=p[4*i]*256+p[4*i+1]+p[4*i+2]/256-32768;
+ const strength=0.0035*Math.pow(2,(z-6)*.63);
+ for(let i=0;i<h.length;i++){
+ const u=i%256,v=i>>8,a=h[i],sea=a<0;
+ const dx=h[u===255?i:i+1]-h[u===0?i:i-1],dy=h[v===255?i:i+256]-h[v===0?i:i-256];
+ const k=strength*(sea?.6:1),slope=Math.hypot(dx,dy)*k;
+ const light=(.66+.57*dx*k+.49*dy*k)/Math.sqrt(1+slope*slope);
+ const shade=(light-.66)*(sea?56:94);
+ const d=sea?Math.min(1,Math.sqrt(-a/3500)):Math.min(1,Math.sqrt(a/3600));
+ p[4*i]=(sea?102-57*d:244-54*d)+shade;
+ p[4*i+1]=(sea?136-77*d:225-75*d)+shade;
+ p[4*i+2]=(sea?145-78*d:198-85*d)+shade;
+ p[4*i+3]=255;
  }
- ink();map.on('zoomend',ink);
- }
+ ctx.putImageData(pixels,0,0);done(null,tile)
+ }catch(err){ctx.clearRect(0,0,256,256);done(err,tile)}
+ };
+ img.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+z+'/'+x+'/'+y+'.png';
+ return tile
+ }});
+ new Relief({maxZoom:12,keepBuffer:1,updateWhenIdle:true}).addTo(map);
  const pins=places.map(([lat,lng,name,side])=>{
  const point=[lat,lng];
  const pin=L.circleMarker(point,{radius:5,weight:1.4,color:'#ffe3a3',fillColor:'#8e140e',fillOpacity:1}).addTo(map);

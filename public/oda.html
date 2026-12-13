@@ -14,18 +14,16 @@ body.journey::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events
 .journey header{padding:6px 2%}
 .journey h1{margin:0 0 15px;letter-spacing:.08em}
 
-.scroll-map{position:relative;width:min(100%,125svh);aspect-ratio:1.48;margin:auto;isolation:isolate}
-.scroll-map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.journey #map{position:absolute;inset:11% 13.8% 11% 15%;height:auto;width:auto;margin:0;background:transparent;mix-blend-mode:multiply;--x:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);--y:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);-webkit-mask-image:var(--x),var(--y);-webkit-mask-composite:source-in;mask-image:var(--x),var(--y);mask-composite:intersect}
-#map .leaflet-tile-pane{filter:grayscale(1) contrast(1.85) brightness(.94) sepia(.36)}
-#map .leaflet-top{top:12%}#map .leaflet-left{left:8%}
+.scroll-map{width:min(100%,150svh);aspect-ratio:1.52;margin:auto}
+.journey #map{height:100%;width:100%;background:#384d56;isolation:isolate}
+#map .leaflet-control-zoom a{background:#f5dfbab0!important}
 #content .credit{display:block;text-align:center;font:12px Georgia,serif;color:#bead91}
-#map .leaflet-tooltip{font:clamp(17px,1.7vw,25px)/1.1 'Pirata One',Georgia,serif;color:#281402;background:none;border:0;box-shadow:none;padding:2px;text-shadow:0 0 3px #ffe9ba,0 0 5px #ffdfa0;pointer-events:none}
+#map .leaflet-tooltip{font:clamp(17px,1.7vw,25px)/1.1 'Pirata One',Georgia,serif;color:#281402;background:none;border:0;box-shadow:none;padding:2px;text-shadow:0 0 2px ivory,0 0 4px #ffefcd,0 0 6px #ffefcd;pointer-events:none}
 #map .leaflet-tooltip:before{display:none}
 #map .leaflet-control-zoom{border:0;box-shadow:none}
 #map .leaflet-control-zoom a{color:#371b0d;background:transparent;border:0!important;font-size:27px;text-shadow:0 0 5px #ffe7b7}
 #content #reset{display:block;margin:12px auto;color:#dfcfb5}
-@media(max-width:640px){.scroll-map{aspect-ratio:1.18}#map .leaflet-tooltip{font-size:14px}#map .leaflet-control-zoom{display:none}.journey h1{margin-top:10px}}
+@media(max-width:640px){.scroll-map{aspect-ratio:1.06}#map .leaflet-tooltip{font-size:14px}#map .leaflet-control-zoom{display:none}.journey h1{margin-top:10px}}
 </style>
 <main><header><a id="return" href="/">←</a><a id="lang" href="?lang=en">eng</a></header><h1></h1><div id="content"></div></main>
-<script src="/js/language.js?v=nav81"></script><script src="/js/coasts.js?v=atlas86"></script><script src="/js/oda.js?v=atlas86"></script></html>
+<script src="/js/language.js?v=nav81"></script><script src="/js/coasts.js?v=relief87"></script><script src="/js/oda.js?v=relief87"></script></html>
