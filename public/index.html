@@ -4,10 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ahmet</title>
 <link rel="stylesheet" href="/css/typography.css?v=hand72">
-<link rel="stylesheet" href="/css/study.css?v=tile76">
+<link rel="stylesheet" href="/css/study.css?v=warp77">
 <main>
 <header><button id="sitemap" aria-haspopup="dialog">site haritası</button>ahmet<a id="lang" href="?lang=en">eng</a></header>
-<section><div class="tube"><img id="painting" fetchpriority="high" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG" alt="johannes vermeer · coğrafyacı, 1669"><img class="tracking" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG" alt=""></div></section>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<filter id="portraitWarp" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox">
+<feTurbulence type="fractalNoise" baseFrequency="1.8 8" numOctaves="2" seed="13" result="noise"/>
+<feColorMatrix in="noise" type="matrix" values="1.7 0 0 0 -.35  0 .36 0 0 .32  0 0 1 0 0  0 0 0 1 0" result="shift"/>
+<feDisplacementMap in="SourceGraphic" in2="shift" scale=".52" xChannelSelector="R" yChannelSelector="G"/>
+</filter></defs></svg>
+<section><div class="tube"><img id="painting" fetchpriority="high" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG" alt="johannes vermeer · coğrafyacı, 1669"><img class="tracking" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG" alt=""><div class="portrait" aria-hidden="true"><div style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/9/9b/Jan_Vermeer_-_The_Geographer.JPG');filter:url(#portraitWarp) grayscale(1) contrast(1.55) sepia(1) saturate(6) hue-rotate(-51deg) brightness(.76)"></div></div></div></section>
 <nav></nav>
 </main><div id="finger" aria-hidden="true"><span></span></div>
 <dialog><form method="dialog"><button>×</button></form><article></article></dialog>
