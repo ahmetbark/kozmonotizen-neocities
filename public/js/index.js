@@ -1,22 +1,22 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=astro66&lang='+t('en','tr');
+$('#lang').href='?v=red67&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-if(en)$('#painting').alt='johannes vermeer · the astronomer, 1668';
-const query='?v=astro66&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
+const query='?v=red67&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
- [t('kitaplık','library'),36,19,23,12,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
- [t('projeler','projects'),41,80,27,18,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
- [t('beğendiklerim','favorites'),86,12,14,36,'/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),63,35,19,36,'/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),0,9,22,67,openLandscape],
- [t('harita','map'),23,50,20,28,room+'harita'],
+ [t('kitaplık','library'),38,10,17,18,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
+ [t('projeler','projects'),23,70,36,22,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
+ [t('beğendiklerim','favorites'),76,15,20,34,'/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),34,31,19,34,'/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),4,17,19,53,openLandscape],
+ [t('harita','map'),56,4,14,23,room+'harita'],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
@@ -38,7 +38,7 @@ places.forEach(([name,x,y,w,h,target],i)=>{
  function clear(){light.style.opacity=0;link.classList.remove('active')}
  for(const b of [spot,link]){
  b.onpointerenter=b.onfocus=()=>{
- light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+24)/1.704)+'%,black 18%,transparent 100%)';
+ light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+15)/1.704)+'%,black 18%,transparent 100%)';
  light.style.opacity=1;link.classList.add('active')
  };
  b.onpointerleave=b.onblur=clear;

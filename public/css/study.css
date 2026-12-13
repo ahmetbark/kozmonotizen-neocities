@@ -6,9 +6,9 @@ header{position:relative;text-align:center;font-size:clamp(32px,5.7vh,58px);line
 #lang{position:absolute;right:2%;top:50%;transform:translateY(-50%);letter-spacing:0}
 button,a{color:inherit;font:inherit;background:none;padding:0;border:0;text-decoration:none}
 section{position:relative;aspect-ratio:1.5;overflow:hidden;width:min(100%,111svh);margin:auto;isolation:isolate}
-img{position:absolute;left:0;top:-24%;width:100%;height:170.4%;pointer-events:none}
-#painting{filter:grayscale(1) contrast(1.55) sepia(1) saturate(2.8) brightness(.72);mask-image:radial-gradient(ellipse 61% 62% at 48% 51%,black 46%,transparent 96%)}
-#light{opacity:0;filter:grayscale(1) contrast(1.24) sepia(1) saturate(2.4) brightness(1.38);transition:opacity .15s}
+img{position:absolute;left:0;top:-15%;width:100%;height:170.4%;pointer-events:none}
+#painting{filter:grayscale(1) contrast(1.55) sepia(1) saturate(6) hue-rotate(-51deg) brightness(.76);mask-image:radial-gradient(ellipse 61% 62% at 48% 51%,black 46%,transparent 96%)}
+#light{opacity:0;filter:grayscale(1) contrast(1.24) sepia(1) saturate(4) hue-rotate(-55deg) brightness(1.34);transition:opacity .15s}
 section button{position:absolute;touch-action:manipulation}
 section span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;opacity:0;color:white;pointer-events:none;text-shadow:0 1px 4px black,0 0 9px black}
 section button:is(:hover,:focus-visible) span{opacity:1}
@@ -27,3 +27,81 @@ dialog p{margin:.45em 0}
 #directory>*{padding:4px;line-height:1.2}
 @media(max-width:520px){header{padding-bottom:34px}#sitemap,#lang{top:auto;bottom:0;transform:none;font-size:21px}#sitemap{left:5%}}
 
+
+/* Afterglow CRT, adapted from https://github.com/HauntedCrusader/afterglow-crt
+MIT License
+
+Copyright (c) 2026 HauntedCrusader
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+section{--crt-scanline-dark: .18;
+    --crt-scanline-light: .02;
+    --crt-scanline-opacity: .9;
+    --crt-scanline-size: 2px;
+
+    --crt-beam-height: 140px;
+    --crt-beam-blur: 6px;
+    --crt-beam-speed: 9.5s;
+    --crt-beam-opacity: .6;
+
+     }
+section::before {
+content: "";
+position: absolute;
+inset: 0;
+pointer-events: none;
+z-index: 4;
+
+background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,var(--crt-scanline-dark)) 0px,
+    rgba(0,0,0,var(--crt-scanline-dark)) var(--crt-scanline-size),
+    rgba(0,0,0,var(--crt-scanline-light)) var(--crt-scanline-size),
+    rgba(0,0,0,var(--crt-scanline-light)) calc(var(--crt-scanline-size) * 2)
+);
+
+opacity: var(--crt-scanline-opacity);
+mix-blend-mode: multiply;
+}
+
+section::after {content:"";mix-blend-mode:soft-light;
+position: absolute;
+left: 0;
+width: 100%;
+z-index: 3;
+pointer-events: none;
+
+background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255,255,255,.05) 40%,
+    rgba(255,255,255,.18) 50%,
+    rgba(255,255,255,.05) 60%,
+    transparent 100%
+);
+
+height: var(--crt-beam-height);
+filter: blur(var(--crt-beam-blur));
+opacity: var(--crt-beam-opacity);
+animation: beamDrop var(--crt-beam-speed) cubic-bezier(.25,.1,.25,1) infinite;
+}
+
+@keyframes beamDrop{from{top:-150px}to{top:100%}}
+@media(prefers-reduced-motion:reduce){section::after{display:none}}
