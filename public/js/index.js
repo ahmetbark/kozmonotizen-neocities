@@ -1,22 +1,22 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=city1&lang='+t('en','tr');
+$('#lang').href='?v=sun2&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-if(en)$('#painting').alt='antonio sant’elia · la città nuova, station';
-const query='?v=city1&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+if(en)$('#painting').alt='buzludzha monument at sunset · annboeva';
+const query='?v=sun2&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
- [t('kitaplık','library'),2,32,22,35,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
- [t('projeler','projects'),25,16,20,44,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
- [t('beğendiklerim','favorites'),73,27,25,40,'/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),46,35,26,34,'/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),47,3,23,31,openLandscape],
- [t('harita','map'),14,70,71,28,room+'harita'],
+ [t('kitaplık','library'),0,44,23,35,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
+ [t('projeler','projects'),23,39,15,41,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
+ [t('beğendiklerim','favorites'),58,40,18,40,'/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),76,42,24,38,'/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),38,3,19,55,openLandscape],
+ [t('harita','map'),38,58,20,40,room+'harita'],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
@@ -29,6 +29,7 @@ sitemap.onclick=()=>{
   else item.onclick=()=>{modal.close();target()};
   $('#directory').append(item)
  }
+ $('#directory').insertAdjacentHTML('beforeend','<small><a href="https://commons.wikimedia.org/wiki/File:Sunset_and_Buzludza.jpg">sunset and buzludza · annboeva</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">cc by-sa 4.0</a> · '+t('kontrast ayarlı','contrast adjusted')+'</small>')
 };
 places.forEach(([name,x,y,w,h,target],i)=>{
  const spot=document.createElement('button'),link=document.createElement('button');

@@ -5,10 +5,10 @@ main{width:min(96vw,115svh,1120px);padding:12px 0}
 header{position:relative;text-align:center;font-size:clamp(32px,5.7vh,58px);line-height:1.2;margin-bottom:12px;letter-spacing:.065em}
 #lang{position:absolute;right:2%;top:50%;transform:translateY(-50%);letter-spacing:0}
 button,a{color:inherit;font:inherit;background:none;padding:0;border:0;text-decoration:none}
-section{position:relative;aspect-ratio:2208/1837;width:min(100%,89svh);margin:auto;isolation:isolate}
+section{position:relative;aspect-ratio:3701/2478;width:min(100%,111svh);margin:auto;isolation:isolate}
 img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#painting{filter:grayscale(.88) contrast(1.32) brightness(.8)}
-#light{opacity:0;filter:grayscale(.55) contrast(1.18) brightness(1.17);transition:opacity .15s}
+#painting{filter:contrast(1.09) brightness(.89)}
+#light{opacity:0;filter:brightness(1.25);transition:opacity .15s}
 section button{position:absolute;touch-action:manipulation}
 section span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;opacity:0;color:white;pointer-events:none;text-shadow:0 1px 4px black,0 0 9px black}
 section button:is(:hover,:focus-visible) span{opacity:1}
@@ -26,3 +26,5 @@ dialog p{margin:.45em 0}
 #directory{display:grid;gap:4px}
 #directory>*{padding:4px;line-height:1.2}
 @media(max-width:520px){header{padding-bottom:34px}#sitemap,#lang{top:auto;bottom:0;transform:none;font-size:21px}#sitemap{left:5%}}
+
+#directory small{font:14px Georgia,serif;color:#c0ae97;margin-top:10px}
