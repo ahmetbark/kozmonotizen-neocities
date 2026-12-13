@@ -1,0 +1,22 @@
+name: Inspect highlight
+on:
+  push:
+    paths: ['.github/workflows/highlight-source.yml']
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -eu
+          for ext in png webp jpg gif; do
+            if curl -fsSL --max-time 15 "https://i.pinimg.com/originals/c6/ef/0d/c6ef0d350bfeffb91780251408fe866d.$ext" -o sample; then
+              file sample
+              echo "EXT $ext"
+              python -m pip install -q pillow
+              python -c "from PIL import Image; im=Image.open('sample');print('BBOX',im.getbbox(),im.getpixel((0,0)));im.thumbnail((480,300));im.save('view.png')"
+              base64 -w 2000 view.png | sed 's/^/VIEW /'
+              exit 0
+            fi
+          done
+          exit 1
