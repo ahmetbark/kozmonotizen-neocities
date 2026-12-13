@@ -2,13 +2,13 @@
 body{margin:0;background:#050202;color:#d6cfc4}
 main{width:min(1100px,92vw);margin:auto;padding:24px 0 48px}
 header,footer,nav,figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-header,footer{border-bottom:1px solid #752222;padding:10px 0}
-footer{border-top:1px solid #752222;border-bottom:none;justify-content:center;margin-top:50px}
+header,footer{border:0;padding:10px 0}
+footer{border-bottom:none;justify-content:center;margin-top:50px}
 a,button{color:inherit;text-underline-offset:4px}
 header a:is(:hover,:focus-visible),footer a:is(:hover,:focus-visible),nav button:is(:hover,:focus-visible){color:#fff6ec}
 h1{text-align:center;letter-spacing:.12em;margin:38px 0 16px}
 nav{justify-content:center;flex-wrap:wrap;margin-bottom:38px;color:#d6cfc4;font-size:20px}
-button{background:none;border:1px solid #823535;padding:4px 18px;font:inherit;cursor:pointer}
+button{background:none;border:0;padding:4px 18px;font:inherit;cursor:pointer}
 button[aria-pressed=true]{color:#fff6ec}
 #gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 38px;align-items:end}
 figure{margin:0}
@@ -25,11 +25,18 @@ img{display:block;width:100%;max-height:52vh;object-fit:contain;object-position:
 #piece button{float:right;padding:0 0 8px 14px;border:0;font-size:21px;line-height:1}
 #piece a:hover{color:white}
 @media(prefers-reduced-motion:reduce){.collection img{transition:none}}
-figcaption{margin-top:14px;border-top:1px solid #722;padding-top:8px}
+figcaption{margin-top:14px;border:0;padding-top:8px}
 small,time{color:#d6cfc4;font-size:19px}
-.slot{display:grid;place-items:center;aspect-ratio:5/3;border:1px dashed #7c3434;color:#d6cfc4;font-size:48px}
+.slot{display:grid;place-items:center;aspect-ratio:5/3;border:0;color:#d6cfc4;font-size:48px}
 #gallery[data-kind=heykel] .slot{aspect-ratio:1/1}
 #gallery[data-kind=muzik]{grid-template-columns:1fr;gap:0}
-.track{display:flex;gap:24px;padding:18px 0;border-bottom:1px dotted #8f3535}
+.track{display:flex;gap:24px;padding:18px 0;border:0}
 .track small{margin-left:auto}
 @media(max-width:640px){#gallery{grid-template-columns:1fr}button{padding:5px 10px}nav{gap:8px}h1{margin-top:28px}figcaption{font-size:20px}}
+
+nav button[aria-pressed=true]{font-style:italic;font-weight:bold}
+#gallery[data-kind] figure{cursor:inherit}
+#gallery[data-kind] figure:is(:hover,:focus-visible){color:#fff6ec;filter:brightness(1.28)}
+#work-note{border:0;background:#120e0df7;color:#e6ded2;width:min(310px,92vw);padding:16px 18px;font:17px/1.35 'Times New Roman',serif;box-shadow:0 8px 28px #0009}
+#work-note::backdrop{background:#0004}
+#work-note button{float:right;padding:0 4px}

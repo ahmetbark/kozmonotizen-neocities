@@ -20,7 +20,10 @@ if(en){
  rooms.forEach((r,i)=>{r[0]=names[i];for(const [a,b] of words)r[5]=r[5].replace(a,b)});
  document.querySelectorAll('[data-room]').forEach(b=>b.textContent=names[b.dataset.room]);
 }
-function openRoom(i){if(i===0){location.assign(rooms[i][5]);return}$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.showModal()}
+rooms[1][5]='<p>'+t('okuduklarım ve izlediklerim','my reading and film diaries')+'</p>'+rooms[1][5];
+rooms[4][5]='<p>'+t('seçtiğim eserler ve kendi çalışmalarım','selected art and my own work')+'</p>'+rooms[4][5];
+rooms[2][5]+='<p><a href="/sanat/yaptiklarim.html?lang='+document.documentElement.lang+'">'+t('yaptıklarım','my work')+' ↗</a></p>';
+function openRoom(i){if(i===0){location.assign(rooms[i][5]);return}$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.setAttribute('aria-label',rooms[i][0]);modal.showModal()}
 const glow=area.querySelector('img').cloneNode(false);
 glow.id='glow';glow.alt='';area.append(glow);
 function light(b){
