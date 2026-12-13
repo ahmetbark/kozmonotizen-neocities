@@ -5,7 +5,7 @@ main{width:min(96vw,115svh,1120px);padding:12px 0}
 header{position:relative;text-align:center;font-size:clamp(32px,5.7vh,58px);line-height:1.2;margin-bottom:12px;letter-spacing:.065em}
 #lang{position:absolute;right:2%;top:50%;transform:translateY(-50%);letter-spacing:0}
 button,a{color:inherit;font:inherit;background:none;padding:0;border:0;text-decoration:none}
-section{position:relative;aspect-ratio:1280/878;width:min(100%,111svh);margin:auto;isolation:isolate}
+section{position:relative;aspect-ratio:772/595;width:min(100%,98svh);margin:auto;isolation:isolate}
 img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #painting{filter:contrast(1.09) brightness(.8)}
 #light{opacity:0;filter:brightness(1.33) saturate(1.18);transition:opacity .08s}

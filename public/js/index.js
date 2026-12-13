@@ -1,22 +1,22 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=studio9&lang='+t('en','tr');
+$('#lang').href='?v=baz10&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-if(en)$('#painting').alt='andreas juuel · living room with paintings and an easel, 1859';
-const query='?v=studio9&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+if(en)$('#painting').alt='frédéric bazille · bazille’s studio, 1870';
+const query='?v=baz10&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
- [t('kitaplık','library'),'72 408 211 388 250 405 251 426 214 428 214 530 234 555 74 596',()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
- [t('projeler','projects'),'244 575 279 536 346 520 375 459 440 451 456 482 525 471 570 505 614 515 649 536 654 561 624 586 574 602 520 612 395 623 293 613',()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
- [t('beğendiklerim','favorites'),'651 174 839 152 840 339 651 333','/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),'907 267 948 261 936 167 958 162 971 257 1065 247 1082 385 1110 382 1113 400 985 407 1006 583 986 588 966 409 883 415 881 397 921 394','/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),'1108 0 1279 0 1279 500 1244 503 1237 441 1186 416 1176 363 1128 357',openLandscape],
- [t('harita','map'),'367 272 564 273 564 375 367 376',room+'harita'],
+ [t('kitaplık','library'),'645 241 771 226 771 408 716 412 717 343 698 303 645 289',()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
+ [t('projeler','projects'),'387 376 441 369 479 403 470 448 389 453 369 421',()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
+ [t('beğendiklerim','favorites'),'448 64 528 62 529 147 449 146','/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),'300 244 351 240 350 197 359 197 362 241 381 242 385 315 400 446 391 446 377 355 330 355 309 447 302 447 320 352 299 347','/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),'97 0 240 0 239 229 224 242 221 292 98 298',openLandscape],
+ [t('harita','map'),'1 15 87 46 87 183 1 184',room+'harita'],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
@@ -33,7 +33,7 @@ sitemap.onclick=()=>{
 places.forEach(([name,outline,target])=>{
  const points=outline.split(' ').map(Number);
  const shape=[];
- for(let i=0;i<points.length;i+=2)shape.push(points[i]/1280*100+'% '+points[i+1]/878*100+'%');
+ for(let i=0;i<points.length;i+=2)shape.push(points[i]/772*100+'% '+points[i+1]/595*100+'%');
  const clip='polygon('+shape.join(',')+')';
  const spot=document.createElement('button'),link=document.createElement('button');
  spot.style.inset='0';spot.style.width=spot.style.height='100%';
