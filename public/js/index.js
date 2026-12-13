@@ -1,45 +1,49 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=sun2&lang='+t('en','tr');
+$('#lang').href='?v=studio9&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-if(en)$('#painting').alt='buzludzha monument at sunset · annboeva';
-const query='?v=sun2&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+if(en)$('#painting').alt='andreas juuel · living room with paintings and an easel, 1859';
+const query='?v=studio9&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
- [t('kitaplık','library'),0,44,23,35,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
- [t('projeler','projects'),23,39,15,41,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
- [t('beğendiklerim','favorites'),58,40,18,40,'/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),76,42,24,38,'/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),38,3,19,55,openLandscape],
- [t('harita','map'),38,58,20,40,room+'harita'],
+ [t('kitaplık','library'),'72 408 211 388 250 405 251 426 214 428 214 530 234 555 74 596',()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
+ [t('projeler','projects'),'244 575 279 536 346 520 375 459 440 451 456 482 525 471 570 505 614 515 649 536 654 561 624 586 574 602 520 612 395 623 293 613',()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
+ [t('beğendiklerim','favorites'),'651 174 839 152 840 339 651 333','/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),'907 267 948 261 936 167 958 162 971 257 1065 247 1082 385 1110 382 1113 400 985 407 1006 583 986 588 966 409 883 415 881 397 921 394','/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),'1108 0 1279 0 1279 500 1244 503 1237 441 1186 416 1176 363 1128 357',openLandscape],
+ [t('harita','map'),'367 272 564 273 564 375 367 376',room+'harita'],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
 sitemap.onclick=()=>{
  show(sitemap.textContent,'<div id="directory"></div>');
- for(const [name,,,,,target] of places){
+ for(const [name,,target] of places){
   const item=document.createElement(typeof target==='string'?'a':'button');
   item.textContent=name;
   if(typeof target==='string')item.href=target;
   else item.onclick=()=>{modal.close();target()};
   $('#directory').append(item)
  }
- $('#directory').insertAdjacentHTML('beforeend','<small><a href="https://commons.wikimedia.org/wiki/File:Sunset_and_Buzludza.jpg">sunset and buzludza · annboeva</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">cc by-sa 4.0</a> · '+t('kontrast ayarlı','contrast adjusted')+'</small>')
 };
-places.forEach(([name,x,y,w,h,target],i)=>{
+places.forEach(([name,outline,target])=>{
+ const points=outline.split(' ').map(Number);
+ const shape=[];
+ for(let i=0;i<points.length;i+=2)shape.push(points[i]/1280*100+'% '+points[i+1]/878*100+'%');
+ const clip='polygon('+shape.join(',')+')';
  const spot=document.createElement('button'),link=document.createElement('button');
- spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
- spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
+ spot.style.inset='0';spot.style.width=spot.style.height='100%';
+ spot.style.clipPath=clip;
+ spot.setAttribute('aria-label',name);link.textContent=name;
  area.append(spot);$('nav').append(link);
  function clear(){light.style.opacity=0;link.classList.remove('active')}
  for(const b of [spot,link]){
  b.onpointerenter=b.onfocus=()=>{
- light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.74+'% at '+(x+w/2)+'% '+(y+h/2)+'%,black 32%,transparent 100%)';
+ light.style.clipPath=clip;
  light.style.opacity=1;link.classList.add('active')
  };
  b.onpointerleave=b.onblur=clear;
