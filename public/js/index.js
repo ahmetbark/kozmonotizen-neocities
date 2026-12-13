@@ -1,22 +1,22 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=red67&lang='+t('en','tr');
+$('#lang').href='?v=red68&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
-const query='?v=red67&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+const query='?v=red68&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
- [t('kitaplık','library'),38,10,17,18,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
+ [t('kitaplık','library'),38,13,17,16,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
  [t('projeler','projects'),23,70,36,22,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
  [t('beğendiklerim','favorites'),76,15,20,34,'/sanat/begendiklerim.html'+query],
  [t('yaptıklarım','my work'),34,31,19,34,'/sanat/yaptiklarim.html'+query],
  [t('pencere','window'),4,17,19,53,openLandscape],
- [t('harita','map'),56,4,14,23,room+'harita'],
+ [t('harita','map'),46,0,14,12,room+'harita'],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
