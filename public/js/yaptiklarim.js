@@ -1,4 +1,5 @@
-document.querySelector('h1').textContent=t('yaptıklarım','my work');
+const all=document.querySelector('h1 button');
+all.textContent=t('yaptıklarım','my work');
 document.title=t('yaptıklarım','my work')+' · kozmonotizen';
 const back=document.getElementById('back');
 back.textContent=t('← odaya dön','← back to the study');
@@ -14,15 +15,19 @@ panel.innerHTML='<form method="dialog"><button>×</button></form><i></i><p></p><
 panel.querySelector('button').setAttribute('aria-label',t('kapat','close'));
 panel.onclick=e=>{if(e.target===panel)panel.close()};
 document.body.append(panel);
+// Placeholder sequence only. Real entries use ISO dates in date.
+const works=['01','02','03','04'].flatMap(num=>types.map(([kind,label])=>({kind,label,num,date:null})));
+works.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 function render(){
- const [key,label]=types.find(([k])=>location.hash==='#'+k)||types[0];
+ const key=types.find(([k])=>location.hash==='#'+k)?.[0]||'all';
  gallery.dataset.kind=key;gallery.replaceChildren();
- document.getElementById('lang').href='?v=room03&lang='+t('en','tr')+'#'+key;
- for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.key===key));
- for(const num of ['01','02','03','04']){
+ document.getElementById('lang').href='?v=work04&lang='+t('en','tr')+(key==='all'?'':'#'+key);
+ for(const b of [all,...nav.children])b.setAttribute('aria-pressed',String(b.dataset.key===key));
+ for(const {kind,label,num} of works){
+ if(key!=='all'&&kind!==key)continue;
  const f=document.createElement('figure');
- if(key==='muzik')f.className='track';
- f.innerHTML='<div class="'+(key==='muzik'?'':'slot')+'">'+num+'</div>';
+ f.dataset.type=kind;
+ f.textContent=label+' / '+num;
  f.setAttribute('aria-label',label+' '+num);
  f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-haspopup','dialog');
  f.onclick=()=>{
@@ -36,5 +41,7 @@ function render(){
  gallery.append(f)
  }
 }
-for(const [key,label] of types){const b=document.createElement('button');b.textContent=label;b.dataset.key=key;b.onclick=()=>{location.hash=key};nav.append(b)}
+all.dataset.key='all';
+all.onclick=()=>{if(location.hash){history.pushState(null,'',location.pathname+location.search);render()}};
+for(const [key,label] of types){const b=document.createElement('button');b.textContent=label;b.dataset.key=key;b.setAttribute('aria-controls','gallery');b.onclick=()=>{location.hash=key};nav.append(b)}
 window.addEventListener('hashchange',render);render();
