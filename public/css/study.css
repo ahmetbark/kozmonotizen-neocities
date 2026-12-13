@@ -5,12 +5,13 @@ main{width:min(96vw,115svh,1120px);padding:12px 0}
 header{position:relative;text-align:center;font-size:clamp(32px,5.7vh,58px);line-height:1.2;margin-bottom:12px;letter-spacing:.065em}
 #lang{position:absolute;right:2%;top:50%;transform:translateY(-50%);letter-spacing:0}
 button,a{color:inherit;font:inherit;background:none;padding:0;border:0;text-decoration:none}
-section{position:relative;aspect-ratio:772/595;width:min(100%,98svh);margin:auto;isolation:isolate}
-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#painting{filter:contrast(1.09) brightness(.8)}
-#light{opacity:0;filter:brightness(1.33) saturate(1.18);transition:opacity .08s}
+section{position:relative;aspect-ratio:1.5;overflow:hidden;width:min(100%,111svh);margin:auto;isolation:isolate}
+img{position:absolute;left:0;top:-24%;width:100%;height:170.4%;pointer-events:none}
+#painting{filter:grayscale(1) contrast(1.55) sepia(1) saturate(2.8) brightness(.72);mask-image:radial-gradient(ellipse 61% 62% at 48% 51%,black 46%,transparent 96%)}
+#light{opacity:0;filter:grayscale(1) contrast(1.24) sepia(1) saturate(2.4) brightness(1.38);transition:opacity .15s}
 section button{position:absolute;touch-action:manipulation}
-section button:focus-visible{background:#fff2}
+section span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;opacity:0;color:white;pointer-events:none;text-shadow:0 1px 4px black,0 0 9px black}
+section button:is(:hover,:focus-visible) span{opacity:1}
 nav{display:flex;justify-content:center;align-items:center;gap:6px clamp(20px,4vw,55px);margin:14px 0 0;flex-wrap:wrap}
 nav button{letter-spacing:.04em}
 a:hover,button:hover,nav button.active{color:#fff;text-shadow:0 0 8px #ebb489aa}
@@ -19,7 +20,7 @@ dialog::backdrop{background:#0005}
 dialog form{position:absolute;right:12px;top:4px}
 dialog h1{font-weight:400;margin:0 0 14px;color:#c77c63}
 dialog p{margin:.45em 0}
-@media(max-width:650px){main{width:100%}header{margin-bottom:20px}nav{margin:20px auto;width:95%;gap:10px 22px}#lang{right:5%}nav button{font-size:22px}}
+@media(max-width:650px){main{width:100%}header{margin-bottom:20px}nav{margin:20px auto;width:95%;gap:10px 22px}#lang{right:5%}section span{display:none}nav button{font-size:22px}}
 @media(prefers-reduced-motion:reduce){#light{transition:none}}
 #sitemap{position:absolute;left:2%;top:50%;transform:translateY(-50%);font-size:23px;letter-spacing:0}
 #directory{display:grid;gap:4px}

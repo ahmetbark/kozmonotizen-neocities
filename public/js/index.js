@@ -1,28 +1,28 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=baz10&lang='+t('en','tr');
+$('#lang').href='?v=astro66&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-if(en)$('#painting').alt='frédéric bazille · bazille’s studio, 1870';
-const query='?v=baz10&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+if(en)$('#painting').alt='johannes vermeer · the astronomer, 1668';
+const query='?v=astro66&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
- [t('kitaplık','library'),'645 241 771 226 771 408 716 412 717 343 698 303 645 289',()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
- [t('projeler','projects'),'387 376 441 369 479 403 470 448 389 453 369 421',()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
- [t('beğendiklerim','favorites'),'448 64 528 62 529 147 449 146','/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),'300 244 351 240 350 197 359 197 362 241 381 242 385 315 400 446 391 446 377 355 330 355 309 447 302 447 320 352 299 347','/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),'97 0 240 0 239 229 224 242 221 292 98 298',openLandscape],
- [t('harita','map'),'1 15 87 46 87 183 1 184',room+'harita'],
+ [t('kitaplık','library'),36,19,23,12,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
+ [t('projeler','projects'),41,80,27,18,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
+ [t('beğendiklerim','favorites'),86,12,14,36,'/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),63,35,19,36,'/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),0,9,22,67,openLandscape],
+ [t('harita','map'),23,50,20,28,room+'harita'],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
 sitemap.onclick=()=>{
  show(sitemap.textContent,'<div id="directory"></div>');
- for(const [name,,target] of places){
+ for(const [name,,,,,target] of places){
   const item=document.createElement(typeof target==='string'?'a':'button');
   item.textContent=name;
   if(typeof target==='string')item.href=target;
@@ -30,20 +30,15 @@ sitemap.onclick=()=>{
   $('#directory').append(item)
  }
 };
-places.forEach(([name,outline,target])=>{
- const points=outline.split(' ').map(Number);
- const shape=[];
- for(let i=0;i<points.length;i+=2)shape.push(points[i]/772*100+'% '+points[i+1]/595*100+'%');
- const clip='polygon('+shape.join(',')+')';
+places.forEach(([name,x,y,w,h,target],i)=>{
  const spot=document.createElement('button'),link=document.createElement('button');
- spot.style.inset='0';spot.style.width=spot.style.height='100%';
- spot.style.clipPath=clip;
- spot.setAttribute('aria-label',name);link.textContent=name;
+ spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+ spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
  area.append(spot);$('nav').append(link);
  function clear(){light.style.opacity=0;link.classList.remove('active')}
  for(const b of [spot,link]){
  b.onpointerenter=b.onfocus=()=>{
- light.style.clipPath=clip;
+ light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+24)/1.704)+'%,black 18%,transparent 100%)';
  light.style.opacity=1;link.classList.add('active')
  };
  b.onpointerleave=b.onblur=clear;
