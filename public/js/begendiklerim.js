@@ -13,13 +13,13 @@ const archive={
 ['1935','fortunato depero','a. xiii','a. xiii','depero'],
 ['1919–1920','el lissitzky','kızıl kamayla beyazları vur','beat the whites with the red wedge','wedge'],
 ['1981','georgi stoilov','buzluca anıtı','buzludzha monument','buz','https://i.pinimg.com/736x/34/b9/8d/34b98d3ed05fd75bbdd9dff8cd12bd15.jpg'],
-['','','tepedeki kale','hilltop castle','hill','https://i.pinimg.com/736x/51/32/53/5132537ae531365e2706ca1a6d6d72b6.jpg'],
+['2014','akio takamori','ochre landscape','ochre landscape','hill','https://i.pinimg.com/736x/51/32/53/5132537ae531365e2706ca1a6d6d72b6.jpg'],
 ['1984','victor djorbenadze & vazha orbeladze','tiflis tören sarayı','palace of rituals, tbilisi','tbilisi','https://i.pinimg.com/736x/6d/37/96/6d3796b5ba24a7dfc83c44bd6a4aad7a.jpg']
 ]
 };
 const notes={
  buz:t('brütalizm. bulgaristan’da balkan dağları’nın bir zirvesinde yer alan anıt, disk biçiminde bir toplantı salonu ile yıldızlı bir kuleden oluşur.','brutalism. built on a summit in the balkan mountains of bulgaria, the monument combines a disc-shaped assembly hall with a tower bearing a star.'),
- hill:t('üç boyutlu peyzaj. tepenin sırtı boyunca uzanan surlar, zirvedeki kuleyi kırmızı çatılı yapılara bağlar. yamaçlarda ağaçlar, ekili alanlar ve kıvrılan bir yol resmedilmiştir.','a three-dimensional landscape. walls along the ridge connect the hilltop tower to red-roofed buildings. painted trees, fields and a winding road cover the slopes.'),
+ hill:t('çağdaş seramik heykel. takamori, seramik yüzeye sır altı boyalarla tarlaları, ağaçları ve kıvrılan yolu resmetti. eser smithsonian amerikan sanat müzesi koleksiyonundadır.','contemporary ceramic sculpture. takamori painted fields, trees and a winding road on stoneware using underglazes. the work is in the collection of the smithsonian american art museum.'),
  tbilisi:t('sovyet modernizmi. tiflis’te sivil nikâh törenleri için inşa edilen yapı, gürcü kilise mimarisinden ve alman dışavurumculuğundan izler taşır.','soviet modernism. built for civil wedding ceremonies in tbilisi, the palace draws on georgian church architecture and german expressionism.'),
  space:t('sovyet kozmizmi. eserin özgün adı «у цели». dairesel bir kapağın önünde üç figür yer alıyor. soldaki figürün elindeki fener, kapağın ardındaki alanı aydınlatıyor.','soviet cosmism. the original title is «у цели». three figures stand in front of a circular hatch. the figure on the left directs a beam of light through the opening.'),
  depero:t('italyan fütürizmi. dişli çark, borular ve bayraklar metalik gri tonlarla resmedilmiş. alttaki xiii, faşist italya’nın kullandığı takvimin on üçüncü yılını gösterir.','italian futurism. the gear, pipes and flags are rendered in metallic grays. the numeral xiii at the bottom marks the thirteenth year of the calendar used in fascist italy.'),
