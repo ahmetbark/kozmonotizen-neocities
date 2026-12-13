@@ -7,12 +7,12 @@ const gallery=document.getElementById('gallery'),other=document.getElementById('
 const query='?v=room03&lang='+document.documentElement.lang;
 other.href='yaptiklarim.html'+query;other.textContent=t('yaptıklarım →','my work →');
 const works=[
-['','','uzay gemisinde','aboard a spacecraft','space'],
+['','gennady golobokov','hedefte','at the destination','space'],
 ['1935','fortunato depero','a. xiii','a. xiii','depero'],
 ['1919–1920','el lissitzky','kızıl kamayla beyazları vur','beat the whites with the red wedge','wedge']
 ];
 const notes={
- space:t('bilimkurgu illüstrasyonu. dairesel bir kapağın önünde üç figür yer alıyor. soldaki figürün elindeki fener, kapağın ardındaki alanı aydınlatıyor.','science fiction illustration. three figures stand in front of a circular hatch. the figure on the left directs a beam of light through the opening.'),
+ space:t('sovyet kozmizmi. eserin özgün adı «у цели». dairesel bir kapağın önünde üç figür yer alıyor. soldaki figürün elindeki fener, kapağın ardındaki alanı aydınlatıyor.','soviet cosmism. the original title is «у цели». three figures stand in front of a circular hatch. the figure on the left directs a beam of light through the opening.'),
  depero:t('italyan fütürizmi. dişli çark, borular ve bayraklar metalik gri tonlarla resmedilmiş. alttaki xiii, faşist italya’nın kullandığı takvimin on üçüncü yılını gösterir.','italian futurism. the gear, pipes and flags are rendered in metallic grays. the numeral xiii at the bottom marks the thirteenth year of the calendar used in fascist italy.'),
  wedge:t('süprematizm. rus iç savaşı sırasında basılan bu litografide kırmızı üçgen kızıl ordu’yu, beyaz daire ise beyaz ordu’yu temsil eder.','suprematism. in this lithographic poster printed during the russian civil war, the red triangle represents the red army and the white circle represents the white army.')
 };
