@@ -1,76 +1,51 @@
-// johannes vermeer, the geographer (1669), public domain. https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Geographer.JPG
-const rooms=[
-['pencere',4,17,19,53,''],
-['kitaplık',38,10,17,18,'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>'],
-['coğrafyacı',34,31,19,34,''],
-['projeler',23,70,36,22,'<p><a href="https://wanderrealm.vercel.app/">wanderrealm</a> · fotoğrafla şehir keşfi</p>'],
-['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?v=atlas2&lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?v=atlas2&lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
-];
-const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
-if(en){
- document.title='kozmonotizen • study';
- area.setAttribute('aria-label','study');
- area.querySelector('img').alt='johannes vermeer, the geographer, 1669';
- $('nav').setAttribute('aria-label','categories');
- $('dialog button').textContent='close ×';
- const names=['window','bookshelf','geographer','projects','art'];
- const words=[['fotoğrafla şehir keşfi','explore cities through photography'],['beğendiklerim','favorites'],['yaptıklarım','my work'],['coğrafyacı','the geographer'],['Tablonun renkli aslı','Original painting in color'],['kamu malı','public domain'],['Oda fikri','Room inspired by'],[' sitesinden esinlendi','']];
- rooms.forEach((r,i)=>{r[0]=names[i];for(const [a,b] of words)r[5]=r[5].replace(a,b)});
- document.querySelectorAll('[data-room]').forEach(b=>b.textContent=names[b.dataset.room]);
-}
-rooms[2][5]='<p>johannes vermeer · 1669</p><p>'+t('hollanda baroğu. vermeer, bir haritanın üzerine eğilmiş coğrafyacıyı elinde pergelle resmetti. tuval üzerine yağlıboya eser frankfurt’taki städel müzesi’ndedir.','dutch baroque. vermeer depicted a geographer leaning over a map with dividers in hand. the oil painting on canvas is in the städel museum in frankfurt.')+'</p><a href="https://sammlung.staedelmuseum.de/en/work/the-geographer" target="_blank" rel="noopener">'+t('eseri incele','view artwork')+' ↗</a>';
-function openRoom(i){
- if(i===5){location.assign(desk+'harita');return}
- if(i===6){location.assign(desk+'merak-random');return}
- if(i===7){toggleMusic();return}
- if(i===0){openLandscape();return}$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.setAttribute('aria-label',rooms[i][0]);modal.showModal()}
-const glow=area.querySelector('img').cloneNode(false);
-glow.id='glow';glow.alt='';area.append(glow);
-function light(b){
- const r=b.getBoundingClientRect(),g=glow.getBoundingClientRect();
- glow.style.maskImage='radial-gradient(ellipse '+r.width*.78+'px '+r.height*.78+'px at '+(r.left-g.left+r.width/2)+'px '+(r.top-g.top+r.height/2)+'px, black 28%,transparent 100%)';
- glow.classList.add('lit')
-}
-function dim(){glow.classList.remove('lit')}
-function wire(el,b,i){
- el.onpointerenter=el.onfocus=()=>light(b);
- el.onpointerleave=el.onblur=dim;
- el.onclick=()=>{dim();openRoom(i)}
-}
-const desk='/oda.html?v=atlas2&lang='+document.documentElement.lang+'#';
-const shelf=$('#shelf');
-for(const [id,label] of [['harita',t('harita','map')],['defter',t('defter','notebook')],['gramofon',t('gramofon','gramophone')],['merak',t('merak kabinesi','cabinet of curiosities')],['ziyaret',t('ziyaretçi defteri','guestbook')]]){
- const link=document.createElement(id==='gramofon'?'button':'a');link.textContent=label;
- if(id==='gramofon'){link.id='gram';link.setAttribute('aria-expanded','false');link.onclick=toggleMusic}
- else link.href=desk+id;
- shelf.append(link)
-}
-const player=$('#player');
-player.innerHTML='<div aria-live="polite"></div><audio controls preload="none"></audio><button>'+t('başka bir plak','another record')+'</button><a target="_blank" rel="noopener">la pianista</a><a href="https://creativecommons.org/licenses/by-sa/3.0/">cc by-sa 3.0</a>';
-const sound=player.querySelector('audio');
-let previous=-1;
-function record(){
- const i=previous<0?Math.floor(Math.random()*3):(previous+1+Math.floor(Math.random()*2))%3;
- previous=i;
- const file='Gnossienne_'+(i+2)+'_%28Satie%29.ogg';
- player.querySelector('div').textContent='erik satie · gnossienne nº '+(i+2);
- player.querySelector('a').href='https://commons.wikimedia.org/wiki/File:'+file;
- sound.src='https://upload.wikimedia.org/wikipedia/commons/'+['c/c8','1/10','e/e9'][i]+'/'+file;
- sound.play().catch(()=>{if(sound.error)player.querySelector('div').textContent=t('kayıt açılamadı','record unavailable')})
-}
-function toggleMusic(){
- player.hidden=!player.hidden;$('#gram').setAttribute('aria-expanded',String(!player.hidden));
- if(player.hidden)sound.pause();else{record();player.scrollIntoView({block:'nearest'})}
-}
-sound.onended=record;player.querySelector('button').onclick=record;
-rooms.push([t('küre','globe'),52,0,15,14,''],[t('çekmece','drawer'),53,33,12,10,''],[t('kâğıt','paper'),60,85,16,13,'']);
-rooms.forEach(([name,x,y,w,h],i)=>{
- const b=document.createElement('button');b.style.cssText='--x:'+x+'%;--y:'+y+'%;--w:'+w+'%;--h:'+h+'%';
- if(i>=5)b.className='secret';b.innerHTML='<span>'+name+'</span>';area.append(b);wire(b,b,i);const link=document.querySelector('[data-room="'+i+'"]');if(link)wire(link,b,i)
-});
-modal.onclick=e=>{if(e.target===modal)modal.close()};
 
-// https://commons.wikimedia.org/wiki/Category:Featured_pictures_of_landscapes
+const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
+light.id='light';light.alt='';area.append(light);
+$('#lang').href='?v=city1&lang='+t('en','tr');
+$('form button').setAttribute('aria-label',t('kapat','close'));
+if(en)$('#painting').alt='antonio sant’elia · la città nuova, station';
+const query='?v=city1&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+function show(title,html){
+ $('article').innerHTML='<h1>'+title+'</h1>'+html;
+ modal.setAttribute('aria-label',title);modal.showModal()
+}
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+const places=[
+ [t('kitaplık','library'),2,32,22,35,()=>show(t('kitaplık','library'),'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>')],
+ [t('projeler','projects'),25,16,20,44,()=>show(t('projeler','projects'),'<p><a href="https://wanderrealm.vercel.app/">wanderrealm ↗</a></p>')],
+ [t('beğendiklerim','favorites'),73,27,25,40,'/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),46,35,26,34,'/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),47,3,23,31,openLandscape],
+ [t('harita','map'),14,70,71,28,room+'harita'],
+];
+const sitemap=$('#sitemap');
+sitemap.textContent=t('site haritası','sitemap');
+sitemap.onclick=()=>{
+ show(sitemap.textContent,'<div id="directory"></div>');
+ for(const [name,,,,,target] of places){
+  const item=document.createElement(typeof target==='string'?'a':'button');
+  item.textContent=name;
+  if(typeof target==='string')item.href=target;
+  else item.onclick=()=>{modal.close();target()};
+  $('#directory').append(item)
+ }
+};
+places.forEach(([name,x,y,w,h,target],i)=>{
+ const spot=document.createElement('button'),link=document.createElement('button');
+ spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+ spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
+ area.append(spot);$('nav').append(link);
+ function clear(){light.style.opacity=0;link.classList.remove('active')}
+ for(const b of [spot,link]){
+ b.onpointerenter=b.onfocus=()=>{
+ light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.74+'% at '+(x+w/2)+'% '+(y+h/2)+'%,black 32%,transparent 100%)';
+ light.style.opacity=1;link.classList.add('active')
+ };
+ b.onpointerleave=b.onblur=clear;
+ b.onclick=()=>{clear();typeof target==='function'?target():location.assign(target)}
+ }
+});
+// Wikimedia Commons featured landscapes
 const views=[
  "96/01-พระที่นั่งคูหาคฤหาสน์.jpg",
  "61/2013_Cogden_Bridge.jpg",
@@ -235,5 +210,6 @@ async function openLandscape(){
  }
  opening=false;
  $('article').textContent=t('manzara yüklenemedi. tekrar dene.','could not load the landscape. try again.');
- modal.setAttribute('aria-label',rooms[0][0]);modal.showModal()
+ modal.setAttribute('aria-label',t('manzara','landscape'));modal.showModal()
 }
+
