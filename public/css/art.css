@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{margin:0;background:#050202;color:#d6cfc4}
+body{margin:0;background:#000;color:#d6cfc4}
 main{width:min(1100px,92vw);margin:auto;padding:24px 0 48px}
 header,footer,nav,figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 header,footer{border:0;padding:10px 0}
@@ -40,3 +40,6 @@ nav button[aria-pressed=true]{font-style:italic;font-weight:bold}
 #work-note{border:0;background:#120e0df7;color:#e6ded2;width:min(310px,92vw);padding:16px 18px;font:17px/1.35 'Times New Roman',serif;box-shadow:0 8px 28px #0009}
 #work-note::backdrop{background:#0004}
 #work-note button{float:right;padding:0 4px}
+
+.collection figure a:has(img[src*="27992"]){overflow:hidden}
+.collection img[src*="27992"]{transform:scale(1.065)}

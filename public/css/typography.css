@@ -27,7 +27,11 @@ section span::before,:is(header a,footer a,dialog a,button:not(section button)):
  content:"";position:absolute;pointer-events:none;z-index:-1;
  left:42%;top:50%;transform:translate(-40%,-50%);width:165%;min-width:82px;height:2.8em;
  background:var(--ink-star) center/100% 100% no-repeat;
- filter:drop-shadow(0 0 1px #d6cfc469)
+ filter:none
 }
 section span,header a:hover,footer a:hover,dialog a:hover,button:hover,button[aria-pressed=true]{text-shadow:0 1px 2px black}
 html{overflow-x:clip}
+
+body :is(a,button,figure,figcaption,header,footer,dialog,[popover],.slot,.track,img){border:none!important;text-decoration:none!important}
+body :is(a,button,[role=button]):focus:not(:focus-visible){outline:none}
+body :is(a,button,[role=button]):focus-visible{outline:none;text-shadow:0 0 7px #fff9;color:#fff}
