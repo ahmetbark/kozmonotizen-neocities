@@ -1,7 +1,7 @@
 const get=s=>document.querySelector(s),content=get('#content');
-get('#return').href='/?v=scroll84&lang='+document.documentElement.lang;
+get('#return').href='/?v=ink85&lang='+document.documentElement.lang;
 get('#return').textContent=t('← ana sayfa','← home');
-get('#lang').href='?v=scroll84&lang='+t('en','tr');
+get('#lang').href='?v=ink85&lang='+t('en','tr');
 document.body.classList.add('journey');
  document.title=(get('h1').textContent=t('gezdiğim yerler','my travels'))+' · kozmonotizen';
  const places=[
@@ -14,7 +14,7 @@ document.body.classList.add('journey');
  [35.1264,33.4299,t('kıbrıs','cyprus'),'bottom'],
  [36.8969,30.7133,'antalya','top']
  ];
- content.innerHTML='<div class="scroll-map"><svg aria-hidden="true" viewBox="0 0 827 735" preserveAspectRatio="none"><defs><filter id="paper-alpha" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 -9 1 7.1"/></filter></defs><image href="/images/scroll.webp" width="735" height="827" transform="translate(0 735) rotate(-90)" filter="url(#paper-alpha)"/></svg><div id="map"></div></div><button id="reset">'+t('tümünü göster','show all')+'</button><a class="credit" href="https://goto.arcgisonline.com/maps/World_Shaded_Relief">Esri, USGS</a>';
+ content.innerHTML='<div class="scroll-map"><svg aria-hidden="true" viewBox="0 0 827 735" preserveAspectRatio="none"><defs><clipPath id="rim"><polygon points="32,76 35,51 45,34 53,33 60,41 76,43 81,23 89,29 95,17 116,27 148,34 339,40 550,36 622,27 652,16 661,38 692,36 703,27 713,38 719,61 718,99 710,119 701,122 690,110 667,105 656,144 659,209 653,214 659,232 653,247 656,287 654,340 659,373 646,431 652,469 657,482 653,609 657,694 665,705 696,702 706,718 711,754 706,781 696,790 663,783 651,805 608,797 416,790 202,795 75,804 68,795 53,800 39,805 27,795 23,767 25,731 37,707 70,717 75,709 90,709 89,671 99,644 89,625 91,599 84,553 92,475 85,403 96,395 110,357 84,324 80,273 93,239 86,208 94,200 86,188 86,143 77,105 59,110 49,118 39,106"/></clipPath><filter id="paper-alpha" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.84 0 0 0 0 0 .78 0 0 0 0 0 .68 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues=".03 .11 .20 .29 .38 .47 .56 .65 .74 .83 .92 1"/><feFuncG type="discrete" tableValues=".03 .11 .20 .29 .38 .47 .56 .65 .74 .83 .92 1"/><feFuncB type="discrete" tableValues=".03 .11 .20 .29 .38 .47 .56 .65 .74 .83 .92 1"/></feComponentTransfer><feMorphology operator="erode" radius="1"/></filter></defs><image clip-path="url(#rim)" href="/images/scroll.webp" width="735" height="827" transform="translate(0 735) rotate(-90)" filter="url(#paper-alpha)"/></svg><div id="map"></div></div><button id="reset">'+t('tümünü göster','show all')+'</button><div class="credit"><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://carto.com/attributions">© CARTO</a></div>';
  const leaflet=document.createElement('script');leaflet.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
  leaflet.onerror=()=>get('#map').textContent=places.map(p=>p[2]).join(' · ');
  leaflet.onload=()=>{
@@ -23,11 +23,19 @@ document.body.classList.add('journey');
  let overview=true;
  function fit(){overview=true;map.fitBounds(bounds,{padding:[Math.max(43,map.getSize().x*.16),Math.max(42,map.getSize().y*.18)],animate:false})}
  fit();
- L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:12,maxZoom:12}).addTo(map);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:12,opacity:.86}).addTo(map);
+ if(typeof atlasShapes!=='undefined'){
+ const land=L.geoJSON(atlasShapes,{interactive:false,smoothFactor:.4}).addTo(map);
+ function ink(){
+ const z=map.getZoom();
+ land.setStyle({color:'#492813',weight:z>8?.8:1.35,opacity:z>8?.55:.93,fillColor:'#945929',fillOpacity:z>8?.06:.21});
+ }
+ ink();map.on('zoomend',ink);
+ }
  const pins=places.map(([lat,lng,name,side])=>{
  const point=[lat,lng];
  const pin=L.circleMarker(point,{radius:6,weight:2,color:'#ffe3a3',fillColor:'#8e140e',fillOpacity:1}).addTo(map);
- pin.bindTooltip(name,{permanent:true,direction:innerWidth<640&&side==='right'?'top':side,opacity:1,offset:side==='bottom'?[0,4]:side==='top'?[0,-4]:[0,0]});
+ pin.bindTooltip(name,{permanent:true,direction:innerWidth<640&&side==='right'?'top':side,opacity:1,offset:side==='bottom'?[0,8]:side==='top'?[0,-4]:[0,0]});
  const zoom=()=>{overview=false;map.setView(point,Math.max(9,map.getZoom()))};
  pin.on('click',zoom).on('mouseover',()=>pin.setRadius(9)).on('mouseout',()=>pin.setRadius(6));
  const el=pin.getElement();el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name);
@@ -38,7 +46,7 @@ document.body.classList.add('journey');
  const boxes=[];
  for(const pin of pins){
  const label=pin.getTooltip().getElement();if(!label)continue;
- const b=label.getBoundingClientRect(),hit=boxes.some(a=>a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom&&a.bottom>b.top);
+ const b=label.getBoundingClientRect(),hit=map.getZoom()>6&&boxes.some(a=>a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom&&a.bottom>b.top);
  label.style.visibility=hit?'hidden':'visible';if(!hit)boxes.push(b)
  }}
  map.on('moveend zoomend',declutter);map.on('dragstart',()=>overview=false);
