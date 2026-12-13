@@ -4,7 +4,7 @@ const rooms=[
 ['kitaplık',38,10,17,18,'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>'],
 ['coğrafyacı',34,31,19,34,''],
 ['projeler',23,70,36,22,'<p><a href="https://wanderrealm.vercel.app/">wanderrealm</a> · fotoğrafla şehir keşfi</p>'],
-['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?v=atlas1&lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?v=atlas1&lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
+['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?v=atlas2&lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?v=atlas2&lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
 ];
 const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
 if(en){
@@ -37,7 +37,7 @@ function wire(el,b,i){
  el.onpointerleave=el.onblur=dim;
  el.onclick=()=>{dim();openRoom(i)}
 }
-const desk='/oda.html?v=atlas1&lang='+document.documentElement.lang+'#';
+const desk='/oda.html?v=atlas2&lang='+document.documentElement.lang+'#';
 const shelf=$('#shelf');
 for(const [id,label] of [['harita',t('harita','map')],['defter',t('defter','notebook')],['gramofon',t('gramofon','gramophone')],['merak',t('merak kabinesi','cabinet of curiosities')],['ziyaret',t('ziyaretçi defteri','guestbook')]]){
  const link=document.createElement(id==='gramofon'?'button':'a');link.textContent=label;

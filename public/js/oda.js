@@ -77,7 +77,7 @@ if(page==='harita'){
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
  const sites=[
  [[42.7358,25.3934],t('buzluca anıtı','buzludzha monument'),'https://i.pinimg.com/736x/34/b9/8d/34b98d3ed05fd75bbdd9dff8cd12bd15.jpg'],
- [[41.684,44.831],t('tiflis tören sarayı','palace of rituals, tbilisi'),'https://i.pinimg.com/736x/6d/37/96/6d3796b5ba24a7dfc83c44bd6a4aad7a.jpg']
+ [[41.685,44.8278],t('tiflis tören sarayı','palace of rituals, tbilisi'),'https://i.pinimg.com/736x/6d/37/96/6d3796b5ba24a7dfc83c44bd6a4aad7a.jpg']
  ];
  map.fitBounds(sites.map(x=>x[0]),{padding:[38,38]});
  for(const [coords,name,img] of sites){
