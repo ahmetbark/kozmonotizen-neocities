@@ -2,9 +2,9 @@ document.querySelector('h1').textContent=t('yaptıklarım','my work');
 document.title=t('yaptıklarım','my work')+' · kozmonotizen';
 const back=document.getElementById('back');
 back.textContent=t('← odaya dön','← back to the study');
-back.href='/?v=room02&lang='+document.documentElement.lang;
+back.href='/?v=room03&lang='+document.documentElement.lang;
 const nav=document.querySelector('nav'), gallery=document.getElementById('gallery'),other=document.getElementById('other');
-const query='?v=room02&lang='+document.documentElement.lang;
+const query='?v=room03&lang='+document.documentElement.lang;
 other.href='begendiklerim.html'+query;other.textContent=t('← beğendiklerim','← favorites');
 const types=[['boya',t('boya','painting')],['heykel',t('heykel','sculpture')],['muzik',t('müzik','music')]];
 nav.setAttribute('aria-label',t('kategoriler','categories'));
@@ -17,7 +17,7 @@ document.body.append(panel);
 function render(){
  const [key,label]=types.find(([k])=>location.hash==='#'+k)||types[0];
  gallery.dataset.kind=key;gallery.replaceChildren();
- document.getElementById('lang').href='?v=room02&lang='+t('en','tr')+'#'+key;
+ document.getElementById('lang').href='?v=room03&lang='+t('en','tr')+'#'+key;
  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.key===key));
  for(const num of ['01','02','03','04']){
  const f=document.createElement('figure');

@@ -41,5 +41,8 @@ nav button[aria-pressed=true]{font-style:italic;font-weight:bold}
 #work-note::backdrop{background:#0004}
 #work-note button{float:right;padding:0 4px}
 
-.collection figure a:has(img[src*="27992"]){overflow:hidden}
-.collection img[src*="27992"]{transform:scale(1.065)}
+
+
+
+.collection figcaption{justify-content:center;text-align:center}
+@media(min-width:900px){.collection #gallery{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:26px}}
