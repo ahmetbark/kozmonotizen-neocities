@@ -1,7 +1,7 @@
 const get=s=>document.querySelector(s),content=get('#content');
-get('#return').href='/?v=relief87&lang='+document.documentElement.lang;
+get('#return').href='/?v=frame88&lang='+document.documentElement.lang;
 get('#return').textContent=t('← ana sayfa','← home');
-get('#lang').href='?v=relief87&lang='+t('en','tr');
+get('#lang').href='?v=frame88&lang='+t('en','tr');
 document.body.classList.add('journey');
  document.title=(get('h1').textContent=t('gezdiğim yerler','my travels'))+' · kozmonotizen';
  const places=[
@@ -14,7 +14,7 @@ document.body.classList.add('journey');
  [35.1264,33.4299,t('kıbrıs','cyprus'),'bottom'],
  [36.8969,30.7133,'antalya','top']
  ];
- content.innerHTML='<div class="scroll-map"><div id="map"></div></div><button id="reset">'+t('tümünü göster','show all')+'</button><div class="credit"><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain · NOAA · USGS · Copernicus EU-DEM</a></div>';
+ content.innerHTML='<div class="scroll-map"><svg aria-hidden="true" viewBox="21 14 1358 972" preserveAspectRatio="none"><defs><filter id="gold" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues=".04 .15 .28 .42 .57 .72 .86 .98"/><feFuncG type="discrete" tableValues=".04 .15 .28 .42 .57 .72 .86 .98"/><feFuncB type="discrete" tableValues=".04 .15 .28 .42 .57 .72 .86 .98"/></feComponentTransfer></filter></defs><image href="/images/atlas-frame.webp" width="994" height="1398" transform="translate(0 994) rotate(-90)" filter="url(#gold)"/></svg><div id="map"></div></div><button id="reset">'+t('tümünü göster','show all')+'</button><div class="credit"><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain · NOAA · USGS · Copernicus EU-DEM</a></div>';
  const leaflet=document.createElement('script');leaflet.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
  leaflet.onerror=()=>get('#map').textContent=places.map(p=>p[2]).join(' · ');
  leaflet.onload=()=>{

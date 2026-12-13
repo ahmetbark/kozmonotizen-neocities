@@ -4,7 +4,7 @@ light.id='light';light.alt='';$('.tube').append(light);
 $('#lang').href='?v=nav81&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
-const query='?v=nav81&lang='+document.documentElement.lang,room='/oda.html?v=relief87&lang='+document.documentElement.lang+'#';
+const query='?v=nav81&lang='+document.documentElement.lang,room='/oda.html?v=frame88&lang='+document.documentElement.lang+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
