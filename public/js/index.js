@@ -4,7 +4,7 @@ const rooms=[
 ['kitaplık',38,10,17,18,'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>'],
 ['coğrafyacı',34,31,19,34,''],
 ['projeler',23,70,36,22,'<p><a href="https://wanderrealm.vercel.app/">wanderrealm</a> · fotoğrafla şehir keşfi</p>'],
-['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
+['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?v=room02&lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?v=room02&lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
 ];
 const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
 if(en){

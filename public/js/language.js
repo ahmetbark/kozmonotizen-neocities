@@ -6,5 +6,5 @@ document.documentElement.lang=t('tr','en');
 const change=document.getElementById('lang');
 change.textContent=t('eng','tr');
 change.setAttribute('aria-label',t('switch to English','türkçeye geç'));
-change.href='?lang='+t('en','tr');
-window.addEventListener('pageshow',e=>{if(e.persisted)location.replace(location.pathname)});
+change.href='?v=room02&lang='+t('en','tr');
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

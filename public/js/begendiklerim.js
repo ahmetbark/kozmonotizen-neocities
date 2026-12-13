@@ -2,9 +2,9 @@ document.querySelector('h1').textContent=t('beğendiklerim','favorites');
 document.title=t('beğendiklerim','favorites')+' · kozmonotizen';
 const back=document.getElementById('back');
 back.textContent=t('← odaya dön','← back to the study');
-back.href='/?lang='+document.documentElement.lang;
+back.href='/?v=room02&lang='+document.documentElement.lang;
 const gallery=document.getElementById('gallery'),other=document.getElementById('other');
-const query='?lang='+document.documentElement.lang;
+const query='?v=room02&lang='+document.documentElement.lang;
 other.href='yaptiklarim.html'+query;other.textContent=t('yaptıklarım →','my work →');
 const works=[["1669","johannes vermeer","coğrafyacı","the geographer","geographer","https://sammlung.staedelmuseum.de/en/work/the-geographer"],["1884–86","georges seurat","grande jatte’ta bir pazar","a sunday on la grande jatte","27992","https://www.artic.edu/artworks/27992","https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg/960px-Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg"],["1889","vincent van gogh","yatak odası","the bedroom","28560","https://www.artic.edu/artworks/28560","https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Van_Gogh_-_The_Bedroom,_1889_Chicago.jpg/960px-Van_Gogh_-_The_Bedroom,_1889_Chicago.jpg"],["1906","claude monet","nilüferler","water lilies","16568","https://www.artic.edu/artworks/16568","https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg/960px-Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg"]];
 const notes={
