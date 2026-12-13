@@ -46,3 +46,7 @@ nav button[aria-pressed=true]{font-style:italic;font-weight:bold}
 
 .collection figcaption{justify-content:center;text-align:center}
 @media(min-width:900px){.collection #gallery{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:26px}}
+
+.collection #gallery h2{grid-column:1/-1;text-align:left;margin:0;font-size:clamp(25px,3vw,31px);font-weight:400;line-height:1.15}
+.collection #gallery figure+h2{margin-top:1.2em}
+@media(max-width:899px){.collection #gallery h2{margin-bottom:-20px}}

@@ -6,11 +6,14 @@ back.href='/?v=room03&lang='+document.documentElement.lang;
 const gallery=document.getElementById('gallery'),other=document.getElementById('other');
 const query='?v=room03&lang='+document.documentElement.lang;
 other.href='yaptiklarim.html'+query;other.textContent=t('yaptıklarım →','my work →');
-const works=[
+// Group by upload month (YYYY-MM, Istanbul), independent of artwork date.
+const archive={
+'2026-12':[
 ['','gennady golobokov','hedefte','at the destination','space'],
 ['1935','fortunato depero','a. xiii','a. xiii','depero'],
 ['1919–1920','el lissitzky','kızıl kamayla beyazları vur','beat the whites with the red wedge','wedge']
-];
+]
+};
 const notes={
  space:t('sovyet kozmizmi. eserin özgün adı «у цели». dairesel bir kapağın önünde üç figür yer alıyor. soldaki figürün elindeki fener, kapağın ardındaki alanı aydınlatıyor.','soviet cosmism. the original title is «у цели». three figures stand in front of a circular hatch. the figure on the left directs a beam of light through the opening.'),
  depero:t('italyan fütürizmi. dişli çark, borular ve bayraklar metalik gri tonlarla resmedilmiş. alttaki xiii, faşist italya’nın kullandığı takvimin on üçüncü yılını gösterir.','italian futurism. the gear, pipes and flags are rendered in metallic grays. the numeral xiii at the bottom marks the thirteenth year of the calendar used in fascist italy.'),
@@ -29,7 +32,12 @@ function positionPanel(){
 }
 window.addEventListener('resize',positionPanel);
 window.addEventListener('scroll',()=>{if(panel.matches(':popover-open'))panel.hidePopover()},{passive:true});
-for(const [year,artist,tr,eng,id] of works){
+const monthName=new Intl.DateTimeFormat(t('tr-TR','en-US'),{month:'long',timeZone:'UTC'});
+for(const month of Object.keys(archive).sort().reverse()){
+ const heading=document.createElement('h2');
+ heading.textContent=monthName.format(new Date(month+'-01T00:00:00Z')).toLocaleLowerCase(document.documentElement.lang)+' - '+month.slice(0,4);
+ gallery.append(heading);
+ for(const [year,artist,tr,eng,id] of archive[month]){
  const url="/images/"+id+".jpg";
  const title=t(tr,eng),fig=document.createElement('figure');
  fig.innerHTML='<a href="'+url+'"><img alt="'+title+(artist?' — '+artist:'')+'"></a><figcaption><div>'+title+'</div></figcaption>';
@@ -46,4 +54,5 @@ for(const [year,artist,tr,eng,id] of works){
  };
  const img=fig.querySelector('img');
  img.src=url;gallery.append(fig)
+}
 }
