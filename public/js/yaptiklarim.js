@@ -16,6 +16,7 @@ panel.querySelector('button').setAttribute('aria-label',t('kapat','close'));
 panel.onclick=e=>{if(e.target===panel)panel.close()};
 document.body.append(panel);
 // Placeholder sequence only. Real entries use ISO dates in date.
+const previews={"boya":["/images/geographer.jpg","/images/27992.jpg","/images/28560.jpg","/images/16568.jpg"],"heykel":["https://images.metmuseum.org/CRDImages/cl/web-additional/DP345055.jpg","https://images.metmuseum.org/CRDImages/gr/web-additional/DP337262.jpg","https://images.metmuseum.org/CRDImages/gr/web-additional/DP345023.jpg","https://images.metmuseum.org/CRDImages/gr/web-additional/DP333739.jpg"],"muzik":["https://images.metmuseum.org/CRDImages/mi/web-additional/DP167848.jpg","https://images.metmuseum.org/CRDImages/mi/web-additional/DP217184.jpg","https://images.metmuseum.org/CRDImages/mi/web-additional/DP302551.jpg","https://images.metmuseum.org/CRDImages/mi/web-additional/DP105130.jpg"]};
 const works=['01','02','03','04'].flatMap(num=>types.map(([kind,label])=>({kind,label,num,date:null})));
 works.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 function render(){
@@ -27,14 +28,16 @@ function render(){
  if(key!=='all'&&kind!==key)continue;
  const f=document.createElement('figure');
  f.dataset.type=kind;
- f.textContent=label+' / '+num;
+ const img=document.createElement('img');
+ img.src=previews[kind][Number(num)-1];img.alt=label+' / '+num;
+ f.append(img);
  f.setAttribute('aria-label',label+' '+num);
  f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-haspopup','dialog');
  f.onclick=()=>{
  const title=label+' / '+num;
  panel.setAttribute('aria-label',title);panel.querySelector('i').textContent=title;
- panel.querySelector('p').textContent=t('bu çalışma henüz yayımlanmadı.','this work has not been published yet.');
- const a=panel.querySelector('a');a.href=other.href;a.textContent=t('beğendiklerime göz at ↗','browse favorites ↗');
+ panel.querySelector('p').textContent=t('geçici görsel. bu çalışma bana ait değil.','placeholder image. this is not my work.');
+ const a=panel.querySelector('a');a.href=img.src;a.target='_blank';a.rel='noopener';a.textContent=t('görseli aç ↗','open image ↗');
  panel.showModal()
  };
  f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};
