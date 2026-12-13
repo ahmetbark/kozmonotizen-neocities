@@ -42,7 +42,7 @@ places.forEach(([name,x,y,w,h,target],i)=>{
  light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+15)/1.704)+'%,black 18%,transparent 100%)';
  light.style.opacity=1;link.classList.add('active')
  };
- hoverTargets.set(b,{showLight,clear,name});
+ hoverTargets.set(b,{showLight,clear,name,button:b});
  b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
  b.onpointerleave=e=>{if(e.pointerType!=='touch')clear()};
  b.onfocus=showLight;b.onblur=clear;
@@ -65,7 +65,7 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
- if(e.touches.length!==1||modal.open){release();return}
+ if(e.touches.length!==1||modal.open||viewer.open){release();return}
  const t=e.touches[0];
  if(document.activeElement?.matches('button'))document.activeElement.blur();
  contact={x:t.clientX,y:t.clientY,drag:false};
@@ -79,8 +79,14 @@ document.addEventListener('touchmove',e=>{
  point(t)
 },{passive:false});
 document.addEventListener('touchend',e=>{
- if(contact?.drag&&e.cancelable)e.preventDefault();
- release()
+ if(!contact)return;
+ if(!contact.drag&&!lit){release();return}
+ if(e.cancelable)e.preventDefault();
+ const end=e.changedTouches[0];
+ const button=document.elementFromPoint(end.clientX,end.clientY)?.closest('button');
+ const hit=hoverTargets.get(button);
+ release();
+ hit?.button.click()
 },{passive:false});
 document.addEventListener('touchcancel',release);
 window.addEventListener('blur',release);
@@ -225,11 +231,16 @@ const views=[
  "8d/Li_Phi_falls_with_colorful_sky_from_elevated_zip_line_platform_at_sunset_in_Don_Khon_Si_Phan_Don_Laos.jpg",
  "49/Lift_Seceda_Gherdëina.jpg"
 ];
-let opening=false;
-window.addEventListener('pageshow',()=>{opening=false});
+const viewer=$('#windowView'),photo=$('#casement img'),statusText=$('#casement span');
+viewer.setAttribute('aria-label',t('manzara','landscape'));
+viewer.querySelector('button').setAttribute('aria-label',t('kapat','close'));
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
+let request=0;
 async function openLandscape(){
- if(opening)return;
- opening=true;
+ if(viewer.open)return;
+ const id=++request;
+ photo.removeAttribute('src');photo.parentElement.removeAttribute('href');
+ statusText.textContent='…';viewer.showModal();
  let last;
  try{last=sessionStorage.getItem('lastView')}catch{}
  const pool=views.filter(v=>v!==last);
@@ -243,13 +254,12 @@ async function openLandscape(){
    img.onerror=()=>{clearTimeout(timer);resolve(false)};
    img.src=url;
   });
+  if(!viewer.open||id!==request)return;
   if(ok){
    try{sessionStorage.setItem('lastView',entry)}catch{}
-   location.assign(url);return;
+   photo.src=url;photo.parentElement.href=url;
+   photo.alt=t('manzara','landscape');statusText.textContent='';return;
   }
  }
- opening=false;
- $('article').textContent=t('manzara yüklenemedi. tekrar dene.','could not load the landscape. try again.');
- modal.setAttribute('aria-label',t('manzara','landscape'));modal.showModal()
+ statusText.textContent=t('manzara yüklenemedi','could not load landscape');
 }
-
