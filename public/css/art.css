@@ -14,7 +14,17 @@ button[aria-pressed=true]{color:#fff6ec}
 figure{margin:0}
 figure a{display:block}
 img{display:block;width:100%;max-height:52vh;object-fit:contain;object-position:bottom}
-figure a:hover img{outline:1px solid #a63d40;outline-offset:5px}
+ .collection :is(header,footer,figcaption){border:0}
+.collection figure a{width:fit-content;max-width:100%;margin:auto}
+.collection img{width:auto;max-width:100%;height:auto;transition:filter .18s ease}
+.collection figure a:is(:hover,:focus-visible,[aria-expanded="true"]) img{filter:brightness(1.19) saturate(1.13) contrast(1.04)}
+.collection figure a:focus-visible{outline:none;filter:drop-shadow(0 0 6px #e9dac577)}
+.collection figcaption{padding:0;margin-top:10px}
+#piece{position:fixed;inset:auto;margin:0;padding:16px 18px;width:min(310px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;background:#120e0df7;color:#e6ded2;box-shadow:0 8px 28px #0009;font:17px/1.35 "Times New Roman",serif}
+#piece p{margin:8px 0 12px}
+#piece button{float:right;padding:0 0 8px 14px;border:0;font-size:21px;line-height:1}
+#piece a:hover{color:white}
+@media(prefers-reduced-motion:reduce){.collection img{transition:none}}
 figcaption{margin-top:14px;border-top:1px solid #722;padding-top:8px}
 small,time{color:#d6cfc4;font-size:19px}
 .slot{display:grid;place-items:center;aspect-ratio:5/3;border:1px dashed #7c3434;color:#d6cfc4;font-size:48px}
