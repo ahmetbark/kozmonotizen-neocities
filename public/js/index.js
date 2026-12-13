@@ -30,6 +30,7 @@ sitemap.onclick=()=>{
   $('#directory').append(item)
  }
 };
+const hoverTargets=new Map();
 places.forEach(([name,x,y,w,h,target],i)=>{
  const spot=document.createElement('button'),link=document.createElement('button');
  spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
@@ -37,14 +38,50 @@ places.forEach(([name,x,y,w,h,target],i)=>{
  area.append(spot);$('nav').append(link);
  function clear(){light.style.opacity=0;link.classList.remove('active')}
  for(const b of [spot,link]){
- b.onpointerenter=b.onfocus=()=>{
+ const showLight=()=>{
  light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+15)/1.704)+'%,black 18%,transparent 100%)';
  light.style.opacity=1;link.classList.add('active')
  };
- b.onpointerleave=b.onblur=clear;
+ hoverTargets.set(b,{showLight,clear});
+ b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
+ b.onpointerleave=e=>{if(e.pointerType!=='touch')clear()};
+ b.onfocus=showLight;b.onblur=clear;
  b.onclick=()=>{clear();typeof target==='function'?target():location.assign(target)}
  }
 });
+const finger=$('#finger');
+let contact=null,lit=null;
+function point(touch){
+ const x=touch.clientX,y=touch.clientY;
+ finger.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
+ const next=hoverTargets.get(document.elementFromPoint(x,y)?.closest('button'));
+ if(next!==lit){lit?.clear();lit=next;lit?.showLight()}
+}
+function release(){
+ if(!contact)return;
+ finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
+}
+document.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||modal.open){release();return}
+ const t=e.touches[0];
+ if(document.activeElement?.matches('button'))document.activeElement.blur();
+ contact={x:t.clientX,y:t.clientY,drag:false};
+ finger.classList.add('visible');point(t)
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!contact)return;
+ const t=e.touches[0];
+ if(Math.hypot(t.clientX-contact.x,t.clientY-contact.y)>7)contact.drag=true;
+ if(contact.drag&&e.cancelable)e.preventDefault();
+ point(t)
+},{passive:false});
+document.addEventListener('touchend',e=>{
+ if(contact?.drag&&e.cancelable)e.preventDefault();
+ release()
+},{passive:false});
+document.addEventListener('touchcancel',release);
+window.addEventListener('blur',release);
+window.addEventListener('pagehide',release);
 // Wikimedia Commons featured landscapes
 const views=[
  "96/01-พระที่นั่งคูหาคฤหาสน์.jpg",
