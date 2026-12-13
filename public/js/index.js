@@ -4,7 +4,7 @@ const rooms=[
 ['kitaplık',38,10,17,18,'<p><a href="https://www.goodreads.com/user/show/171101400-kozmonotizen">goodreads</a></p><p><a href="https://letterboxd.com/kozmonotizen/">letterboxd</a></p>'],
 ['coğrafyacı',34,31,19,34,''],
 ['projeler',23,70,36,22,'<p><a href="https://wanderrealm.vercel.app/">wanderrealm</a> · fotoğrafla şehir keşfi</p>'],
-['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?v=room03&lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?v=room03&lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
+['sanat',76,15,20,34,'<p><a href="/sanat/begendiklerim.html?v=atlas1&lang='+document.documentElement.lang+'">beğendiklerim</a></p><p><a href="/sanat/yaptiklarim.html?v=atlas1&lang='+document.documentElement.lang+'">yaptıklarım</a></p>'],
 ];
 const $=s=>document.querySelector(s),area=$('section'),modal=$('dialog');
 if(en){
@@ -19,7 +19,11 @@ if(en){
  document.querySelectorAll('[data-room]').forEach(b=>b.textContent=names[b.dataset.room]);
 }
 rooms[2][5]='<p>johannes vermeer · 1669</p><p>'+t('hollanda baroğu. vermeer, bir haritanın üzerine eğilmiş coğrafyacıyı elinde pergelle resmetti. tuval üzerine yağlıboya eser frankfurt’taki städel müzesi’ndedir.','dutch baroque. vermeer depicted a geographer leaning over a map with dividers in hand. the oil painting on canvas is in the städel museum in frankfurt.')+'</p><a href="https://sammlung.staedelmuseum.de/en/work/the-geographer" target="_blank" rel="noopener">'+t('eseri incele','view artwork')+' ↗</a>';
-function openRoom(i){if(i===0){openLandscape();return}$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.setAttribute('aria-label',rooms[i][0]);modal.showModal()}
+function openRoom(i){
+ if(i===5){location.assign(desk+'harita');return}
+ if(i===6){location.assign(desk+'merak-random');return}
+ if(i===7){toggleMusic();return}
+ if(i===0){openLandscape();return}$('article').innerHTML='<h1>'+rooms[i][0]+'</h1>'+rooms[i][5];modal.setAttribute('aria-label',rooms[i][0]);modal.showModal()}
 const glow=area.querySelector('img').cloneNode(false);
 glow.id='glow';glow.alt='';area.append(glow);
 function light(b){
@@ -33,9 +37,36 @@ function wire(el,b,i){
  el.onpointerleave=el.onblur=dim;
  el.onclick=()=>{dim();openRoom(i)}
 }
+const desk='/oda.html?v=atlas1&lang='+document.documentElement.lang+'#';
+const shelf=$('#shelf');
+for(const [id,label] of [['harita',t('harita','map')],['defter',t('defter','notebook')],['gramofon',t('gramofon','gramophone')],['merak',t('merak kabinesi','cabinet of curiosities')],['ziyaret',t('ziyaretçi defteri','guestbook')]]){
+ const link=document.createElement(id==='gramofon'?'button':'a');link.textContent=label;
+ if(id==='gramofon'){link.id='gram';link.setAttribute('aria-expanded','false');link.onclick=toggleMusic}
+ else link.href=desk+id;
+ shelf.append(link)
+}
+const player=$('#player');
+player.innerHTML='<div aria-live="polite"></div><audio controls preload="none"></audio><button>'+t('başka bir plak','another record')+'</button><a target="_blank" rel="noopener">la pianista</a><a href="https://creativecommons.org/licenses/by-sa/3.0/">cc by-sa 3.0</a>';
+const sound=player.querySelector('audio');
+let previous=-1;
+function record(){
+ const i=previous<0?Math.floor(Math.random()*3):(previous+1+Math.floor(Math.random()*2))%3;
+ previous=i;
+ const file='Gnossienne_'+(i+2)+'_%28Satie%29.ogg';
+ player.querySelector('div').textContent='erik satie · gnossienne nº '+(i+2);
+ player.querySelector('a').href='https://commons.wikimedia.org/wiki/File:'+file;
+ sound.src='https://upload.wikimedia.org/wikipedia/commons/'+['c/c8','1/10','e/e9'][i]+'/'+file;
+ sound.play().catch(()=>{if(sound.error)player.querySelector('div').textContent=t('kayıt açılamadı','record unavailable')})
+}
+function toggleMusic(){
+ player.hidden=!player.hidden;$('#gram').setAttribute('aria-expanded',String(!player.hidden));
+ if(player.hidden)sound.pause();else{record();player.scrollIntoView({block:'nearest'})}
+}
+sound.onended=record;player.querySelector('button').onclick=record;
+rooms.push([t('küre','globe'),52,0,15,14,''],[t('çekmece','drawer'),53,33,12,10,''],[t('kâğıt','paper'),60,85,16,13,'']);
 rooms.forEach(([name,x,y,w,h],i)=>{
  const b=document.createElement('button');b.style.cssText='--x:'+x+'%;--y:'+y+'%;--w:'+w+'%;--h:'+h+'%';
- b.innerHTML='<span>'+name+'</span>';area.append(b);wire(b,b,i);const link=document.querySelector('[data-room="'+i+'"]');if(link)wire(link,b,i)
+ if(i>=5)b.className='secret';b.innerHTML='<span>'+name+'</span>';area.append(b);wire(b,b,i);const link=document.querySelector('[data-room="'+i+'"]');if(link)wire(link,b,i)
 });
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 
