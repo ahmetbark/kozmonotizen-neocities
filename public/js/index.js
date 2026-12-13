@@ -1,10 +1,10 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
-light.id='light';light.alt='';area.append(light);
-$('#lang').href='?v=red68&lang='+t('en','tr');
+light.id='light';light.alt='';$('.tube').append(light);
+$('#lang').href='?v=tube69&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
-const query='?v=red68&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+const query='?v=tube69&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
