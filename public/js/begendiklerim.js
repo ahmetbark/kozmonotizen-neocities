@@ -11,10 +11,16 @@ const archive={
 '2026-12':[
 ['','gennady golobokov','hedefte','at the destination','space'],
 ['1935','fortunato depero','a. xiii','a. xiii','depero'],
-['1919–1920','el lissitzky','kızıl kamayla beyazları vur','beat the whites with the red wedge','wedge']
+['1919–1920','el lissitzky','kızıl kamayla beyazları vur','beat the whites with the red wedge','wedge'],
+['1981','georgi stoilov','buzluca anıtı','buzludzha monument','buz','https://i.pinimg.com/736x/34/b9/8d/34b98d3ed05fd75bbdd9dff8cd12bd15.jpg'],
+['','','tepedeki kale','hilltop castle','hill','https://i.pinimg.com/736x/51/32/53/5132537ae531365e2706ca1a6d6d72b6.jpg'],
+['1984','victor djorbenadze & vazha orbeladze','tiflis tören sarayı','palace of rituals, tbilisi','tbilisi','https://i.pinimg.com/736x/6d/37/96/6d3796b5ba24a7dfc83c44bd6a4aad7a.jpg']
 ]
 };
 const notes={
+ buz:t('brütalizm. bulgaristan’da balkan dağları’nın bir zirvesinde yer alan anıt, disk biçiminde bir toplantı salonu ile yıldızlı bir kuleden oluşur.','brutalism. built on a summit in the balkan mountains of bulgaria, the monument combines a disc-shaped assembly hall with a tower bearing a star.'),
+ hill:t('üç boyutlu peyzaj. tepenin sırtı boyunca uzanan surlar, zirvedeki kuleyi kırmızı çatılı yapılara bağlar. yamaçlarda ağaçlar, ekili alanlar ve kıvrılan bir yol resmedilmiştir.','a three-dimensional landscape. walls along the ridge connect the hilltop tower to red-roofed buildings. painted trees, fields and a winding road cover the slopes.'),
+ tbilisi:t('sovyet modernizmi. tiflis’te sivil nikâh törenleri için inşa edilen yapı, gürcü kilise mimarisinden ve alman dışavurumculuğundan izler taşır.','soviet modernism. built for civil wedding ceremonies in tbilisi, the palace draws on georgian church architecture and german expressionism.'),
  space:t('sovyet kozmizmi. eserin özgün adı «у цели». dairesel bir kapağın önünde üç figür yer alıyor. soldaki figürün elindeki fener, kapağın ardındaki alanı aydınlatıyor.','soviet cosmism. the original title is «у цели». three figures stand in front of a circular hatch. the figure on the left directs a beam of light through the opening.'),
  depero:t('italyan fütürizmi. dişli çark, borular ve bayraklar metalik gri tonlarla resmedilmiş. alttaki xiii, faşist italya’nın kullandığı takvimin on üçüncü yılını gösterir.','italian futurism. the gear, pipes and flags are rendered in metallic grays. the numeral xiii at the bottom marks the thirteenth year of the calendar used in fascist italy.'),
  wedge:t('süprematizm. rus iç savaşı sırasında basılan bu litografide kırmızı üçgen kızıl ordu’yu, beyaz daire ise beyaz ordu’yu temsil eder.','suprematism. in this lithographic poster printed during the russian civil war, the red triangle represents the red army and the white circle represents the white army.')
@@ -37,8 +43,8 @@ for(const month of Object.keys(archive).sort().reverse()){
  const heading=document.createElement('h2');
  heading.textContent=monthName.format(new Date(month+'-01T00:00:00Z')).toLocaleLowerCase(document.documentElement.lang)+' - '+month.slice(0,4);
  gallery.append(heading);
- for(const [year,artist,tr,eng,id] of archive[month]){
- const url="/images/"+id+".jpg";
+ for(const [year,artist,tr,eng,id,source] of archive[month]){
+ const url=source||"/images/"+id+".jpg";
  const title=t(tr,eng),fig=document.createElement('figure');
  fig.innerHTML='<a href="'+url+'"><img alt="'+title+(artist?' — '+artist:'')+'"></a><figcaption><div>'+title+'</div></figcaption>';
  const link=fig.querySelector('a');
