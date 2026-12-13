@@ -2,9 +2,9 @@ document.querySelector('h1').textContent=t('beğendiklerim','favorites');
 document.title=t('beğendiklerim','favorites')+' · kozmonotizen';
 const back=document.getElementById('back');
 back.textContent=t('← odaya dön','← back to the study');
-back.href='/?v=room03&lang='+document.documentElement.lang;
+back.href='/?v=nav81&lang='+document.documentElement.lang;
 const gallery=document.getElementById('gallery'),other=document.getElementById('other');
-const query='?v=room03&lang='+document.documentElement.lang;
+const query='?v=nav81&lang='+document.documentElement.lang;
 other.href='yaptiklarim.html'+query;other.textContent=t('yaptıklarım →','my work →');
 // Group by upload month (YYYY-MM, Istanbul), independent of artwork date.
 const archive={

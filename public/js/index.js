@@ -1,10 +1,10 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';$('.tube').append(light);
-$('#lang').href='?v=photo74&lang='+t('en','tr');
+$('#lang').href='?v=nav81&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
-const query='?v=photo74&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
+const query='?v=nav81&lang='+document.documentElement.lang,room='/oda.html'+query+'#';
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -67,6 +67,7 @@ function release(){
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1||modal.open||viewer.open){release();return}
  const t=e.touches[0];
+ if(t.clientX<22||t.clientX>innerWidth-22){release();return}
  if(document.activeElement?.matches('button'))document.activeElement.blur();
  contact={x:t.clientX,y:t.clientY,drag:false};
  finger.classList.add('visible');point(t)
@@ -80,7 +81,7 @@ document.addEventListener('touchmove',e=>{
 },{passive:false});
 document.addEventListener('touchend',e=>{
  if(!contact)return;
- if(!contact.drag&&!lit){release();return}
+ if(!contact.drag||!e.cancelable){release();return}
  if(e.cancelable)e.preventDefault();
  const end=e.changedTouches[0];
  const button=document.elementFromPoint(end.clientX,end.clientY)?.closest('button');
@@ -90,7 +91,14 @@ document.addEventListener('touchend',e=>{
 },{passive:false});
 document.addEventListener('touchcancel',release);
 window.addEventListener('blur',release);
-window.addEventListener('pagehide',release);
+function resetStudy(){
+ release();
+ if(modal.open)modal.close();
+ if(viewer.open)viewer.close();
+ for(const hit of hoverTargets.values())hit.clear();
+}
+window.addEventListener('pagehide',resetStudy);
+window.addEventListener('pageshow',resetStudy);
 // Wikimedia Commons featured landscapes
 const views=[
  "96/01-พระที่นั่งคูหาคฤหาสน์.jpg",

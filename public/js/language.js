@@ -6,5 +6,11 @@ document.documentElement.lang=t('tr','en');
 const change=document.getElementById('lang');
 change.textContent=t('eng','tr');
 change.setAttribute('aria-label',t('switch to English','türkçeye geç'));
-change.href='?v=atlas1&lang='+t('en','tr');
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+change.href='?v=nav81&lang='+t('en','tr');
+// Returning to the study or switching gallery/language should not add a history step.
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a#back,a#return,a#other,a#lang');
+ if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ location.replace(link.href);
+});

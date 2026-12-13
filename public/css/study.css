@@ -170,5 +170,5 @@ section::before{animation:raster .6s steps(4) infinite}
 
 
 /* Visible facial features in the 988 x 1123 original, below hairline. */
-.face-shift{position:absolute;left:38.05668%;top:46.453250%;width:6.88259%;height:8.952449%;pointer-events:none;clip-path:polygon(20.58824% 0.00000%,55.88235% 0.00000%,79.41176% 20.33898%,94.11765% 57.62712%,89.70588% 88.13559%,48.52941% 100.00000%,32.35294% 81.35593%,5.88235% 69.49153%,19.11765% 37.28814%);filter:grayscale(1) contrast(1.55) sepia(1) saturate(6) hue-rotate(-51deg) brightness(.76)}
+.face-shift{position:absolute;left:37.24696%;top:44.935886019590384%;width:8.90688%;height:13.808014247551203%;pointer-events:none;clip-path:polygon(19.31818% 0.00000%,48.86364% 0.00000%,72.72727% 17.58242%,89.77273% 45.05495%,92.04545% 75.82418%,77.27273% 91.20879%,52.27273% 100.00000%,38.63636% 96.70330%,29.54545% 86.81319%,23.86364% 67.03297%,4.54545% 58.24176%,17.04545% 32.96703%);filter:grayscale(1) contrast(1.55) sepia(1) saturate(6) hue-rotate(-51deg) brightness(.76)}
 .face-shift i{position:absolute;left:0;width:100%;background-image:var(--source);background-repeat:no-repeat}

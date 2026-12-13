@@ -1,7 +1,7 @@
 const get=s=>document.querySelector(s),content=get('#content');
-get('#return').href='/?v=city1&lang='+document.documentElement.lang;
+get('#return').href='/?v=nav81&lang='+document.documentElement.lang;
 get('#return').textContent=t('← ana sayfa','← home');
-get('#lang').href='?v=city1&lang='+t('en','tr');
+get('#lang').href='?v=nav81&lang='+t('en','tr');
 document.body.classList.add('journey');
  document.title=(get('h1').textContent=t('gezdiğim yerler','my travels'))+' · kozmonotizen';
  const places=[

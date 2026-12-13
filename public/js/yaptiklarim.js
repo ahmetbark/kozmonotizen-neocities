@@ -3,9 +3,9 @@ all.textContent=t('yaptıklarım','my work');
 document.title=t('yaptıklarım','my work')+' · kozmonotizen';
 const back=document.getElementById('back');
 back.textContent=t('← odaya dön','← back to the study');
-back.href='/?v=photo74&lang='+document.documentElement.lang;
+back.href='/?v=nav81&lang='+document.documentElement.lang;
 const nav=document.querySelector('nav'), gallery=document.getElementById('gallery'),other=document.getElementById('other');
-const query='?v=photo74&lang='+document.documentElement.lang;
+const query='?v=nav81&lang='+document.documentElement.lang;
 other.href='begendiklerim.html'+query;other.textContent=t('← beğendiklerim','← favorites');
 const types=[['boya',t('boya','painting')],['heykel',t('heykel','sculpture')],['muzik',t('müzik','music')],['fotograf',t('fotoğraf','photography')]];
 nav.setAttribute('aria-label',t('kategoriler','categories'));
@@ -22,7 +22,7 @@ works.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 function render(){
  const key=types.find(([k])=>location.hash==='#'+k)?.[0]||'all';
  gallery.dataset.kind=key;gallery.replaceChildren();
- document.getElementById('lang').href='?v=photo74&lang='+t('en','tr')+(key==='all'?'':'#'+key);
+ document.getElementById('lang').href='?v=nav81&lang='+t('en','tr')+(key==='all'?'':'#'+key);
  for(const b of [all,...nav.children])b.setAttribute('aria-pressed',String(b.dataset.key===key));
  for(const {kind,label,num} of works){
  if(key!=='all'&&kind!==key)continue;
@@ -46,6 +46,6 @@ function render(){
  }
 }
 all.dataset.key='all';
-all.onclick=()=>{if(location.hash){history.pushState(null,'',location.pathname+location.search);render()}};
-for(const [key,label] of types){const b=document.createElement('button');b.textContent=label;b.dataset.key=key;b.setAttribute('aria-controls','gallery');b.onclick=()=>{location.hash=key};nav.append(b)}
+all.onclick=()=>{if(location.hash){history.replaceState(null,'',location.pathname+location.search);render()}};
+for(const [key,label] of types){const b=document.createElement('button');b.textContent=label;b.dataset.key=key;b.setAttribute('aria-controls','gallery');b.onclick=()=>{history.replaceState(null,"","#"+key);render()};nav.append(b)}
 window.addEventListener('hashchange',render);render();
