@@ -92,15 +92,18 @@ file.onchange=()=>{
 function setTrack(track,local){
  audio.hidden=!track;
  find('p').textContent=local?t('yalnızca bu sekmede','only in this tab'):track?'':t('seçtiğin dosya yalnızca bu sekmede çalar','selected files play only in this tab');
+ if(track?.demo){
+ find('p').innerHTML=t('örnek parça','sample track')+' · <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
+ }
  if(track){pick.textContent=t('yerel dosya seç','choose local file');find('#piece-title').textContent=track.title;audio.src=track.url}
 }
 function inspect(link,img,category,title,author){
  current=link;link.setAttribute('aria-expanded','true');
  find('#piece-title').textContent=find('strong').textContent=title;
  find('.author').textContent=find('em').textContent=author;
- find('p').textContent=t('geçici görsel. bu çalışma bana ait değil.','placeholder image. this is not my work.');find('a').href=img.src;
+ find('p').textContent=t('geçici görsel. bu çalışma bana ait değil.','placeholder image. this is not my work.');find('.details > a').href=img.src;
  const music=category==='muzik';
- pick.hidden=!music;pick.textContent=t('ses dosyası seç','choose audio file');find('a').hidden=music;audio.hidden=true;
+ pick.hidden=!music;pick.textContent=t('ses dosyası seç','choose audio file');find('.details > a').hidden=music;audio.hidden=true;
  if(music){
  const local=localTracks.get(link.dataset.slot);
  setTrack(local||published[Number(link.dataset.slot)-1],!!local);
@@ -117,10 +120,11 @@ function inspect(link,img,category,title,author){
 }
 
 // Placeholder sequence only. Real entries use ISO dates in date.
-const previews={fotograf:["https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=800&q=80","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=800&q=80"],"boya":["/images/geographer.jpg","/images/27992.jpg","/images/28560.jpg","/images/16568.jpg"],"heykel":["https://images.metmuseum.org/CRDImages/cl/web-large/DP345055.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP337262.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP345023.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP333739.jpg"],"muzik":Array(4).fill('/images/45rpm.webp')};
+const previews={fotograf:["https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=800&q=80","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=800&q=80"],"boya":["/images/geographer.jpg","/images/27992.jpg","/images/28560.jpg","/images/16568.jpg"],"heykel":["https://images.metmuseum.org/CRDImages/cl/web-large/DP345055.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP337262.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP345023.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP333739.jpg"],"muzik":Array(4).fill('/images/red-vinyl.webp')};
 const works=['01','02','03','04'].flatMap(num=>types.map(([kind,label])=>({kind,label,num,date:null})));
 works.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-let published=[];
+const demos=['Darkest Child','Dreams Become Real','Long Note One','Lightless Dawn'].map(title=>({title,demo:true,url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/'+encodeURIComponent(title)+'.mp3'}));
+let published=demos.slice();
 function render(){
  const key=types.find(([k])=>location.hash==='#'+k)?.[0]||'all';
  gallery.dataset.kind=key;gallery.replaceChildren();
@@ -131,7 +135,7 @@ function render(){
  const f=document.createElement('figure');
  f.dataset.type=kind;f.dataset.slot=num;
  const img=document.createElement('img');
- img.src=kind==='muzik'?'/images/45rpm.webp':previews[kind][Number(num)-1];img.alt=label+' / '+num;
+ img.src=kind==='muzik'?'/images/red-vinyl.webp':previews[kind][Number(num)-1];img.alt=label+' / '+num;
  img.onerror=()=>{img.onerror=null;img.src=kind==='fotograf'?img.src.split('?')[0]:img.src.replace('web-large','web-additional')};
  f.append(img);
  f.setAttribute('aria-label',(kind==='muzik'&&(localTracks.get(num)||published[Number(num)-1])?.title)||label+' '+num);
@@ -151,6 +155,7 @@ fetch('https://api.github.com/repos/ahmetbark/kozmonotizen-neocities/contents/mu
  published=files.filter(f=>f.type==='file'&&/\.(mp3|wav|m4a|oga|ogg|flac|aac|opus|webm)$/i.test(f.name)&&f.download_url)
  .sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))
  .map(f=>({title:f.name.replace(/\.[^.]+$/,''),url:f.download_url}));
+ published=published.concat(demos.slice(published.length));
  for(let i=4;i<published.length;i++)works.push({kind:'muzik',label:types[2][1],num:String(i+1).padStart(2,'0')});
  if(published.length){
  if(panel.open)panel.addEventListener('close',render,{once:true});else render();
