@@ -65,16 +65,51 @@ panel.onkeydown=e=>{
  x+=e.key==='ArrowUp'?15:e.key==='ArrowDown'?-15:0;
  turn()
 };
+const audio=document.createElement('audio'),pick=document.createElement('button'),file=document.createElement('input');
+audio.controls=true;audio.preload='metadata';file.type='file';file.accept='audio/*';file.hidden=true;
+pick.className='pick';pick.textContent=t('ses dosyası seç','choose audio file');
+find('.details').insertBefore(audio,find('.reset'));find('.details').append(pick,file);
+pick.onclick=()=>file.click();
+audio.onplaying=()=>obj.classList.add('playing');
+audio.onpause=audio.onwaiting=audio.onended=()=>obj.classList.remove('playing');
+audio.onerror=()=>{if(audio.hasAttribute('src')) find('p').textContent=t('ses açılamadı','audio unavailable')};
+function stopAudio(){
+ audio.pause();obj.classList.remove('playing');audio.removeAttribute('src');audio.load();
+}
+panel.addEventListener('close',stopAudio);
+const localTracks=new Map();
+file.onchange=()=>{
+ const track=file.files[0];file.value='';
+ if(!track||!panel.open)return;
+ const slot=current.dataset.slot;
+ stopAudio();
+ if(localTracks.has(slot))URL.revokeObjectURL(localTracks.get(slot).url);
+ const entry={title:track.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(track)};
+ localTracks.set(slot,entry);
+ current.setAttribute('aria-label',entry.title);
+ setTrack(entry,true);
+};
+function setTrack(track,local){
+ audio.hidden=!track;
+ find('p').textContent=local?t('yalnızca bu sekmede','only in this tab'):track?'':t('seçtiğin dosya yalnızca bu sekmede çalar','selected files play only in this tab');
+ if(track){pick.textContent=t('yerel dosya seç','choose local file');find('#piece-title').textContent=track.title;audio.src=track.url}
+}
 function inspect(link,img,category,title,author){
  current=link;link.setAttribute('aria-expanded','true');
  find('#piece-title').textContent=find('strong').textContent=title;
  find('.author').textContent=find('em').textContent=author;
  find('p').textContent=t('geçici görsel. bu çalışma bana ait değil.','placeholder image. this is not my work.');find('a').href=img.src;
- const kind=category==='boya'?'canvas':'photo';
- obj.dataset.kind=kind;depth={book:.14,film:.085,photo:.014,canvas:.05}[kind];
+ const music=category==='muzik';
+ pick.hidden=!music;pick.textContent=t('ses dosyası seç','choose audio file');find('a').hidden=music;audio.hidden=true;
+ if(music){
+ const local=localTracks.get(link.dataset.slot);
+ setTrack(local||published[Number(link.dataset.slot)-1],!!local);
+ }
+ const kind=music?'record':category==='boya'?'canvas':'photo';
+ obj.dataset.kind=kind;depth={record:.003,book:.14,film:.085,photo:.014,canvas:.05}[kind];
  find('.spine').textContent=depth>.08?title:'';
- ratio=img.naturalWidth/img.naturalHeight||1;
- cover.onload=()=>{ratio=cover.naturalWidth/cover.naturalHeight;size()};
+ ratio=music?1:img.naturalWidth/img.naturalHeight||1;
+ cover.onload=()=>{ratio=music?1:cover.naturalWidth/cover.naturalHeight;size()};
  cover.src=img.src;cover.alt=title;
  home();panel.showModal();size();stage.focus({preventScroll:true});
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -82,9 +117,10 @@ function inspect(link,img,category,title,author){
 }
 
 // Placeholder sequence only. Real entries use ISO dates in date.
-const previews={fotograf:["https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=800&q=80","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=800&q=80"],"boya":["/images/geographer.jpg","/images/27992.jpg","/images/28560.jpg","/images/16568.jpg"],"heykel":["https://images.metmuseum.org/CRDImages/cl/web-large/DP345055.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP337262.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP345023.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP333739.jpg"],"muzik":["https://images.metmuseum.org/CRDImages/mi/web-large/DP167848.jpg","https://images.metmuseum.org/CRDImages/mi/web-large/DP217184.jpg","https://images.metmuseum.org/CRDImages/mi/web-large/DP302551.jpg","https://images.metmuseum.org/CRDImages/mi/web-large/DP105130.jpg"]};
+const previews={fotograf:["https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=800&q=80","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=800&q=80"],"boya":["/images/geographer.jpg","/images/27992.jpg","/images/28560.jpg","/images/16568.jpg"],"heykel":["https://images.metmuseum.org/CRDImages/cl/web-large/DP345055.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP337262.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP345023.jpg","https://images.metmuseum.org/CRDImages/gr/web-large/DP333739.jpg"],"muzik":Array(4).fill('/images/45rpm.webp')};
 const works=['01','02','03','04'].flatMap(num=>types.map(([kind,label])=>({kind,label,num,date:null})));
 works.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+let published=[];
 function render(){
  const key=types.find(([k])=>location.hash==='#'+k)?.[0]||'all';
  gallery.dataset.kind=key;gallery.replaceChildren();
@@ -93,12 +129,12 @@ function render(){
  for(const {kind,label,num} of works){
  if(key!=='all'&&kind!==key)continue;
  const f=document.createElement('figure');
- f.dataset.type=kind;
+ f.dataset.type=kind;f.dataset.slot=num;
  const img=document.createElement('img');
- img.src=previews[kind][Number(num)-1];img.alt=label+' / '+num;
+ img.src=kind==='muzik'?'/images/45rpm.webp':previews[kind][Number(num)-1];img.alt=label+' / '+num;
  img.onerror=()=>{img.onerror=null;img.src=kind==='fotograf'?img.src.split('?')[0]:img.src.replace('web-large','web-additional')};
  f.append(img);
- f.setAttribute('aria-label',label+' '+num);
+ f.setAttribute('aria-label',(kind==='muzik'&&(localTracks.get(num)||published[Number(num)-1])?.title)||label+' '+num);
  f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-haspopup','dialog');
  f.setAttribute('aria-expanded','false');
  f.onclick=()=>inspect(f,img,kind,img.alt,'');
@@ -110,3 +146,13 @@ all.dataset.key='all';
 all.onclick=()=>{if(location.hash){history.replaceState(null,'',location.pathname+location.search);render()}};
 for(const [key,label] of types){const b=document.createElement('button');b.textContent=label;b.dataset.key=key;b.setAttribute('aria-controls','gallery');b.onclick=()=>{history.replaceState(null,"","#"+key);render()};nav.append(b)}
 window.addEventListener('hashchange',render);render();
+fetch('https://api.github.com/repos/ahmetbark/kozmonotizen-neocities/contents/music?ref=main')
+.then(r=>r.ok?r.json():[]).then(files=>{
+ published=files.filter(f=>f.type==='file'&&/\.(mp3|wav|m4a|oga|ogg|flac|aac|opus|webm)$/i.test(f.name)&&f.download_url)
+ .sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))
+ .map(f=>({title:f.name.replace(/\.[^.]+$/,''),url:f.download_url}));
+ for(let i=4;i<published.length;i++)works.push({kind:'muzik',label:types[2][1],num:String(i+1).padStart(2,'0')});
+ if(published.length){
+ if(panel.open)panel.addEventListener('close',render,{once:true});else render();
+ }
+}).catch(()=>{});
