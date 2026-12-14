@@ -1,10 +1,10 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';$('.tube').append(light);
-$('#lang').href='?v=pages92&lang='+t('en','tr');
+$('#lang').href='?v=atlas1&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
-const query='?v=pages92&lang='+document.documentElement.lang;
+const query='?v=atlas1&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -17,6 +17,7 @@ const places=[
  [t('yaptıklarım','my work'),34,31,19,34,'/sanat/yaptiklarim.html'+query],
  [t('pencere','window'),4,17,19,53,openLandscape],
  [t('harita','map'),46,0,14,12,'/oda.html?v=forge91&lang='+document.documentElement.lang],
+ ['atlas',62,68,17,19,'/atlas.html'+query],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
