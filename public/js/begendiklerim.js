@@ -9,6 +9,7 @@ other.href='yaptiklarim.html'+query;other.textContent=t('yaptıklarım →','my 
 // Group by upload month (YYYY-MM, Istanbul), independent of artwork date.
 const archive={
 '2026-12':[
+['','','sıfır bir','sıfır bir','sifirbir','/images/sifir-bir.webp'],
 ['1924','dziga vertov','sovyet oyuncakları','soviet toys','toys','/images/soviet-toys.webp'],
 ['1990','robert moore & douglas gillette','kral, savaşçı, büyücü, aşık','king, warrior, magician, lover','king','/images/king-warrior.webp'],
 ['','gennady golobokov','hedefte','at the destination','space'],
@@ -20,6 +21,7 @@ const archive={
 ]
 };
 const notes={
+ sifirbir:t('suç draması. dizi, adana’nın hürriyet mahallesinde yaşayan bir grup arkadaşın hikâyesini anlatır.','crime drama. the series follows a group of friends living in the hürriyet neighborhood of adana.'),
  toys:t('sovyet animasyonu. vertov bu sessiz kısa filmde kesme animasyon tekniğiyle dönemin toplumsal sınıflarını hicveder.','soviet animation. in this silent short, vertov uses cutout animation to satirize the social classes of his time.'),
  king:t('jungcu psikoloji. yazarlar erkeklik üzerine geliştirdikleri modeli dört arketip üzerinden anlatır. türkçeye canberk şeref çevirdi.','jungian psychology. the authors explore masculinity through four archetypes. the turkish edition was translated by canberk şeref.'),
  buz:t('brütalizm. bulgaristan’da balkan dağları’nın bir zirvesinde yer alan anıt, disk biçiminde bir toplantı salonu ile yıldızlı bir kuleden oluşur.','brutalism. built on a summit in the balkan mountains of bulgaria, the monument combines a disc-shaped assembly hall with a tower bearing a star.'),
