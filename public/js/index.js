@@ -16,7 +16,7 @@ const places=[
  [t('beğendiklerim','favorites'),76,15,20,34,'/sanat/begendiklerim.html'+query],
  [t('yaptıklarım','my work'),34,31,19,34,'/sanat/yaptiklarim.html'+query],
  [t('pencere','window'),4,17,19,53,openLandscape],
- [t('harita','map'),46,0,14,12,()=>show('work in progress','')],
+ [t('harita','map'),46,0,14,12,'/oda.html?v=forge90&lang='+document.documentElement.lang],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
