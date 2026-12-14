@@ -15,9 +15,9 @@ const archive={
 ['','gennady golobokov','hedefte','at the destination','space'],
 ['1935','fortunato depero','a. xiii','a. xiii','depero'],
 ['1919–1920','el lissitzky','kızıl kamayla beyazları vur','beat the whites with the red wedge','wedge'],
-['1981','georgi stoilov','buzluca anıtı','buzludzha monument','buz','/images/buz.webp'],
-['2014','akio takamori','ochre landscape','ochre landscape','hill','/images/hill.webp'],
-['1984','victor djorbenadze & vazha orbeladze','tiflis tören sarayı','palace of rituals, tbilisi','tbilisi','/images/tbilisi.webp']
+['1981','georgi stoilov','buzluca anıtı','buzludzha monument','buz','https://i.pinimg.com/736x/34/b9/8d/34b98d3ed05fd75bbdd9dff8cd12bd15.jpg'],
+['2014','akio takamori','ochre landscape','ochre landscape','hill','https://i.pinimg.com/736x/51/32/53/5132537ae531365e2706ca1a6d6d72b6.jpg'],
+['1984','victor djorbenadze & vazha orbeladze','tiflis tören sarayı','palace of rituals, tbilisi','tbilisi','https://i.pinimg.com/736x/6d/37/96/6d3796b5ba24a7dfc83c44bd6a4aad7a.jpg']
 ]
 };
 const notes={
@@ -31,87 +31,19 @@ const notes={
  depero:t('italyan fütürizmi. dişli çark, borular ve bayraklar metalik gri tonlarla resmedilmiş. alttaki xiii, faşist italya’nın kullandığı takvimin on üçüncü yılını gösterir.','italian futurism. the gear, pipes and flags are rendered in metallic grays. the numeral xiii at the bottom marks the thirteenth year of the calendar used in fascist italy.'),
  wedge:t('süprematizm. rus iç savaşı sırasında basılan bu litografide kırmızı üçgen kızıl ordu’yu, beyaz daire ise beyaz ordu’yu temsil eder.','suprematism. in this lithographic poster printed during the russian civil war, the red triangle represents the red army and the white circle represents the white army.')
 };
-const panel=document.createElement('dialog');
-panel.id='inspect';
-panel.setAttribute('aria-labelledby','piece-title');
-panel.innerHTML=`<button class="dismiss" aria-label="${t('kapat','close')}">×</button>
-<div class="stage" tabindex="0" aria-label="${t('sürükle veya yön tuşlarıyla döndür','drag or use arrow keys to rotate')}">
-<div class="object"><div class="front"><img draggable="false" alt=""></div><div class="reverse"><strong></strong><em></em></div><div class="spine"></div><div class="edge"></div><div class="upper"></div><div class="lower"></div></div></div>
-<div class="details"><h2 id="piece-title"></h2><div class="author"></div><p></p>
-<button class="reset">${t('ön yüze dön','reset view')}</button> · <a target="_blank" rel="noopener">${t('görseli aç','open image')} ↗</a></div>`;
+const panel=document.createElement('div');
+panel.id='piece';panel.popover='auto';panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','piece-title');
 document.body.append(panel);
-const find=s=>panel.querySelector(s),stage=find('.stage'),obj=find('.object'),cover=find('img');
-let current,drag,x=0,y=0,ratio=1,depth=.04;
-let viewer=null,model=false;
-function turn(){
- if(model){viewer.draw(x,y);return}
- obj.style.transform='rotateX('+x+'deg) rotateY('+y+'deg)';
- obj.style.setProperty('--shine',Math.min(.24,Math.abs(Math.sin(y*Math.PI/180))*.23)+'');
- obj.style.setProperty('--angle',(110+x/3+y/4)+'deg')
+let current;
+panel.addEventListener('beforetoggle',e=>{if(e.newState==='closed'&&current)current.setAttribute('aria-expanded','false')});
+function positionPanel(){
+ if(!current||!panel.matches(':popover-open'))return;
+ const r=current.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight;
+ panel.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+(r.width-w)/2))+'px';
+ panel.style.top=Math.max(12,Math.min(innerHeight-h-12,r.bottom-h-14))+'px'
 }
-function size(){
- if(!panel.open)return;
- if(model){viewer.draw(x,y);return}
- const w=Math.min(stage.clientWidth*.78,stage.clientHeight*.86*ratio,780),h=w/ratio,d=Math.max(3,Math.min(w,h)*depth);
- obj.style.width=w+'px';obj.style.height=h+'px';
- obj.style.setProperty('--d',d+'px');
- obj.style.setProperty('--z',d/2+'px');
- obj.style.setProperty('--spine',Math.min(d*.52,h/18)+'px');
- stage.style.perspective=Math.max(w,h)*2.7+'px'
-}
-new ResizeObserver(size).observe(stage);
-function home(){x=0;y=0;turn()}
-find('.reset').onclick=home;
-find('.dismiss').onclick=()=>panel.close();
-panel.onclick=e=>{if(e.target===panel)panel.close()};
-panel.onclose=()=>{
- drag=null;current?.setAttribute('aria-expanded','false');
- current?.focus({preventScroll:true})
-};
-stage.onpointerdown=e=>{
- if(!e.isPrimary||e.button!==0)return;
- stage.setPointerCapture(e.pointerId);
- drag={id:e.pointerId,left:e.clientX,top:e.clientY,x,y};
- obj.getAnimations().forEach(a=>a.cancel())
-};
-stage.onpointermove=e=>{
- if(drag?.id!==e.pointerId)return;
- y=drag.y+(e.clientX-drag.left)*270/Math.min(610,stage.clientWidth);
- x=drag.x-(e.clientY-drag.top)*220/stage.clientHeight;
- turn()
-};
-stage.onlostpointercapture=stage.onpointercancel=()=>{drag=null};
-stage.ondblclick=home;
-panel.onkeydown=e=>{
- if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;
- e.preventDefault();
- obj.getAnimations().forEach(a=>a.cancel());if(e.key==='Home')return home();
- y+=e.key==='ArrowLeft'?-15:e.key==='ArrowRight'?15:0;
- x+=e.key==='ArrowUp'?15:e.key==='ArrowDown'?-15:0;
- turn()
-};
-function inspect(link,img,id,title,author){
- current=link;link.setAttribute('aria-expanded','true');
- find('#piece-title').textContent=find('strong').textContent=title;
- find('.author').textContent=find('em').textContent=author;
- find('p').textContent=notes[id];find('a').href=img.src;
- const kind=id==='king'?'book':['sifirbir','toys'].includes(id)?'film':['buz','hill','tbilisi'].includes(id)?'photo':'canvas';
- model=false;
- try{
- if(kind==='photo'&&!viewer)viewer=createViewer(stage);
- model=kind==='photo'&&!!viewer;
- if(viewer)viewer.use(model?id:'',img)
- }catch{model=false;viewer?.use('',null)}
- obj.hidden=model;
- obj.dataset.kind=kind;depth={book:.14,film:.085,photo:.014,canvas:.05}[kind];
- find('.spine').textContent=depth>.08?title:'';
- ratio=img.naturalWidth/img.naturalHeight||1;
- cover.onload=()=>{ratio=cover.naturalWidth/cover.naturalHeight;size()};
- cover.src=img.src;cover.alt=title;
- home();panel.showModal();size();stage.focus({preventScroll:true});
- if(!model&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
- obj.animate([{transform:'translateY(5%) rotateX(-10deg) rotateY(-34deg) scale(.72)'},{transform:'rotateX(0deg) rotateY(0deg) scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})
-}
+window.addEventListener('resize',positionPanel);
+window.addEventListener('scroll',()=>{if(panel.matches(':popover-open'))panel.hidePopover()},{passive:true});
 const monthName=new Intl.DateTimeFormat(t('tr-TR','en-US'),{month:'long',timeZone:'UTC'});
 for(const month of Object.keys(archive).sort().reverse()){
  const heading=document.createElement('h2');
@@ -122,11 +54,15 @@ for(const month of Object.keys(archive).sort().reverse()){
  const title=t(tr,eng),fig=document.createElement('figure');
  fig.innerHTML='<a href="'+url+'"><img alt="'+title+(artist?' — '+artist:'')+'"></a><figcaption><div>'+title+'</div></figcaption>';
  const link=fig.querySelector('a');
- link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-expanded','false');link.setAttribute('aria-controls','inspect');
+ link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-expanded','false');link.setAttribute('aria-controls','piece');
  link.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
- inspect(link,img,id,title,[artist,year].filter(Boolean).join(' · '))
+ if(panel.matches(':popover-open'))panel.hidePopover();
+ current=link;
+ panel.innerHTML='<button aria-label="'+t('kapat','close')+'">×</button><i id="piece-title">'+title+'</i><div>'+[artist,year].filter(Boolean).join(' · ')+'</div><p>'+notes[id]+'</p><a href="'+url+'" target="_blank" rel="noopener">'+t('eseri incele','view artwork')+' ↗</a>';
+ panel.querySelector('button').onclick=()=>{panel.hidePopover();link.focus({preventScroll:true})};
+ panel.showPopover();link.setAttribute('aria-expanded','true');positionPanel();panel.querySelector('a').focus({preventScroll:true})
  };
  const img=fig.querySelector('img');
  img.src=url;gallery.append(fig)
