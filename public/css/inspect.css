@@ -29,3 +29,5 @@ html:has(#inspect[open]){overflow:hidden}
 #inspect .details :is(a,button){padding:5px;color:#d0ac88;font-size:19px}
 #inspect :is(button,a):hover{color:white}
 @media(max-height:500px) and (orientation:landscape){#inspect[open]{grid-template-columns:58% 42%;grid-template-rows:100%}.stage{width:100%;margin:0}#inspect .details{align-self:center;max-height:75dvh;padding:0 5vw 0 0}#inspect p{font-size:15px}}
+
+.stage{position:relative}.stage .model-view{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.stage [hidden]{display:none!important}

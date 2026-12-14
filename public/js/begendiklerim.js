@@ -15,9 +15,9 @@ const archive={
 ['','gennady golobokov','hedefte','at the destination','space'],
 ['1935','fortunato depero','a. xiii','a. xiii','depero'],
 ['1919–1920','el lissitzky','kızıl kamayla beyazları vur','beat the whites with the red wedge','wedge'],
-['1981','georgi stoilov','buzluca anıtı','buzludzha monument','buz','https://i.pinimg.com/736x/34/b9/8d/34b98d3ed05fd75bbdd9dff8cd12bd15.jpg'],
-['2014','akio takamori','ochre landscape','ochre landscape','hill','https://i.pinimg.com/736x/51/32/53/5132537ae531365e2706ca1a6d6d72b6.jpg'],
-['1984','victor djorbenadze & vazha orbeladze','tiflis tören sarayı','palace of rituals, tbilisi','tbilisi','https://i.pinimg.com/736x/6d/37/96/6d3796b5ba24a7dfc83c44bd6a4aad7a.jpg']
+['1981','georgi stoilov','buzluca anıtı','buzludzha monument','buz','/images/buz.webp'],
+['2014','akio takamori','ochre landscape','ochre landscape','hill','/images/hill.webp'],
+['1984','victor djorbenadze & vazha orbeladze','tiflis tören sarayı','palace of rituals, tbilisi','tbilisi','/images/tbilisi.webp']
 ]
 };
 const notes={
@@ -42,13 +42,16 @@ panel.innerHTML=`<button class="dismiss" aria-label="${t('kapat','close')}">×</
 document.body.append(panel);
 const find=s=>panel.querySelector(s),stage=find('.stage'),obj=find('.object'),cover=find('img');
 let current,drag,x=0,y=0,ratio=1,depth=.04;
+let viewer=null,model=false;
 function turn(){
+ if(model){viewer.draw(x,y);return}
  obj.style.transform='rotateX('+x+'deg) rotateY('+y+'deg)';
  obj.style.setProperty('--shine',Math.min(.24,Math.abs(Math.sin(y*Math.PI/180))*.23)+'');
  obj.style.setProperty('--angle',(110+x/3+y/4)+'deg')
 }
 function size(){
  if(!panel.open)return;
+ if(model){viewer.draw(x,y);return}
  const w=Math.min(stage.clientWidth*.78,stage.clientHeight*.86*ratio,780),h=w/ratio,d=Math.max(3,Math.min(w,h)*depth);
  obj.style.width=w+'px';obj.style.height=h+'px';
  obj.style.setProperty('--d',d+'px');
@@ -93,13 +96,20 @@ function inspect(link,img,id,title,author){
  find('.author').textContent=find('em').textContent=author;
  find('p').textContent=notes[id];find('a').href=img.src;
  const kind=id==='king'?'book':['sifirbir','toys'].includes(id)?'film':['buz','hill','tbilisi'].includes(id)?'photo':'canvas';
+ model=false;
+ try{
+ if(kind==='photo'&&!viewer)viewer=createViewer(stage);
+ model=kind==='photo'&&!!viewer;
+ if(viewer)viewer.use(model?id:'',img)
+ }catch{model=false;viewer?.use('',null)}
+ obj.hidden=model;
  obj.dataset.kind=kind;depth={book:.14,film:.085,photo:.014,canvas:.05}[kind];
  find('.spine').textContent=depth>.08?title:'';
  ratio=img.naturalWidth/img.naturalHeight||1;
  cover.onload=()=>{ratio=cover.naturalWidth/cover.naturalHeight;size()};
  cover.src=img.src;cover.alt=title;
  home();panel.showModal();size();stage.focus({preventScroll:true});
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ if(!model&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
  obj.animate([{transform:'translateY(5%) rotateX(-10deg) rotateY(-34deg) scale(.72)'},{transform:'rotateX(0deg) rotateY(0deg) scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})
 }
 const monthName=new Intl.DateTimeFormat(t('tr-TR','en-US'),{month:'long',timeZone:'UTC'});
