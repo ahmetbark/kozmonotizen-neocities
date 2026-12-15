@@ -1,15 +1,15 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=studio2&lang='+t('en','tr');
+$('#lang').href='?v=room3&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=studio2&lang='+document.documentElement.lang;
+const query='?v=room3&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-const items=['shelf/books.webp','studio/computer.png','wedge.jpg','studio/zenit.jpeg','casement.webp','studio/earth.jpeg','space.jpg','studio/lamp.webp'];
+const shapes=[[762,190,1000,185,990,448,750,422],[537,266,636,267,632,336,657,354,649,370,516,358,533,333],[480,87,708,59,708,214,489,219],[61,426,131,407,176,425,173,437,113,451,60,438],[0,0,221,0,274,389,234,390,232,335,180,332,180,392,113,410,101,364,36,367,36,423,0,433],[181,342,206,330,232,343,233,399,184,402],[32,362,102,362,111,416,51,433,34,423],[312,228,371,224,384,251,365,263,372,312,320,315,323,269,310,252],[835,74,982,58,990,137,830,149]];
 const places=[
  [t('kitaplık','library'),'/kitaplik.html'+query],
  [t('projeler','projects'),'/projeler.html'+query],
@@ -19,6 +19,7 @@ const places=[
  [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang],
  ['atlas','/atlas.html'+query],
  [t('ışık','lamp'),()=>{area.classList.toggle('dim');area.querySelector('.n7').setAttribute('aria-pressed',String(!area.classList.contains('dim')))}],
+ [t('müzik','music'),'/sanat/yaptiklarim.html'+query+'#muzik'],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
@@ -37,15 +38,18 @@ places.forEach(([name,target],i)=>{
  const spot=document.createElement('button'),link=document.createElement('button');
  spot.className='n'+i;
  if(i===7)spot.setAttribute('aria-pressed','true');
- spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
- const frame=document.createElement('div');frame.className='photo';
- spot.append(frame);
- mount(frame,items[i],[3,5,7].includes(i));
- area.append(spot);$('nav').append(link);
- function clear(){spot.classList.remove('lit');link.classList.remove('active')}
+ spot.setAttribute('aria-label',name);link.textContent=name;
+ const coords=shapes[i],xs=coords.filter((_,n)=>n%2===0),ys=coords.filter((_,n)=>n%2);
+ const label=document.createElement('span');
+ label.textContent=name;
+ label.style.left=Math.max(11,Math.min(89,(Math.min(...xs)+Math.max(...xs))/20.16))+'%';
+ label.style.top=Math.max(6,Math.min(...ys)/7.56-3)+'%';
+ spot.style.clipPath='polygon('+xs.map((x,n)=>x/10.08+'% '+ys[n]/7.56+'%').join(',')+')';
+ area.append(spot,label);$('nav').append(link);
+ function clear(){spot.classList.remove('lit');label.classList.remove('on');link.classList.remove('active')}
  for(const b of [spot,link]){
  const showLight=()=>{
- spot.classList.add('lit');link.classList.add('active')
+ spot.classList.add('lit');label.classList.add('on');link.classList.add('active')
  };
  hoverTargets.set(b,{showLight,clear,name,button:b});
  b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
@@ -276,31 +280,3 @@ async function openLandscape(){
  }
  statusText.textContent=t('manzara yüklenemedi','could not load landscape');
 }
-function mount(parent,src,cut){
- const img=new Image();
- img.alt='';img.draggable=false;
- img.onload=()=>{
- if(!cut){parent.append(img);return}
- const c=document.createElement('canvas'),ctx=c.getContext('2d');
- const w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
- ctx.drawImage(img,0,0);
- const data=ctx.getImageData(0,0,w,h),p=data.data;
- let x0=w,x1=0,y0=h,y1=0;
- for(let i=0;i<w*h;i++){
- const a=i*4,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
- if(lo>207&&hi-lo<29)p[a+3]=Math.min(255,Math.max(0,(232-lo)*11));
- if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
- }
- if(src.includes('desk')||src.includes('earth')){
- const alpha=p.slice();
- for(let i=w+1;i<w*h-w-1;i++){
- const a=i*4+3;
- p[a]=Math.min(alpha[a],alpha[a-4],alpha[a+4],alpha[a-w*4],alpha[a+w*4])
- }
- }
- const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;
- out.getContext('2d').putImageData(data,-x0,-y0);parent.append(out);
- };
- img.src='/images/'+src;
-}
-mount($('.desk'),'studio/desk.jpeg',true);
