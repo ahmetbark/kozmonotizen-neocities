@@ -121,7 +121,7 @@ for(const month of Object.keys(archive).sort().reverse()){
  inspect(link,img,id,title,[artist,year].filter(Boolean).join(' · '))
  };
  const img=fig.querySelector('img');
- img.src=url;gallery.append(fig)
+ img.src=url;fig.dataset.work=id;gallery.append(fig)
 }
 }
 
@@ -131,3 +131,30 @@ orderButtons.forEach((button,i)=>button.onclick=()=>{
  gallery.classList.toggle('flat',i===1);
  orderButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
 });
+const kinds=document.getElementById('kinds');
+const groups=[
+ [t('tümü','all'),null],
+ [t('resim','painting'),['space','depero']],
+ [t('heykel','sculpture'),['hill']],
+ [t('mimari','architecture'),['buz','tbilisi']],
+ [t('tasarım','design'),['wedge']],
+ [t('film','film'),['toys']],
+ [t('dizi','tv series'),['sifirbir']],
+ [t('kitap','books'),['king']],
+ [t('müzik','music'),['kuandem']]
+];
+for(const [name,ids] of groups){
+ const b=document.createElement('button');
+ b.textContent=name;b.setAttribute('aria-pressed',String(!ids));
+ b.onclick=()=>{
+  for(const el of kinds.children)el.setAttribute('aria-pressed',String(el===b));
+  let heading;
+  for(const node of gallery.children){
+   if(node.tagName==='H2'){heading=node;heading.style.display='none';continue}
+   const show=!ids||ids.includes(node.dataset.work);
+   node.style.display=show?'':'none';
+   if(show&&heading)heading.style.display='';
+  }
+ };
+ kinds.append(b)
+}

@@ -30,7 +30,7 @@ places.forEach(([name,target,img],i)=>{
  const b=document.createElement('button');b.className='n'+i;b.setAttribute('aria-label',name);
  b.innerHTML='<i></i><span>'+name+'</span>';
  if(img)mount(b.firstChild,img,i===4);
- (i>=4?$('.shelf'):area).append(b);
+ (i>=5?$('.shelf'):area).append(b);
  const clear=()=>b.classList.remove('lit'),showLight=()=>b.classList.add('lit');
  hoverTargets.set(b,{showLight,clear,name,button:b});
  b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
@@ -99,7 +99,7 @@ function mount(parent,src,cut){
  let x0=w,x1=0,y0=h,y1=0;
  for(let i=0;i<w*h;i++){
  const a=i*4,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
- if(lo>207&&hi-lo<29)p[a+3]=Math.min(255,Math.max(0,(232-lo)*11));
+ if(lo>238&&hi-lo<14)p[a+3]=Math.min(255,Math.max(0,(252-lo)*18));
  if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
  }
  if(src.includes('desk')||src.includes('earth')){
