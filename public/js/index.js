@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=lab22&lang='+t('en','tr');
+$('#lang').href='?v=lab23&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=lab22&lang='+document.documentElement.lang;
+const query='?v=lab23&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -298,7 +298,7 @@ function mount(parent,src,cut){
  else if(lo>236&&hi-lo<15)p[a+3]=Math.min(255,Math.max(0,(253-lo)*16));
  if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
  }
- if(src.includes('desk')||src.includes('earth')){
+ if(src.includes('desk')||src.includes('earth')||src.includes('case.webp')){
  const alpha=p.slice();
  for(let i=w+1;i<w*h-w-1;i++){
  const a=i*4+3;

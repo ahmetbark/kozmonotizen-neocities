@@ -117,3 +117,11 @@ section .spines{top:15.3%;left:78%;height:12.3%}
 .n1{top:17.8%}
 .n2 .photo{padding:12% 14%}
 .n13{border-radius:50%}
+
+.n13 img{clip-path:circle(47.8% at 50% 50%)}
+.n2{top:3.4%;left:47%;height:22%}
+.n3{top:53.5%;height:10%}
+.n3 .photo{clip-path:inset(0 0 7% 0)}
+.n3 img{height:108%}
+.n12{top:22.4%}
+.n10{width:13%;left:79.6%;height:15%;top:38.7%}
