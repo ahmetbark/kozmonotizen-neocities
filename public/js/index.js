@@ -295,7 +295,7 @@ function mount(parent,src,cut){
  for(let i=0;i<w*h;i++){
  const a=i*4,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
  if(src.includes("mahogany")&&(i<w*106||i>w*296))p[a+3]=0;
- if(lo>207&&hi-lo<29)p[a+3]=Math.min(255,Math.max(0,(232-lo)*11));
+ else if(lo>207&&hi-lo<29)p[a+3]=Math.min(255,Math.max(0,(232-lo)*11));
  if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
  }
  if(src.includes('desk')||src.includes('earth')){
