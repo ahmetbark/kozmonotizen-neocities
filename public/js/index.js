@@ -1,15 +1,15 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=desk21&lang='+t('en','tr');
+$('#lang').href='?v=lab22&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=desk21&lang='+document.documentElement.lang;
+const query='?v=lab22&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-const items=["studio/case.webp","studio/rosy.webp","studio/gagarin.webp","studio/zenit.jpeg","studio/forest-window.webp","studio/brass-earth.webp","space.jpg","studio/lamp.webp","shelf/books.webp","shelf/tv.webp","shelf/vinyl.webp"];
+const items=['room/phones.png','studio/rosy.webp','studio/gagarin.webp','studio/zenit.jpeg','studio/forest-window.webp','studio/brass-earth.webp','room/scope.png','room/light.png','shelf/books.webp','shelf/tv.webp','room/radio.png','room/writer.png','room/pigeon.png','room/clock.png'];
 const places=[
  [t('kitaplık','library'),'/kitaplik.html'+query],
  [t('projeler','projects'),'/projeler.html'+query],
@@ -22,9 +22,12 @@ const places=[
  ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen'],
  ['letterboxd','https://letterboxd.com/kozmonotizen/'],
  ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y'],
+ [t('denemeler','essays'),'/atlas.html'+query+'#denemeler'],
+ [t('rastgele manzara','random view'),openLandscape],
+ [t('saat','time'),()=>show(t('istanbul saati','istanbul time'),new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Istanbul'}))],
 ];
 const sitemap=$('#sitemap');
-sitemap.textContent=t('site haritası','sitemap');
+sitemap.textContent='sitemap';
 sitemap.onclick=()=>{
  show(sitemap.textContent,'<div id="directory"></div>');
  for(const [name,target] of places){
@@ -37,21 +40,18 @@ sitemap.onclick=()=>{
 };
 const hoverTargets=new Map();
 places.forEach(([name,target],i)=>{
- const spot=document.createElement('button'),link=document.createElement('button');
+ const spot=document.createElement('button');
  spot.className='n'+i;
  if(i===7)spot.setAttribute('aria-pressed','true');
- spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
+ spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=name;
  const frame=document.createElement('div');frame.className='photo';
  spot.append(frame);
- mount(frame,items[i],[0,3,5,7].includes(i));
- if(i===0)for(let n=0;n<2;n++){
- const row=new Image();row.src='/images/shelf/books.webp';row.alt='';row.className='row';frame.append(row)
- }
- area.append(spot);if(i<8)$('nav').append(link);
- function clear(){spot.classList.remove('lit');link.classList.remove('active')}
- for(const b of [spot,link]){
+ mount(frame,items[i],[3,5].includes(i));
+ area.append(spot);
+ function clear(){spot.classList.remove('lit')}
+ for(const b of [spot]){
  const showLight=()=>{
- spot.classList.add('lit');link.classList.add('active')
+ spot.classList.add('lit')
  };
  hoverTargets.set(b,{showLight,clear,name,button:b});
  b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
@@ -295,7 +295,7 @@ function mount(parent,src,cut){
  for(let i=0;i<w*h;i++){
  const a=i*4,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
  if(src.includes("mahogany")&&(i<w*106||i>w*296))p[a+3]=0;
- else if(lo>207&&hi-lo<29)p[a+3]=Math.min(255,Math.max(0,(232-lo)*11));
+ else if(lo>236&&hi-lo<15)p[a+3]=Math.min(255,Math.max(0,(253-lo)*16));
  if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
  }
  if(src.includes('desk')||src.includes('earth')){
@@ -311,3 +311,10 @@ function mount(parent,src,cut){
  img.src='/images/'+src;
 }
 mount($('.desk'),'studio/mahogany-desk.webp',true);
+
+function decor(cls,src,cut=false){
+ const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src,cut)
+}
+decor('case','studio/case.webp',true);
+decor('plant','room/cactus.png');
+decor('spines','shelf/books.webp');

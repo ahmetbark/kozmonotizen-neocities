@@ -61,52 +61,59 @@ dialog p{margin:.45em 0}
 
 
 
-body{background:#090807;color:#e0cdb3}
-main{width:min(96vw,125svh,1250px)}
-section{aspect-ratio:1.65;width:100%;overflow:visible}
 
-section button{z-index:2}
-section img,section canvas,.photo{position:static;display:block;width:100%;height:100%;pointer-events:none}
-.photo,.desk{filter:drop-shadow(.32vw .45vw .25vw #090504ab);transition:filter .2s,transform .2s}
-.photo>*,.desk canvas{filter:url(#press)}
-.desk{position:absolute;left:28%;top:47%;width:71%;height:49%;pointer-events:none}
-.n0{left:0%;width:27%;top:5%;height:91%}
-.n1{left:48%;width:23%;top:22%;height:33%}
-.n1 img{clip-path:polygon(2% 29%,3% 27%,54% 23%,81% 23.8%,83% 25%,84.8% 60%,80% 61%,87% 64%,98% 78%,98% 80%,34% 93%,22% 80%,20% 70%,5% 59%)}
-.n2{left:72%;top:4%;width:10.5%;height:29%}
-.n2 .photo{border:clamp(3px,.52vw,8px) ridge #a77842;outline:2px solid #24100b;background:#180d07;padding:2%}
-.n3{left:72%;width:11%;top:41%;height:12%}
-.n4{left:30%;top:1%;width:22%;height:36%;z-index:1}
-.n5{left:85%;width:11%;top:24%;height:29%}
-.n6{left:10%;width:7%;height:12%;top:11%}
-.n6 img{object-fit:cover}
-.n7{left:33%;width:13%;height:34%;top:19%}
-.n8{left:5%;width:11%;height:15%;top:23%}
-.n9{left:12%;width:10%;height:13.8%;top:37.4%}
-.n10{left:5%;width:13%;height:14%;top:50.6%}
-.n0 .row,.n8 img{clip-path:polygon(8.58% 8.32%,15.00% 7.91%,24.08% 8.32%,24.58% 9.95%,38.00% 9.71%,39.58% 15.09%,51.42% 15.01%,51.83% 19.49%,60.33% 19.49%,60.50% 21.94%,71.67% 21.94%,71.92% 24.14%,84.67% 24.06%,84.83% 36.05%,90.92% 37.11%,88.50% 86.38%,85.83% 87.03%,82.50% 86.46%,76.92% 87.28%,70.08% 86.22%,62.50% 86.87%,58.33% 86.30%,49.92% 86.46%,46.33% 87.52%,36.92% 87.03%,34.25% 87.93%,25.83% 87.93%,24.42% 86.87%,13.67% 88.09%,9.58% 87.44%)}
-.n9 img{clip-path:polygon(7.37% 26.66%,12.59% 22.81%,22.11% 19.38%,31.18% 17.56%,29.93% 11.88%,30.05% 6.96%,59.64% 6.85%,69.05% 4.82%,78.80% 3.75%,84.92% 4.60%,87.87% 6.32%,89.68% 15.63%,90.48% 26.87%,89.91% 36.40%,87.19% 49.57%,86.96% 59.42%,85.26% 63.49%,79.48% 69.91%,70.29% 77.09%,50.45% 88.54%,43.42% 88.54%,39.23% 87.26%,28.34% 81.48%,12.36% 64.78%,9.86% 54.50%,7.71% 40.47%)}
-.n10 img{clip-path:polygon(35.78% 8.57%,90.85% 14.86%,86.11% 31.62%,92.16% 35.24%,91.34% 38.10%,92.48% 38.48%,90.20% 44.00%,91.18% 45.14%,90.52% 47.24%,92.48% 49.14%,89.22% 52.19%,91.50% 52.76%,91.67% 58.86%,89.54% 61.14%,90.85% 64.57%,48.69% 94.86%,8.17% 59.05%,8.33% 53.90%,7.19% 52.38%,8.66% 48.38%,7.03% 46.86%,8.17% 42.48%,6.86% 40.38%,7.84% 38.29%,6.86% 34.67%,18.30% 29.90%,23.53% 23.43%)}
-section span{top:20%;z-index:5;text-shadow:1px 1px 3px #000,0 0 5px black,0 0 12px black!important}
-section.dim{filter:brightness(.57)}section.dim .n7{filter:brightness(1.3)}
+body{background:#071f1e;color:#f2e5c9}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-conic-gradient(#0003 0 25%,#fff1 0 50%) 0 0/3px 3px;z-index:6}
+main{width:min(99vw,152dvh,1200px);padding:0}
+header{margin:0;padding:0;position:absolute;inset:3% 0 auto;z-index:5}
+#sitemap,#lang{position:fixed;top:auto;bottom:2%;right:2%;left:auto;transform:none;font-size:22px}
+#lang{right:auto;left:2%}
+section{width:100%;aspect-ratio:1.6;overflow:visible;transition:filter .4s}
+section>div,section button{position:absolute;z-index:2}
+section>div{pointer-events:none}
+section img,section canvas,.photo{position:static;display:block;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.photo,section>div{filter:contrast(1.09) saturate(.87) drop-shadow(2px 4px 2px #05110e85);transition:filter .23s,transform .23s}
 section button.lit{z-index:5}
-section button.lit .photo{filter:brightness(1.37) drop-shadow(0 0 6px #ffbd7980);transform:translateY(-2%)}
+section button.lit .photo{filter:brightness(1.2) drop-shadow(0 2px 5px #f8dea758);transform:translateY(-2px)}
+section span{top:8%;font-size:clamp(17px,2.1vw,28px);z-index:6}
 section button.lit span{opacity:1}
-nav{gap:5px clamp(12px,2vw,34px);margin:8px auto}
-@media(max-width:680px){main{width:99vw}nav{width:94%;gap:9px 18px;margin-top:20px}nav button{font-size:20px}}
-@media(max-height:500px){section{width:min(99%,calc(165dvh - 176px))}nav{margin-top:3px}}
+section.dim{filter:brightness(.55)}
+section .desk{left:17%;width:58%;top:50%;height:46%;z-index:1;filter:grayscale(.83) sepia(.18) brightness(1.85) contrast(.86)}
+section .case{left:74%;top:10%;width:24%;height:84%;z-index:1}
+section .plant{left:75%;width:5.4%;height:13%;top:-2%}
+section .spines{left:79%;top:19.6%;width:9.4%;height:11%}
+.n4{left:2%;top:9%;width:18.5%;height:51%;z-index:0}
+.n4 img{object-fit:cover}
+.n7{left:6%;top:33%;width:13%;height:63%}
+.n7 img{object-fit:fill}
+.n12{left:11%;top:25%;width:11%;height:12%}
+.n13{left:31%;top:8%;width:9%;height:14.4%}
+.n2{left:49%;top:5%;width:13%;height:23%}
+.n2 img{object-fit:cover;object-position:50% 8%}
+.n2 .photo{background:url(/images/studio/gilt.webp) center/117% 104%;padding:8%}
+.n5{left:23%;width:10%;height:25%;top:29%}
+.n11{left:33%;top:40%;width:13%;height:16%}
+.n6{left:44%;top:32%;width:11%;height:21%}
+.n1{left:54%;top:19%;width:20%;height:39%}
+.n8{left:84%;width:10%;height:13%;top:27.5%}
+.n10{left:79%;width:14%;height:15%;top:37.6%}
+.n3{left:79%;width:10%;height:11%;top:53.4%}
+.n9{left:85%;width:10%;height:12.6%;top:66%}
+.n0{left:79%;width:10%;height:12%;top:77.3%}
+.n1 img{clip-path:polygon(2% 29%,3% 27%,54% 23%,81% 23.8%,83% 25%,84.8% 60%,80% 61%,87% 64%,98% 78%,98% 80%,34% 93%,22% 80%,20% 70%,5% 59%)}
+.spines,.n8 img{clip-path:polygon(8.58% 8.32%,15.00% 7.91%,24.08% 8.32%,24.58% 9.95%,38.00% 9.71%,39.58% 15.09%,51.42% 15.01%,51.83% 19.49%,60.33% 19.49%,60.50% 21.94%,71.67% 21.94%,71.92% 24.14%,84.67% 24.06%,84.83% 36.05%,90.92% 37.11%,88.50% 86.38%,85.83% 87.03%,82.50% 86.46%,76.92% 87.28%,70.08% 86.22%,62.50% 86.87%,58.33% 86.30%,49.92% 86.46%,46.33% 87.52%,36.92% 87.03%,34.25% 87.93%,25.83% 87.93%,24.42% 86.87%,13.67% 88.09%,9.58% 87.44%)}
+.n9 img{clip-path:polygon(7.37% 26.66%,12.59% 22.81%,22.11% 19.38%,31.18% 17.56%,29.93% 11.88%,30.05% 6.96%,59.64% 6.85%,69.05% 4.82%,78.80% 3.75%,84.92% 4.60%,87.87% 6.32%,89.68% 15.63%,90.48% 26.87%,89.91% 36.40%,87.19% 49.57%,86.96% 59.42%,85.26% 63.49%,79.48% 69.91%,70.29% 77.09%,50.45% 88.54%,43.42% 88.54%,39.23% 87.26%,28.34% 81.48%,12.36% 64.78%,9.86% 54.50%,7.71% 40.47%)}
+@media(pointer:coarse){section span{display:none}}
+@media(prefers-reduced-motion:reduce){section button.lit .photo{transform:none}}
 
-
-body{background:repeating-conic-gradient(#11000647 0 25%,#f61a431c 0 50%) 0 0/3px 3px,radial-gradient(ellipse at 41% 36%,#8a1029,#510619 56%,#21030d 86%);background-color:#400511}
-.n0 .photo{position:relative}
-.n0 .photo .row{position:absolute;left:37%;top:64%;width:46%;height:17%;transform:scaleX(-1);filter:url(#press) brightness(.77)}
-.n0 .photo .row:last-child{top:79%;left:10%;transform:none}
-section button.lit span{z-index:8}
-@media(max-width:680px) and (orientation:portrait){
-section{aspect-ratio:1.32}
-section span{display:none}
-.n8,.n9,.n10,.n6{padding:0 3%;box-sizing:content-box;margin-left:-3%}
-.n8,.n10{margin-left:-2%}
-}
-
-section button.n0.lit{z-index:1}section button.n0.lit .photo{transform:none}.n0 span{top:4%}
+section .spines{top:15.3%;left:78%;height:12.3%}
+.n7{left:1%;width:23%;pointer-events:none}
+.n7 .photo{pointer-events:auto;clip-path:inset(0 28%)}
+.n7 span{left:50%}
+.n12{top:21.8%;left:8%;z-index:3}
+.n11{left:30%;top:37%;width:16.5%;height:20.5%}
+.n10{top:37.8%;height:16.2%}
+.n0{left:75%;width:16%;top:76% ;height:14%}
+.n1{top:17.8%}
+.n2 .photo{padding:12% 14%}
+.n13{border-radius:50%}
