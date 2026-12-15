@@ -124,3 +124,10 @@ for(const month of Object.keys(archive).sort().reverse()){
  img.src=url;gallery.append(fig)
 }
 }
+
+const orderButtons=document.querySelectorAll('#order button');
+orderButtons[0].textContent=t('kronolojik','chronological');
+orderButtons.forEach((button,i)=>button.onclick=()=>{
+ gallery.classList.toggle('flat',i===1);
+ orderButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+});
