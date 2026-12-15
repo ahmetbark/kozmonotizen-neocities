@@ -7,8 +7,6 @@ header{position:relative;text-align:center;font-size:clamp(32px,5.7vh,58px);line
 button,a{color:inherit;font:inherit;background:none;padding:0;border:0;text-decoration:none}
 section{position:relative;aspect-ratio:1.5;overflow:hidden;width:min(100%,111svh);margin:auto;isolation:isolate}
 img{position:absolute;left:0;top:-15%;width:100%;height:170.4%;pointer-events:none}
-#painting,.tracking{filter:grayscale(1) contrast(1.55) sepia(1) saturate(6) hue-rotate(-51deg) brightness(.76);mask-image:radial-gradient(ellipse 61% 62% at 48% 51%,black 46%,transparent 96%)}
-#light{opacity:0;filter:grayscale(1) contrast(1.24) sepia(1) saturate(4) hue-rotate(-55deg) brightness(1.34);transition:opacity .15s}
 section button{position:absolute;touch-action:manipulation}
 section span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;opacity:0;color:white;pointer-events:none;text-shadow:0 1px 4px black,0 0 9px black}
 section button:is(:hover,:focus-visible) span{opacity:1}
@@ -28,116 +26,6 @@ dialog p{margin:.45em 0}
 @media(max-width:520px){header{padding-bottom:34px}#sitemap,#lang{top:auto;bottom:0;transform:none;font-size:21px}#sitemap{left:5%}}
 
 
-/* Afterglow CRT, adapted from https://github.com/HauntedCrusader/afterglow-crt
-MIT License
-
-Copyright (c) 2026 HauntedCrusader
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-section{--crt-scanline-dark: .18;
-    --crt-scanline-light: .02;
-    --crt-scanline-opacity: .9;
-    --crt-scanline-size: 2px;
-
-    --crt-beam-height: 140px;
-    --crt-beam-blur: 6px;
-    --crt-beam-speed: 4.2s;
-    --crt-beam-opacity: .6;
-
-     }
-section::before {
-content: "";
-position: absolute;
-inset: 0;
-pointer-events: none;
-z-index: 4;
-
-background: repeating-linear-gradient(
-    to bottom,
-    rgba(0,0,0,var(--crt-scanline-dark)) 0px,
-    rgba(0,0,0,var(--crt-scanline-dark)) var(--crt-scanline-size),
-    rgba(0,0,0,var(--crt-scanline-light)) var(--crt-scanline-size),
-    rgba(0,0,0,var(--crt-scanline-light)) calc(var(--crt-scanline-size) * 2)
-);
-
-opacity: var(--crt-scanline-opacity);
-mix-blend-mode: multiply;
-}
-
-section::after {content:"";mix-blend-mode:soft-light;
-position: absolute;
-left: 0;
-width: 100%;
-z-index: 3;
-pointer-events: none;
-
-background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(255,255,255,.05) 40%,
-    rgba(255,255,255,.18) 50%,
-    rgba(255,255,255,.05) 60%,
-    transparent 100%
-);
-
-height: var(--crt-beam-height);
-filter: blur(var(--crt-beam-blur));
-opacity: var(--crt-beam-opacity);
-animation: beamDrop var(--crt-beam-speed) cubic-bezier(.25,.1,.25,1) infinite;
-}
-
-@keyframes beamDrop{from{top:-150px}to{top:100%}}
-@media(prefers-reduced-motion:reduce){section::after{display:none}}
-.tube{position:absolute;inset:0;pointer-events:none}
-.tracking{display:none}
-@media(prefers-reduced-motion:no-preference){
-.tube{animation:syncJitter 1.8s ease-in-out infinite,crtFlicker 2.7s linear infinite}
-section::before{animation:raster .6s steps(4) infinite}
-.tracking{display:block;animation:tape 10s steps(22) infinite}
-@keyframes raster{to{background-position:0 4px}}
-@keyframes syncJitter{
-0%,44%,78%{transform:none}
-10%,60%{transform:translate(0.3px,-0.275px)}
-21%,87%{transform:translate(-0.4px,0.225px)}
-35%{transform:translate(0.15px,0.375px)}
-68%{transform:translate(-0.2px,-0.4px)}
-95%{transform:translate(0.5px,0px)}
-}
-@keyframes crtFlicker {
-0%  { opacity: 1; }
-96% { opacity: 1; }
-97% { opacity: .94; }
-98% { opacity: 1; }
-99% { opacity: .98; }
-100%{ opacity: 1; }
-}
-
-
-@keyframes tape{
-0%,76%{clip-path:inset(9% 0 91%);transform:translateX(0)}
-77%{clip-path:inset(10% 0 88%);transform:translateX(-2.5px)}
-87%{clip-path:inset(38% 0 59%);transform:translateX(3px)}
-96%{clip-path:inset(64% 0 35%);transform:translateX(-2px)}
-100%{clip-path:inset(70% 0 30%);transform:none}
-}
-}
 #finger{display:none;position:fixed;top:0;left:0;pointer-events:none;z-index:10;width:56px;height:49px;background:var(--hand-image) center/contain no-repeat;user-select:none}
 #finger.visible{display:block}
 @media (any-pointer:coarse){
@@ -172,3 +60,45 @@ section::before{animation:raster .6s steps(4) infinite}
 
 
 
+
+body{background:#090807;color:#e0cdb3}
+main{width:min(96vw,125svh,1250px)}
+section{aspect-ratio:1.65;width:100%;overflow:visible}
+section:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#090807 0%,transparent 41%),radial-gradient(ellipse at 34% 44%,#995b4280,#301810a8 68%,#090807),url("https://i.pinimg.com/736x/7a/0a/58/7a0a587468309245542312976a131f59.jpg") center/cover;mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);opacity:.76}
+section button{z-index:2}
+section img,section canvas,.photo{position:static;display:block;width:100%;height:100%;pointer-events:none}
+.photo,.desk{filter:drop-shadow(.32vw .45vw .25vw #090504ab);transition:filter .2s,transform .2s}
+.photo>*,.desk canvas{filter:url(#press)}
+.desk{position:absolute;left:5%;width:90%;top:51%;height:48%;pointer-events:none}
+.n0{left:20%;width:16%;top:37%;height:23%}.n0 img{clip-path:polygon(8.58% 8.32%,15.00% 7.91%,24.08% 8.32%,24.58% 9.95%,38.00% 9.71%,39.58% 15.09%,51.42% 15.01%,51.83% 19.49%,60.33% 19.49%,60.50% 21.94%,71.67% 21.94%,71.92% 24.14%,84.67% 24.06%,84.83% 36.05%,90.92% 37.11%,88.50% 86.38%,85.83% 87.03%,82.50% 86.46%,76.92% 87.28%,70.08% 86.22%,62.50% 86.87%,58.33% 86.30%,49.92% 86.46%,46.33% 87.52%,36.92% 87.03%,34.25% 87.93%,25.83% 87.93%,24.42% 86.87%,13.67% 88.09%,9.58% 87.44%)}
+.n1{left:36.5%;width:23.5%;top:23.8%;height:36.2%}
+.n2{left:34%;top:3%;width:21%;height:19%;transform:rotate(-2deg);z-index:1}
+.n3{left:59%;width:14%;top:44%;height:15%}
+.n4{left:6%;top:5%;width:23%;height:28%;z-index:1}
+.n5{left:75%;width:13%;top:20%;height:37%}
+.n6{left:60%;width:13%;height:27%;top:5%;transform:rotate(3deg)}
+.n7{left:9%;width:12%;height:35%;top:23%}
+.n2 img,.n6 img{object-fit:cover}
+.n4 img{object-fit:cover;object-position:center}
+section span{top:20%;z-index:5;text-shadow:1px 1px 3px #000,0 0 5px black,0 0 12px black!important}
+section.dim{filter:brightness(.57)}section.dim .n7{filter:brightness(1.3)}
+section button.lit{z-index:5}
+section button.lit .photo{filter:brightness(1.37) drop-shadow(0 0 6px #ffbd7980);transform:translateY(-2%)}
+section button.lit span{opacity:1}
+nav{gap:5px clamp(12px,2vw,34px);margin:8px auto}
+@media(max-width:680px){main{width:99vw}nav{width:94%;gap:9px 18px;margin-top:20px}nav button{font-size:20px}}
+@media(max-height:500px){section{width:min(99%,calc(165dvh - 176px))}nav{margin-top:3px}}
+
+@media(max-width:680px) and (orientation:portrait){
+ section{aspect-ratio:1.15}
+ .desk{top:62%;height:35%}
+ .n0{top:50%;height:17%}
+ .n1{top:38%;height:30%}
+ .n2{left:37%;width:26%;top:13%;height:18%}
+ .n3{top:56%;height:12%}
+ .n4{width:28%;height:26%;top:10%}
+ .n5{top:37%;height:30%;width:15%}
+ .n6{width:20%;height:24%;left:70%;top:8%}
+ .n7{top:35%;height:32%;width:14%;left:7%}
+ section span{display:none}
+}
