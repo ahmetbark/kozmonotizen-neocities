@@ -1,36 +1,29 @@
 
-const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=lab23&lang='+t('en','tr');
+const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
+light.id='light';light.alt='';$('.tube').append(light);
+$('#lang').href='?v=vermeer24&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-
-const query='?v=lab23&lang='+document.documentElement.lang;
+if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
+const query='?v=vermeer24&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-const items=['room/phones.png','studio/rosy.webp','studio/gagarin.webp','studio/zenit.jpeg','studio/forest-window.webp','studio/brass-earth.webp','room/scope.png','room/light.png','shelf/books.webp','shelf/tv.webp','room/radio.png','room/writer.png','room/pigeon.png','room/clock.png'];
 const places=[
- [t('kitaplık','library'),'/kitaplik.html'+query],
- [t('projeler','projects'),'/projeler.html'+query],
- [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),openLandscape],
- [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang],
- [t('bilgisel','knowledge'),'/atlas.html'+query],
- [t('ışık','lamp'),()=>{area.classList.toggle('dim');area.querySelector('.n7').setAttribute('aria-pressed',String(!area.classList.contains('dim')))}],
- ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen'],
- ['letterboxd','https://letterboxd.com/kozmonotizen/'],
- ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y'],
- [t('denemeler','essays'),'/atlas.html'+query+'#denemeler'],
- [t('rastgele manzara','random view'),openLandscape],
- [t('saat','time'),()=>show(t('istanbul saati','istanbul time'),new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Istanbul'}))],
+ [t('kitaplık','library'),58,21,15,18,'/kitaplik.html'+query],
+ [t('projeler','projects'),23,70,36,22,'/projeler.html'+query],
+ [t('beğendiklerim','favorites'),76,15,20,34,'/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),34,31,19,34,'/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),4,17,19,53,openLandscape],
+ [t('harita','map'),46,0,14,12,'/oda.html?v=forge91&lang='+document.documentElement.lang],
+ [t('bilgisel','knowledge'),62,68,17,19,'/atlas.html'+query],
 ];
 const sitemap=$('#sitemap');
-sitemap.textContent='sitemap';
+sitemap.textContent=t('site haritası','sitemap');
 sitemap.onclick=()=>{
  show(sitemap.textContent,'<div id="directory"></div>');
- for(const [name,target] of places){
+ for(const [name,,,,,target] of places){
   const item=document.createElement(typeof target==='string'?'a':'button');
   item.textContent=name;
   if(typeof target==='string')item.href=target;
@@ -39,19 +32,16 @@ sitemap.onclick=()=>{
  }
 };
 const hoverTargets=new Map();
-places.forEach(([name,target],i)=>{
- const spot=document.createElement('button');
- spot.className='n'+i;
- if(i===7)spot.setAttribute('aria-pressed','true');
- spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=name;
- const frame=document.createElement('div');frame.className='photo';
- spot.append(frame);
- mount(frame,items[i],[3,5].includes(i));
- area.append(spot);
- function clear(){spot.classList.remove('lit')}
- for(const b of [spot]){
+places.forEach(([name,x,y,w,h,target],i)=>{
+ const spot=document.createElement('button'),link=document.createElement('button');
+ spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+ spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
+ area.append(spot);$('nav').append(link);
+ function clear(){light.style.opacity=0;link.classList.remove('active')}
+ for(const b of [spot,link]){
  const showLight=()=>{
- spot.classList.add('lit')
+ light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+15)/1.704)+'%,black 18%,transparent 100%)';
+ light.style.opacity=1;link.classList.add('active')
  };
  hoverTargets.set(b,{showLight,clear,name,button:b});
  b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
@@ -282,39 +272,3 @@ async function openLandscape(){
  }
  statusText.textContent=t('manzara yüklenemedi','could not load landscape');
 }
-function mount(parent,src,cut){
- const img=new Image();
- img.alt='';img.draggable=false;
- img.onload=()=>{
- if(!cut){parent.append(img);return}
- const c=document.createElement('canvas'),ctx=c.getContext('2d');
- const w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
- ctx.drawImage(img,0,0);
- const data=ctx.getImageData(0,0,w,h),p=data.data;
- let x0=w,x1=0,y0=h,y1=0;
- for(let i=0;i<w*h;i++){
- const a=i*4,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
- if(src.includes("mahogany")&&(i<w*106||i>w*296))p[a+3]=0;
- else if(lo>236&&hi-lo<15)p[a+3]=Math.min(255,Math.max(0,(253-lo)*16));
- if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
- }
- if(src.includes('desk')||src.includes('earth')||src.includes('case.webp')){
- const alpha=p.slice();
- for(let i=w+1;i<w*h-w-1;i++){
- const a=i*4+3;
- p[a]=Math.min(alpha[a],alpha[a-4],alpha[a+4],alpha[a-w*4],alpha[a+w*4])
- }
- }
- const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;
- out.getContext('2d').putImageData(data,-x0,-y0);parent.prepend(out);
- };
- img.src='/images/'+src;
-}
-mount($('.desk'),'studio/mahogany-desk.webp',true);
-
-function decor(cls,src,cut=false){
- const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src,cut)
-}
-decor('case','studio/case.webp',true);
-decor('plant','room/cactus.png');
-decor('spines','shelf/books.webp');
