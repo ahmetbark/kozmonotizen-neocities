@@ -91,7 +91,7 @@ function mount(parent,src,cut){
  const img=new Image();
  img.alt='';img.draggable=false;
  img.onload=()=>{
- if(!cut){parent.append(img);return}
+ if(!cut){parent.append(img);renderPrint(img,img);return}
  const c=document.createElement('canvas'),ctx=c.getContext('2d');
  const w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
  ctx.drawImage(img,0,0);
@@ -110,7 +110,44 @@ function mount(parent,src,cut){
  }
  }
  const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;
- out.getContext('2d').putImageData(data,-x0,-y0);parent.prepend(out);
+ out.getContext('2d').putImageData(data,-x0,-y0);parent.prepend(out);renderPrint(out,out);
  };
  img.src='/images/'+src;
 }
+
+// Quantize at a common scale so smaller shelf objects keep the same grain as the room.
+function renderPrint(source,target,variable){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const box=target.getBoundingClientRect(),scale=960/area.getBoundingClientRect().width;
+ if(!box.width||!Number.isFinite(scale))return;
+ const w=canvas.width=Math.max(1,Math.round(box.width*scale)),h=canvas.height=Math.max(1,Math.round(box.height*scale));
+ ctx.imageSmoothingQuality='high';ctx.drawImage(source,0,0,w,h);
+ const pixels=ctx.getImageData(0,0,w,h),d=pixels.data;
+ const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const k=(y*w+x)*4;
+  if(!d[k+3])continue;
+  const l=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];
+  const mid=4*l*(255-l)/65025,shadow=Math.max(0,1-l/100);
+  const offset=(bayer[(y%4)*4+x%4]+.5)/16;
+  for(let ch=0;ch<3;ch++){
+   const tone=l+(d[k+ch]-l)*.92+mid*(ch===0?13:ch===1?10:6)+shadow*(ch===0?1:ch===1?5:9);
+   d[k+ch]=17*Math.floor(tone/17+offset);
+  }
+ }
+ ctx.putImageData(pixels,0,0);
+ if(target.tagName==='CANVAS'){target.replaceWith(canvas);return}
+ canvas.toBlob(blob=>{
+  if(!blob)return;
+  const url=URL.createObjectURL(blob);
+  if(variable)area.style.setProperty(variable,'url("'+url+'")');
+  if(target.tagName==='IMG'){target.onload=null;target.src=url}
+ });
+}
+for(const [node,key] of [[$('.room'),'--room'],[$('.shelf>img'),null]]){
+ const apply=()=>renderPrint(node,node,key);
+ if(node.naturalWidth)apply();else node.addEventListener('load',apply,{once:true});
+}
+const gilt=new Image();
+gilt.onload=()=>renderPrint(gilt,$('.n3 i'),'--gilt');
+gilt.src='/images/studio/gilt.webp';

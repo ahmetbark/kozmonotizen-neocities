@@ -58,7 +58,7 @@ body{background:#0c0506;color:#f1ddc2}
 main{width:min(100vw,133.333dvh);padding:0}
 section{width:100%;aspect-ratio:4/3;isolation:isolate}
 section img,section canvas,section i{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
-section i{transition:filter .24s,opacity .24s}
+section i{transition:filter .24s,opacity .24s,transform .28s ease-out}
 #sitemap{position:fixed;inset:auto max(16px,2vw) max(14px,env(safe-area-inset-bottom)) auto;transform:none;font-size:clamp(20px,2.3vw,30px);text-shadow:0 1px 5px #000;z-index:4}
 #lang{position:static;display:block;transform:none;margin-top:14px;color:#dc9b7d}
 section button{z-index:1}
@@ -67,7 +67,7 @@ section button.lit i{filter:brightness(1.15)}
 section button.lit span{opacity:1}
 section span{font-size:clamp(17px,2.4vw,32px);top:28%;text-shadow:0 1px 5px black,0 0 8px black}
 .n0,.n1,.n2{inset:0;width:100%;height:100%}
-:is(.n0,.n1,.n2) i{background:url('/images/studio/ready-room.webp') center/100% 100%;opacity:0}
+:is(.n0,.n1,.n2) i{background:var(--room,url('/images/studio/ready-room.webp')) center/100% 100%;opacity:0}
 :is(.n0,.n1,.n2).lit i{opacity:.85}
 .n0{clip-path:polygon(26% 34%,29% 33%,32% 35%,32.5% 44%,39.5% 48%,40% 65%,38% 67.5%,34% 67%,34.5% 71%,19% 73%,21% 65%,17% 64%,17.5% 59%,19.5% 56%,20% 48%,26% 45%)}
 .n0 span{left:29%;top:52%}
@@ -78,13 +78,13 @@ section span{font-size:clamp(17px,2.4vw,32px);top:28%;text-shadow:0 1px 5px blac
 /* Frame photograph: https://toppng.com/uploads/preview/vertical-classic-transparent-frame-with-ornaments-11547596780f8hfkudt1x.png */
 .n3{left:6%;top:7%;width:15%;height:33%;transform:perspective(110vw) rotateY(10deg) rotate(-2deg);filter:drop-shadow(-2px 4px 5px #16060388)}
 .n3 i{overflow:hidden}
-.n3 i:before{content:"";position:absolute;inset:-1% -8.6%;background:url('/images/studio/gilt.webp') center/100% 100%;filter:brightness(.67) saturate(.76)}
-.n3 img{inset:12% 14%;width:72%;height:76%}
+.n3 i:before{content:"";position:absolute;inset:-3.5% -12%;background:var(--gilt,url('/images/studio/gilt.webp')) center/100% 100%;filter:brightness(.58) saturate(.54)}
+.n3 img{inset:2.5% 4.3%;width:91.4%;height:95%}
 .shelf{position:absolute;left:61.6%;top:8.6%;width:31%;height:49%;transform:perspective(115vw) rotateY(-13deg) skewY(2.8deg) rotate(1.4deg);filter:drop-shadow(4px 6px 5px #15040688)}
 .shelf>img{clip-path:polygon(3.9% 1.1%,96.7% 1.1%,96.4% 95%,4.3% 95%);filter:brightness(.72) saturate(.84)}
 .shelf button i{filter:brightness(.83)}
 .shelf button.lit i{filter:brightness(1.03)}
-.n4{left:78%;top:35%;width:11.7%;height:24%;filter:drop-shadow(2px 4px 3px #160705aa)}
+.n4{left:68%;top:36.5%;width:11.7%;height:24%;filter:drop-shadow(2px 4px 3px #160705aa)}
 .n4 i{filter:brightness(.78)}
 .n4.lit i{filter:brightness(.95)}
 .n5{left:9%;top:4.3%;width:25%;height:18.5%}
@@ -96,3 +96,13 @@ section span{font-size:clamp(17px,2.4vw,32px);top:28%;text-shadow:0 1px 5px blac
 .shelf span{top:45%}
 @media(max-width:700px){section span{font-size:12px}}
 @media(pointer:coarse){section button.lit span{display:none}}
+
+section img,section canvas,section i,section i::before{image-rendering:pixelated}
+.n0 i{transform-origin:29% 68%}
+.n1 i{transform-origin:59% 84%}
+.n2 i{transform-origin:25% 88%}
+.n3 i{transform-origin:50% 0}
+section button.lit i{transform:translateY(clamp(-3px,-.24vw,-1px)) rotate(-1.1deg)}
+section :is(.n0,.n1,.n2).lit i{transform:translateY(-.2%) rotate(.48deg)}
+section .n3.lit i{transform:rotate(1.15deg)}
+@media(prefers-reduced-motion:reduce){section button.lit i{transition:none;transform:none!important}}
