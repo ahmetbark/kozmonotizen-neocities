@@ -10,10 +10,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room41&lang='+t('en','tr');
+$('#lang').href='?v=room42&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room41&lang='+document.documentElement.lang;
+const query='?v=room42&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -302,9 +302,9 @@ const layout={
  desk:[228,280,744,387,2],case:[2,47,219,620,1],
  1:[715,182,190,166,4],2:[515,26,170,235,1],4:[927,10,253,222,0],
  5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1008,252,164,415,6],
- 8:[32,110,126,65,3],10:[63,338,131,70,3],9:[34,532,114,97,3]
+ 8:[32,126,126,65,3],10:[63,362,131,70,3],9:[34,556,110,93,3]
 };
-const localPhotos={"4":"room/mountain-39.png","5":"room/globe-39.avif","6":"room/journal-39.avif","7":"room/easel-39.jpg","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-39.avif"};
+const localPhotos={"4":"room/mountain-39.png","5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-41.jpg","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
 const photos={
  "4": "https://wallpapers.com/images/hd/window-with-mountain-view-png-pnl-vyaxggvae8dczqti.png",
  "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
@@ -317,7 +317,7 @@ const photos={
  "case": "https://www.mocka.com.au/cdn/shop/files/T04796_deepetch_Low_01.jpg?v=1779889655&width=2040"
 };
 Object.assign(photos,{"6":"https://cdn.shopify.com/s/files/1/0799/5428/0729/files/SM-3468BK_B_FR_3367.jpg?v=1779896266","7":"https://unistframe.ru/upload/iblock/53b/53b3769644e7cc4ac88ad52ffaa6a657.jpg","case":"https://dutchcraftfurniture.com/cdn/shop/files/36x60ShakerBookcase-Cherry-Michael_sCherry.jpg?v=1706650145&width=5760"});
-for(const k of ['case','6','7'])delete localPhotos[k];
+
 const pc=[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]];
 function loadPhoto(path){
  const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img)
@@ -345,7 +345,7 @@ async function mount(parent,src){
   ctx.drawImage(img,l*img.width/unit,t*img.height/unit,(r-l)*img.width/unit,(b-t)*img.height/unit,0,0,w,h)
  }
  if(id==='desk'){
-  cut([7,71,293,229],[[[8,104],[42,72],[256,73],[292,104],[291,107],[284,108],[271,208],[280,216],[278,227],[199,227],[195,220],[185,165],[192,160],[192,140],[105,140],[105,159],[112,163],[103,222],[99,227],[21,228],[18,217],[24,208],[15,108],[8,106]]])
+  cut([7,71,293,229],[[[8,104],[42,72],[256,73],[292,104],[291,107],[284,108],[271,208],[280,216],[278,226],[201,226],[196,220],[185,165],[192,160],[192,140],[105,140],[105,159],[112,163],[103,222],[99,227],[21,228],[18,217],[26,208],[15,108],[8,106]]])
  }else if(id==='case'){
   // Rectify the photographed front, keeping the rear panel and original wood grain.
   mask.rect(0,0,w,h);
@@ -383,7 +383,7 @@ async function mount(parent,src){
   for(let i=0;i<p.length;i+=4){
    if(!p[i+3])continue;
    const row=(i/4/c.width)/c.height;
-   if(id==='7'&&row<.438&&row>.11)continue;
+   if(id==='7'&&row<.624&&row>.215)continue;
    const low=Math.min(p[i],p[i+1],p[i+2]);
    if(low>185&&Math.max(p[i],p[i+1],p[i+2])-low<25)p[i+3]*=Math.max(0,(226-low)/41)
   }
