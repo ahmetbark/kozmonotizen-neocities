@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room35&lang='+t('en','tr');
+$('#lang').href='?v=room36&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room35&lang='+document.documentElement.lang;
+const query='?v=room36&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -292,7 +292,7 @@ const layout={
  desk:[247,302,755,365,2],case:[4,68,260,599,1],
  1:[697,188,199,170,4],2:[498,37,167,245,1],4:[931,48,247,338,0],
  5:[343,205,98,158,4],6:[550,317,149,47,5],7:[977,330,217,337,6],
- 8:[48,111,110,80,3],10:[101,295,126,82,3],9:[45,474,92,92,3]
+ 8:[48,108,110,80,3],10:[101,286,126,82,3],9:[45,459,92,92,3]
 };
 const traces={"1":[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]],"7":[[29,81.1],[44.5,42.9],[42.5,42.5],[46.5,15.7],[54.5,15],[56,8.2],[58.5,8.2],[59,14.6],[65.5,13.9],[62,43.9],[58,43.9],[71,75.4],[69,75.7],[58.5,52.1],[60,91.8],[58,91.8],[56.5,52.9],[55.5,61.4],[53,62.1],[55.5,43.6],[50,43.2],[30,81.4]],"8":[[8.58,8.32],[15,7.91],[24.08,8.32],[24.58,9.95],[38,9.71],[39.58,15.09],[51.42,15.01],[51.83,19.49],[60.33,19.49],[60.5,21.94],[71.67,21.94],[71.92,24.14],[84.67,24.06],[84.83,36.05],[90.92,37.11],[88.5,86.38],[85.83,87.03],[82.5,86.46],[76.92,87.28],[70.08,86.22],[62.5,86.87],[58.33,86.3],[49.92,86.46],[46.33,87.52],[36.92,87.03],[34.25,87.93],[25.83,87.93],[24.42,86.87],[13.67,88.09],[9.58,87.44]],"9":[[7.37,26.66],[12.59,22.81],[22.11,19.38],[31.18,17.56],[29.93,11.88],[30.05,6.96],[59.64,6.85],[69.05,4.82],[78.8,3.75],[84.92,4.6],[87.87,6.32],[89.68,15.63],[90.48,26.87],[89.91,36.4],[87.19,49.57],[86.96,59.42],[85.26,63.49],[79.48,69.91],[70.29,77.09],[50.45,88.54],[43.42,88.54],[39.23,87.26],[28.34,81.48],[12.36,64.78],[9.86,54.5],[7.71,40.47]]};
 const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
@@ -301,6 +301,7 @@ function loadPhoto(path){
 }
 async function mount(parent,src,cut){
 
+ await Promise.resolve();
  const node=parent.closest('button')||parent;
  const id=node.tagName==='BUTTON'?node.className.slice(1):node.className;
  const [x,y,w,h,z]=layout[id];
@@ -389,13 +390,13 @@ mount($('.desk'),'studio/mahogany-desk.webp');
 decor('case','studio/case.webp');
 
 function drawers(source){
- for(const [side,x,width] of [['left',.042,.256],['right',.696,.256]]){
+ for(const [side,x,width] of [['left',.052,.221],['right',.727,.221]]){
   const b=document.createElement('button'),name=side==='left'?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
   b.className='drawer';b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
-  b.style.cssText='left:'+(247+755*x)/12+'%;top:'+(302+365*.465)/7+'%;width:'+755*width/12+'%;height:'+365*.294/7+'%;z-index:5';
+  b.style.cssText='left:'+(247+755*x)/12+'%;top:'+(302+365*.48)/7+'%;width:'+755*width/12+'%;height:'+365*.265/7+'%;z-index:5';
   const label=document.createElement('span');label.textContent=name;
-  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.294*source.height);
-  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.465));
+  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.265*source.height);
+  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.48));
   b.append(label,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?.34*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
