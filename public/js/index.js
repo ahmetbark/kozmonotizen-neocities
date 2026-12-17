@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room39&lang='+t('en','tr');
+$('#lang').href='?v=room40&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room39&lang='+document.documentElement.lang;
+const query='?v=room40&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -291,9 +291,10 @@ async function openLandscape(){
 const layout={
  desk:[228,280,744,387,2],case:[1,47,237,620,1],
  1:[715,182,190,166,4],2:[515,26,170,235,1],4:[919,43,265,277,0],
- 5:[331,183,124,157,4],6:[531,300,138,43,5],7:[983,245,204,422,6],
- 8:[31,103,126,65,3],10:[74,334,131,70,3],9:[37,524,130,94,3]
+ 5:[331,183,124,157,4],6:[531,297,138,39,5],7:[983,245,204,422,6],
+ 8:[31,103,126,65,3],10:[74,333,131,70,3],9:[37,531,114,97,3]
 };
+const localPhotos={"4":"room/mountain-39.png","5":"room/globe-39.avif","6":"room/journal-39.avif","7":"room/easel-39.jpg","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-39.avif"};
 const photos={
  "4": "https://wallpapers.com/images/hd/window-with-mountain-view-png-pnl-vyaxggvae8dczqti.png",
  "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
@@ -315,7 +316,9 @@ async function mount(parent,src){
  const id=node.tagName==='BUTTON'?node.className.slice(1):node.className;
  const [x,y,w,h,z]=layout[id];
  node.style.cssText='left:'+x/12+'%;top:'+y/7+'%;width:'+w/12+'%;height:'+h/7+'%;z-index:'+z;
- const img=await loadPhoto(photos[id]||src);
+ let img;
+ try{img=await loadPhoto(localPhotos[id]||photos[id]||src)}
+ catch(error){if(!photos[id])throw error;img=await loadPhoto(photos[id])}
  const scale=Math.min(4,Math.max(3,Math.ceil(devicePixelRatio*area.clientWidth/1200)));
  const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
  const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.imageSmoothingQuality='high';
@@ -330,7 +333,7 @@ async function mount(parent,src){
   ctx.drawImage(img,l*img.width/unit,t*img.height/unit,(r-l)*img.width/unit,(b-t)*img.height/unit,0,0,w,h)
  }
  if(id==='desk'){
-  cut([7,71,293,229],[[[8,104],[42,72],[256,73],[292,104],[291,107],[286,108],[276,208],[280,216],[278,227],[199,227],[195,220],[185,165],[191,160],[191,139],[106,139],[106,159],[112,163],[103,222],[99,227],[21,228],[18,217],[22,208],[13,108],[8,106]]])
+  cut([7,71,293,229],[[[8,104],[42,72],[256,73],[292,104],[291,107],[284,108],[271,208],[280,216],[278,227],[199,227],[195,220],[185,165],[192,160],[192,140],[105,140],[105,159],[112,163],[103,222],[99,227],[21,228],[18,217],[24,208],[15,108],[8,106]]])
  }else if(id==='case'){
   const bars=[[[98,42],[199,42],[198,263],[197,273],[193,273],[193,263],[104,263],[104,273],[100,273]]];
   for(const [a,b] of [[47,86],[89,130],[133,170],[177,211],[220,252]])bars.push([[104,a],[193,a],[193,b],[104,b]]);
@@ -340,7 +343,7 @@ async function mount(parent,src){
   const frame=await loadPhoto('room/woodframe.webp');
   ctx.drawImage(frame,18,15,687,990,0,0,w,h);
   ctx.drawImage(img,12,13,w-24,h-26);mask.rect(0,0,w,h)
- }else if(id==='4')cut([28,8,271,205]);
+ }else if(id==='4')cut([30,8,270,195]);
  else if(id==='5'){
   mask.ellipse(w*.53,h*.394,w*.464,h*.372,0,0,2*Math.PI);
   mask.moveTo(w*.33,h*.045);mask.bezierCurveTo(-w*.13,h*.21,-w*.09,h*.68,w*.49,h*.78);
@@ -358,7 +361,19 @@ async function mount(parent,src){
   cut([80,4,220,296],parts)
  }else if(id==='8')cut([14,80,285,221],[[[15,84],[284,84],[278,219],[21,219]]]);
  else if(id==='9')cut([43,54,258,242],[[[44,63],[51,55],[255,55],[257,63],[255,223],[238,235],[221,241],[81,241],[52,225],[47,220]]]);
- else if(id==='10')cut([1,41,299,196]);
+ else if(id==='10')cut([1,1,299,211]);
+ // Remove neutral studio backdrops remaining inside the cut lines.
+ if(['desk','case','7','5','9','8'].includes(id)&&img.src.startsWith(location.origin+'/')){
+  const data=ctx.getImageData(0,0,c.width,c.height),p=data.data;
+  for(let i=0;i<p.length;i+=4){
+   if(!p[i+3])continue;
+   const row=(i/4/c.width)/c.height;
+   if(id==='7'&&row<.438&&row>.11)continue;
+   const low=Math.min(p[i],p[i+1],p[i+2]);
+   if(low>185&&Math.max(p[i],p[i+1],p[i+2])-low<25)p[i+3]*=Math.max(0,(226-low)/41)
+  }
+  ctx.putImageData(data,0,0)
+ }
  parent.append(c);
  if(id==='desk')drawers(c);
  if(node.tagName==='BUTTON')node.hit=(px,py)=>{
