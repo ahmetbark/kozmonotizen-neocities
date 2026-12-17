@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room33&lang='+t('en','tr');
+$('#lang').href='?v=room34&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room33&lang='+document.documentElement.lang;
+const query='?v=room34&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -339,7 +339,7 @@ async function mount(parent,src,cut){
  for(let k=0;k<w*h;k++){
   const a=k*4,ix=k%w,iy=Math.floor(k/w),lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
   if(((id==='desk'&&(ix<68||ix>w-68||iy>h-102||iy<3))||id==='case')&&lo>105&&hi-lo<40)p[a+3]=0;
-  if(id==='5'&&lo>200&&hi-lo<22&&(iy>h*.54||ix<w*.15||ix>w*.85))p[a+3]=0;
+  if(id==='5'&&lo>223&&hi-lo<20)p[a+3]=0;
   if(id==='7'&&iy>h*.426&&lo>214&&hi-lo<24)p[a+3]=0;
   if(!p[a+3])continue;
   const l=p[a]*.26+p[a+1]*.62+p[a+2]*.12;
