@@ -95,4 +95,12 @@ section .n4 .photo,.n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
 .drawer span{top:35%}
 @media(prefers-reduced-motion:reduce){.drawer canvas,section button.lit .photo{transition:none;transform:none}}
 
-section .n7 canvas{filter:url(#roomTones)}
+section canvas{filter:url(#roomTones)}
+section .n6 .photo{filter:drop-shadow(0 2px 1px #10030bb0)}
+section .n6::before{display:none}
+section .n6 canvas{clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
+section .n6 .photo{transform:perspective(350px) rotateX(18deg)}
+section .n6.lit .photo{transform:translateY(-2px) perspective(350px) rotateX(18deg)}
+section .n7 span{top:23%}
+section .n8 span{left:64%}
+section .n9 span{left:60%}

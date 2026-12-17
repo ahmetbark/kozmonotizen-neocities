@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room38&lang='+t('en','tr');
+$('#lang').href='?v=room39&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room38&lang='+document.documentElement.lang;
+const query='?v=room39&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -15,7 +15,7 @@ const places=[
  [t('pencere','window'),openLandscape,4,'room/window.webp',false],
  [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang,5,'studio/brass-earth.webp',true],
  [t('bilgisel','knowledge'),'/atlas.html'+query,6,'room/note.png',false],
- [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'https://serranoaustralia.com.au/cdn/shop/products/f22d38fb34d2179b8c08dc9499fbb7aa_1400x.jpg?v=1738056727',false],
+ [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'room/stand.jpg',false],
  ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen',8,'shelf/books.webp',false],
  ['letterboxd','https://letterboxd.com/kozmonotizen/',9,'shelf/tv.webp',false],
  ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y',10,'room/radio.png',false],
@@ -289,108 +289,81 @@ async function openLandscape(){
 
 // Coordinates use one 1200 × 700 stage, including touch targets.
 const layout={
- desk:[230,302,740,365,2],case:[3,68,225,599,1],
- 1:[712,188,196,167,4],2:[516,37,168,245,1],4:[931,48,247,338,0],
- 5:[341,200,98,158,4],6:[524,314,152,44,5],7:[986,337,211,330,6],
- 8:[39,108,110,80,3],10:[81,286,117,82,3],9:[38,459,92,92,3]
+ desk:[228,280,744,387,2],case:[1,47,237,620,1],
+ 1:[715,182,190,166,4],2:[515,26,170,235,1],4:[919,43,265,277,0],
+ 5:[331,183,124,157,4],6:[531,300,138,43,5],7:[983,245,204,422,6],
+ 8:[31,103,126,65,3],10:[74,334,131,70,3],9:[37,524,130,94,3]
 };
-const traces={"1":[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]],"7":[[29,81.1],[44.5,42.9],[42.5,42.5],[46.5,15.7],[54.5,15],[56,8.2],[58.5,8.2],[59,14.6],[65.5,13.9],[62,43.9],[58,43.9],[71,75.4],[69,75.7],[58.5,52.1],[60,91.8],[58,91.8],[56.5,52.9],[55.5,61.4],[53,62.1],[55.5,43.6],[50,43.2],[30,81.4]],"8":[[8.58,8.32],[15,7.91],[24.08,8.32],[24.58,9.95],[38,9.71],[39.58,15.09],[51.42,15.01],[51.83,19.49],[60.33,19.49],[60.5,21.94],[71.67,21.94],[71.92,24.14],[84.67,24.06],[84.83,36.05],[90.92,37.11],[88.5,86.38],[85.83,87.03],[82.5,86.46],[76.92,87.28],[70.08,86.22],[62.5,86.87],[58.33,86.3],[49.92,86.46],[46.33,87.52],[36.92,87.03],[34.25,87.93],[25.83,87.93],[24.42,86.87],[13.67,88.09],[9.58,87.44]],"9":[[7.37,26.66],[12.59,22.81],[22.11,19.38],[31.18,17.56],[29.93,11.88],[30.05,6.96],[59.64,6.85],[69.05,4.82],[78.8,3.75],[84.92,4.6],[87.87,6.32],[89.68,15.63],[90.48,26.87],[89.91,36.4],[87.19,49.57],[86.96,59.42],[85.26,63.49],[79.48,69.91],[70.29,77.09],[50.45,88.54],[43.42,88.54],[39.23,87.26],[28.34,81.48],[12.36,64.78],[9.86,54.5],[7.71,40.47]]};
-const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const photos={
+ "4": "https://wallpapers.com/images/hd/window-with-mountain-view-png-pnl-vyaxggvae8dczqti.png",
+ "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
+ "6": "https://www.griersonstudio.com.au/cdn/shop/products/Horween-English-Tan_Inside_Pioneer-Journal_Frame-of-Mind_06823e3a-3629-4240-95b8-9dbe62ea4bb5.jpg?v=1611649565&width=1946",
+ "7": "https://www.jerrysartarama.com/media/catalog/product/cache/ecb49a32eeb5603594b082bd5fe65733/m/i/mirage-all-media-adjustable-studio-easel-w-canvas-horizontal-62304.jpg",
+ "8": "https://a.1stdibscdn.com/collection-of-ten-french-18th-century-leather-books-for-sale/1121189/f_191966821590483874641/19196682_master.jpg",
+ "9": "https://www.gilandroyprops.tv/cdn/shop/files/1N9A3074.jpg?v=1732128726",
+ "10": "https://tivoliaudio.com/cdn/shop/products/m1-walnut-beige-1_2048x.jpg?v=1762526226",
+ "desk": "https://a.1stdibscdn.com/traditional-vintage-hekman-oak-tooled-leather-top-executive-office-desk-60-for-sale/f_53432/f_283283121650520827559/f_28328312_1650520829694_bg_processed.jpg",
+ "case": "https://www.mocka.com.au/cdn/shop/files/T04796_deepetch_Low_01.jpg?v=1779889655&width=2040"
+};
+const pc=[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]];
 function loadPhoto(path){
- const img=new Image();img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img)
+ const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img)
 }
-async function mount(parent,src,cut){
-
+async function mount(parent,src){
  await Promise.resolve();
  const node=parent.closest('button')||parent;
  const id=node.tagName==='BUTTON'?node.className.slice(1):node.className;
  const [x,y,w,h,z]=layout[id];
  node.style.cssText='left:'+x/12+'%;top:'+y/7+'%;width:'+w/12+'%;height:'+h/7+'%;z-index:'+z;
-
- let img;
- try{img=await loadPhoto(src)}catch(error){
-  if(id!=='7')throw error;
-  img=await loadPhoto('room/stand.jpg');cut=true
- }
- const scale=id==='5'?4:Math.min(4,Math.max(2,Math.ceil(devicePixelRatio*area.clientWidth/1200)));
+ const img=await loadPhoto(photos[id]||src);
+ const scale=Math.min(4,Math.max(3,Math.ceil(devicePixelRatio*area.clientWidth/1200)));
  const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
- const ctx=c.getContext('2d',{willReadFrequently:true});
- ctx.scale(scale,scale);
- ctx.imageSmoothingQuality='high';
- function draw(sx,sy,sw,sh,dx=0,dy=0,dw=w,dh=h){ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh)}
- function clip(points){
-  ctx.beginPath();for(const [u,v] of points)ctx.lineTo(u,v);ctx.closePath();ctx.clip()
- }
- if(id==='7'&&!cut){
-  const mask=new Path2D();
-  for(const contour of [
-   [[111,86],[387,83],[388,289],[111,289]],
-   [[146,289],[345,289],[345,297],[146,297]],
-   [[220,84],[229,32],[264,32],[273,84],[261,84],[253,33],[251,33],[251,84],[241,84],[241,33],[232,84]],
-   [[181,296],[192,296],[161,469],[149,469]],
-   [[301,296],[312,296],[343,469],[331,469]],
-   [[244,296],[252,296],[252,377],[244,377]]
-  ]){
-   contour.forEach(([a,b],i)=>mask[i?'lineTo':'moveTo']((a-110)*w/280,(b-31)*h/439));mask.closePath()
+ const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.imageSmoothingQuality='high';
+ const mask=new Path2D();
+ function cut(box,shapes=[],unit=300){
+  const [l,t,r,b]=box;
+  if(!shapes.length)mask.rect(0,0,w,h);
+  for(const contour of shapes){
+   contour.forEach(([a,b1],i)=>mask[i?'lineTo':'moveTo']((a-l)*w/(r-l),(b1-t)*h/(b-t)));mask.closePath()
   }
-  ctx.clip(mask);ctx.filter='brightness(.9) sepia(.13) contrast(1.05)';
-  draw(img.width*.22,img.height*.062,img.width*.56,img.height*.878);
-  parent.append(c);
-  node.hit=(x,y)=>{const r=node.getBoundingClientRect();return ctx.isPointInPath(mask,(x-r.left)*c.width/r.width,(y-r.top)*c.height/r.height)};
-  return
+  ctx.clip(mask,'evenodd');
+  ctx.drawImage(img,l*img.width/unit,t*img.height/unit,(r-l)*img.width/unit,(b-t)*img.height/unit,0,0,w,h)
  }
  if(id==='desk'){
-  // Stretch the photographed top separately from the drawer fronts.
-  draw(10,111,380,20,0,0,w,68);draw(10,131,380,159,0,68,w,h-68)
+  cut([7,71,293,229],[[[8,104],[42,72],[256,73],[292,104],[291,107],[286,108],[276,208],[280,216],[278,227],[199,227],[195,220],[185,165],[191,160],[191,139],[106,139],[106,159],[112,163],[103,222],[99,227],[21,228],[18,217],[22,208],[13,108],[8,106]]])
  }else if(id==='case'){
-  draw(4,6,502,983)
- }else if(id==='2'){
+  const bars=[[[98,42],[199,42],[198,263],[197,273],[193,273],[193,263],[104,263],[104,273],[100,273]]];
+  for(const [a,b] of [[47,86],[89,130],[133,170],[177,211],[220,252]])bars.push([[104,a],[193,a],[193,b],[104,b]]);
+  cut([97,41,200,274],bars)
+ }else if(id==='1')cut([4,2.6,96,96.5],[pc],100);
+ else if(id==='2'){
   const frame=await loadPhoto('room/woodframe.webp');
   ctx.drawImage(frame,18,15,687,990,0,0,w,h);
-  draw(0,0,img.width,img.height,12,13,w-24,h-26)
- }else if(id==='4')draw(47,113,581,668);
- else if(id==='5')draw(10,24,594,962);
- else if(id==='6')draw(0,0,img.width,img.height);
- else if(id==='10')draw(0,0,img.width,img.height,0,-18,w,h+37);
- else {
-  const pts=traces[id],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const u=Math.min(...xs),v=Math.min(...ys),a=Math.max(...xs)-u,b=Math.max(...ys)-v;
-  clip(pts.map(([px,py])=>[(px-u)*w/a,(py-v)*h/b]));
-  draw(u*img.width/100,v*img.height/100,a*img.width/100,b*img.height/100);
- }
- const W=c.width,H=c.height,data=ctx.getImageData(0,0,W,H),p=data.data;
- for(let k=0;k<W*H;k++){
-  const a=k*4,ix=(k%W)/scale,iy=Math.floor(k/W)/scale,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
-  if(((id==='desk'&&(ix<68||ix>w-68||iy>h-102||iy<3))||id==='case')&&lo>105&&hi-lo<40)p[a+3]=0;
-  if(id==='5'&&lo>223&&hi-lo<20)p[a+3]=0;
-  if(id==='7'&&iy>h*.426&&lo>214&&hi-lo<24)p[a+3]=0;
-  if(!p[a+3])continue;
-  const l=p[a]*.26+p[a+1]*.62+p[a+2]*.12;
-  const light=(id==='desk'?1.26:id==='case'?1.08:id==='7'||id==='4'?.87:1.02)*(1.055-.09*ix/w);
-  const d=(matrix[(Math.floor(iy*2)%4)*4+(Math.floor(ix*2)%4)]+.5)/16;
-  for(let n=0;n<3;n++){
-   const tone=(l+(p[a+n]-l)*.94)*light*[1.04,1,.95][n]+[3,1,2][n];
-   p[a+n]=tone*.36+(.64*24)*Math.floor(tone/24+d)
+  ctx.drawImage(img,12,13,w-24,h-26);mask.rect(0,0,w,h)
+ }else if(id==='4')cut([28,8,271,205]);
+ else if(id==='5'){
+  mask.ellipse(w*.53,h*.394,w*.464,h*.372,0,0,2*Math.PI);
+  mask.moveTo(w*.33,h*.045);mask.bezierCurveTo(-w*.13,h*.21,-w*.09,h*.68,w*.49,h*.78);
+  mask.lineTo(w*.51,h*.76);mask.bezierCurveTo(-w*.04,h*.65,-w*.07,h*.24,w*.36,h*.073);mask.closePath();
+  for(const shape of [[[148,225],[170,225],[170,253],[202,281],[158,291],[116,281],[149,254]],[[100,8],[113,4],[122,12],[105,19]]]){
+   shape.forEach(([u,v],i)=>mask[i?'lineTo':'moveTo']((u-35)*w/231,(v-3)*h/294));mask.closePath()
   }
- }
- // Edge-limited luminance sharpening. Ignore transparent neighbours.
- const radius=scale*(id==='desk'?2:1),stride=W*radius;
- const lum=new Uint8Array(W*H);
- for(let i=0;i<lum.length;i++)lum[i]=(p[i*4]+2*p[i*4+1]+p[i*4+2])>>2;
- for(let i=stride+radius;i<lum.length-stride-radius;i++){
-  if(i%W<radius||i%W>=W-radius||!p[i*4+3]||!p[(i-radius)*4+3]||!p[(i+radius)*4+3]||!p[(i-stride)*4+3]||!p[(i+stride)*4+3])continue;
-  const delta=lum[i]-(lum[i-radius]+lum[i+radius]+lum[i-stride]+lum[i+stride])*.25;
-  const gain=Math.max(-20,Math.min(20,delta*(id==='desk'?1.03:.48)));
-  for(let n=0;n<3;n++)p[i*4+n]+=gain
- }
- ctx.putImageData(data,0,0);parent.append(c);
+  mask.moveTo(w*.835,h*.93);mask.ellipse(w*.54,h*.93,w*.295,h*.053,0,0,Math.PI*2);
+  mask.moveTo(w*.81,h*.93);mask.ellipse(w*.54,h*.93,w*.27,h*.039,0,0,Math.PI*2,true);
+  ctx.clip(mask);ctx.drawImage(img,35*img.width/300,3*img.height/300,231*img.width/300,294*img.height/300,0,0,w,h)
+ }else if(id==='6')cut([19,51,281,250],[[[36,52],[264,52],[280,249],[20,249]]]);
+ else if(id==='7'){
+  const parts=[[[148,5],[152,5],[152,27],[168,27],[168,34],[173,34],[173,38],[219,38],[219,131],[174,131],[174,155],[176,155],[176,225],[181,278],[184,278],[184,295],[180,295],[179,285],[120,285],[116,295],[112,295],[113,279],[117,279],[123,225],[123,155],[126,155],[126,131],[81,131],[81,38],[125,38],[125,34],[131,34],[131,27],[148,27]]];
+  for(const [l,r,t,b] of [[130,142,143,175],[158,170,143,175],[132,142,189,210],[158,168,189,210],[131,142,223,244],[158,169,223,244],[125,173,270,279]])parts.push([[l,t],[r,t],[r,b],[l,b]]);
+  cut([80,4,220,296],parts)
+ }else if(id==='8')cut([14,80,285,221],[[[15,84],[284,84],[278,219],[21,219]]]);
+ else if(id==='9')cut([43,54,258,242],[[[44,63],[51,55],[255,55],[257,63],[255,223],[238,235],[221,241],[81,241],[52,225],[47,220]]]);
+ else if(id==='10')cut([1,41,299,196]);
+ parent.append(c);
  if(id==='desk')drawers(c);
- // Pointer hit testing uses the processed photo's alpha, including the holes in the easel.
- if(node.tagName==='BUTTON'){
-  node.hit=(px,py)=>{
-   const r=node.getBoundingClientRect(),u=Math.floor((px-r.left)*w/r.width),v=Math.floor((py-r.top)*h/r.height);
-   return u>=0&&v>=0&&u<w&&v<h&&p[4*(v*scale*W+u*scale)+3]>60
-  }
+ if(node.tagName==='BUTTON')node.hit=(px,py)=>{
+  const r=node.getBoundingClientRect();
+  return ctx.isPointInPath(mask,(px-r.left)*c.width/r.width,(py-r.top)*c.height/r.height,id==='7'?'evenodd':'nonzero')
  }
 }
 function decor(cls,src){
@@ -398,15 +371,14 @@ function decor(cls,src){
 }
 mount($('.desk'),'studio/mahogany-desk.webp');
 decor('case','studio/case.webp');
-
 function drawers(source){
- for(const [side,x,width] of [['left',.052,.221],['right',.727,.221]]){
+ for(const [side,x,width] of [['left',.087,.197],['right',.714,.197]]){
   const b=document.createElement('button'),name=side==='left'?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
   b.className='drawer';b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
-  b.style.cssText='left:'+(230+740*x)/12+'%;top:'+(302+365*.46)/7+'%;width:'+740*width/12+'%;height:'+365*.275/7+'%;z-index:5';
+  b.style.cssText='left:'+(228+744*x)/12+'%;top:'+(280+387*.751)/7+'%;width:'+744*width/12+'%;height:'+387*.103/7+'%;z-index:5';
   const label=document.createElement('span');label.textContent=name;
-  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.275*source.height);
-  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.46));
+  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.103*source.height);
+  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.751));
   b.append(label,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?.34*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
