@@ -71,14 +71,14 @@ header{margin:0;padding:0;position:absolute;inset:0 0 auto;z-index:10}
 #lang{right:auto;left:1.6%}
 section{width:100%;aspect-ratio:12/7;overflow:visible;isolation:isolate}
 section>div,section button{position:absolute;pointer-events:none}
-section canvas,.photo{display:block;width:100%;height:100%;image-rendering:pixelated}
-.photo,section>div{filter:drop-shadow(3px 3px 1px #1b07097d);transition:filter .18s}
-section button.lit .photo{filter:brightness(1.18) drop-shadow(3px 3px 2px #19080799)}
+section canvas,.photo{display:block;width:100%;height:100%;image-rendering:auto}
+.photo,section>div{filter:drop-shadow(3px 3px 1px #1b07097d);transition:transform 75ms steps(2,end)}
+section button.lit .photo{transform:translateY(-3px)}
 section span{top:0;font-size:clamp(17px,2vw,29px);z-index:8}
 section button.lit span{opacity:1}
 section .n2 span{top:15%}
-section .n7 span{top:25%}
-section :is(.desk,.case,.plant,.n1,.n5,.n6,.n7,.n8,.n9,.n10)::before{
+section .n7 span{top:31%;left:45%}
+section :is(.desk,.case,.n1,.n5,.n6,.n7,.n8,.n9,.n10)::before{
  content:'';position:absolute;left:3%;right:-3%;bottom:-2%;height:8%;background:radial-gradient(ellipse,#140709cc,transparent 70%);pointer-events:none;z-index:-1}
 section :is(.desk,.case)::before{bottom:-4%;height:8%}
 section .n1::before{bottom:-1%;height:16%}
@@ -86,3 +86,11 @@ section .n7::before{bottom:-1%;height:5%}
 section .n4 .photo,.n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
 @media(pointer:coarse){section span{display:none}}
 @media(prefers-reduced-motion:reduce){.photo{transition:none}}
+
+.drawer{background:#1b1009;box-shadow:inset 0 6px 12px #0d0603}
+.drawer canvas{position:relative;transition:transform .16s ease-out}
+.drawer.lit canvas{transform:translateY(3%)}
+.drawer.open canvas{transform:translateY(34%) scaleX(1.035);box-shadow:0 5px 6px #10050280}
+.drawer.open.lit canvas{transform:translateY(31%) scaleX(1.035)}
+.drawer span{top:35%}
+@media(prefers-reduced-motion:reduce){.drawer canvas,section button.lit .photo{transition:none;transform:none}}

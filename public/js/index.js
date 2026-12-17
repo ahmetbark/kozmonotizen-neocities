@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room34&lang='+t('en','tr');
+$('#lang').href='?v=room35&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room34&lang='+document.documentElement.lang;
+const query='?v=room35&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -15,7 +15,7 @@ const places=[
  [t('pencere','window'),openLandscape,4,'room/window.webp',false],
  [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang,5,'studio/brass-earth.webp',true],
  [t('bilgisel','knowledge'),'/atlas.html'+query,6,'room/note.png',false],
- [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'room/stand.jpg',false],
+ [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'https://serranoaustralia.com.au/cdn/shop/products/f22d38fb34d2179b8c08dc9499fbb7aa_1400x.jpg?v=1738056727',false],
  ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen',8,'shelf/books.webp',false],
  ['letterboxd','https://letterboxd.com/kozmonotizen/',9,'shelf/tv.webp',false],
  ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y',10,'room/radio.png',false],
@@ -289,38 +289,60 @@ async function openLandscape(){
 
 // Coordinates use one 1200 × 700 stage, including touch targets.
 const layout={
- desk:[141,302,798,365,2],case:[930,93,265,574,1],plant:[958,4,81,94,2],
- 1:[635,158,253,215,4],2:[430,21,174,251,1],4:[7,51,248,344,0],
- 5:[274,197,97,157,4],6:[417,320,168,50,5],7:[4,265,141,403,6],
- 8:[968,170,174,123,3],10:[968,331,188,124,3],9:[992,470,141,141,3]
+ desk:[247,302,755,365,2],case:[4,68,260,599,1],
+ 1:[697,188,199,170,4],2:[498,37,167,245,1],4:[931,48,247,338,0],
+ 5:[343,205,98,158,4],6:[550,317,149,47,5],7:[977,330,217,337,6],
+ 8:[48,111,110,80,3],10:[101,295,126,82,3],9:[45,474,92,92,3]
 };
 const traces={"1":[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]],"7":[[29,81.1],[44.5,42.9],[42.5,42.5],[46.5,15.7],[54.5,15],[56,8.2],[58.5,8.2],[59,14.6],[65.5,13.9],[62,43.9],[58,43.9],[71,75.4],[69,75.7],[58.5,52.1],[60,91.8],[58,91.8],[56.5,52.9],[55.5,61.4],[53,62.1],[55.5,43.6],[50,43.2],[30,81.4]],"8":[[8.58,8.32],[15,7.91],[24.08,8.32],[24.58,9.95],[38,9.71],[39.58,15.09],[51.42,15.01],[51.83,19.49],[60.33,19.49],[60.5,21.94],[71.67,21.94],[71.92,24.14],[84.67,24.06],[84.83,36.05],[90.92,37.11],[88.5,86.38],[85.83,87.03],[82.5,86.46],[76.92,87.28],[70.08,86.22],[62.5,86.87],[58.33,86.3],[49.92,86.46],[46.33,87.52],[36.92,87.03],[34.25,87.93],[25.83,87.93],[24.42,86.87],[13.67,88.09],[9.58,87.44]],"9":[[7.37,26.66],[12.59,22.81],[22.11,19.38],[31.18,17.56],[29.93,11.88],[30.05,6.96],[59.64,6.85],[69.05,4.82],[78.8,3.75],[84.92,4.6],[87.87,6.32],[89.68,15.63],[90.48,26.87],[89.91,36.4],[87.19,49.57],[86.96,59.42],[85.26,63.49],[79.48,69.91],[70.29,77.09],[50.45,88.54],[43.42,88.54],[39.23,87.26],[28.34,81.48],[12.36,64.78],[9.86,54.5],[7.71,40.47]]};
 const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function loadPhoto(path){
- const img=new Image();img.src='/images/'+path;return img.decode().then(()=>img)
+ const img=new Image();img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img)
 }
 async function mount(parent,src,cut){
- const img=await loadPhoto(src);
+
  const node=parent.closest('button')||parent;
  const id=node.tagName==='BUTTON'?node.className.slice(1):node.className;
  const [x,y,w,h,z]=layout[id];
  node.style.cssText='left:'+x/12+'%;top:'+y/7+'%;width:'+w/12+'%;height:'+h/7+'%;z-index:'+z;
 
- const c=document.createElement('canvas');c.width=w;c.height=h;
+ let img;
+ try{img=await loadPhoto(src)}catch(error){
+  if(id!=='7')throw error;
+  img=await loadPhoto('room/stand.jpg');cut=true
+ }
+ const scale=id==='5'?4:2;
+ const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
  const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.scale(scale,scale);
  ctx.imageSmoothingQuality='high';
  function draw(sx,sy,sw,sh,dx=0,dy=0,dw=w,dh=h){ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh)}
  function clip(points){
   ctx.beginPath();for(const [u,v] of points)ctx.lineTo(u,v);ctx.closePath();ctx.clip()
  }
+ if(id==='7'&&!cut){
+  const mask=new Path2D();
+  for(const contour of [
+   [[111,86],[387,83],[388,289],[111,289]],
+   [[146,289],[345,289],[345,297],[146,297]],
+   [[220,84],[229,32],[264,32],[273,84],[261,84],[253,33],[251,33],[251,84],[241,84],[241,33],[232,84]],
+   [[181,296],[192,296],[161,469],[149,469]],
+   [[301,296],[312,296],[343,469],[331,469]],
+   [[244,296],[252,296],[252,377],[244,377]]
+  ]){
+   contour.forEach(([a,b],i)=>mask[i?'lineTo':'moveTo']((a-110)*w/280,(b-31)*h/439));mask.closePath()
+  }
+  ctx.clip(mask);ctx.filter='brightness(.9) sepia(.13)';
+  draw(img.width*.22,img.height*.062,img.width*.56,img.height*.878);
+  parent.append(c);
+  node.hit=(x,y)=>{const r=node.getBoundingClientRect();return ctx.isPointInPath(mask,(x-r.left)*c.width/r.width,(y-r.top)*c.height/r.height)};
+  return
+ }
  if(id==='desk'){
   // Stretch the photographed top separately from the drawer fronts.
   draw(10,111,380,20,0,0,w,79);draw(10,131,380,159,0,79,w,h-79)
  }else if(id==='case'){
-  // Keep the cornice, two supports and plinth. Re-space the shelves for three objects.
-  draw(4,6,502,200,0,0,w,206);
-  draw(4,206,502,145,0,206,w,164);
-  draw(4,804,502,185,0,370,w,204)
+  draw(4,6,502,983)
  }else if(id==='2'){
   const frame=await loadPhoto('room/woodframe.webp');
   ctx.drawImage(frame,18,15,687,990,0,0,w,h);
@@ -328,34 +350,35 @@ async function mount(parent,src,cut){
  }else if(id==='4')draw(47,113,581,668);
  else if(id==='5')draw(10,24,594,962);
  else if(id==='6')draw(0,0,img.width,img.height);
- else if(id==='plant'||id==='10')draw(0,0,img.width,img.height,0,id==='10'?-18:-6,w,id==='10'?h+37:h+6);
+ else if(id==='10')draw(0,0,img.width,img.height,0,-18,w,h+37);
  else {
   const pts=traces[id],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   const u=Math.min(...xs),v=Math.min(...ys),a=Math.max(...xs)-u,b=Math.max(...ys)-v;
   clip(pts.map(([px,py])=>[(px-u)*w/a,(py-v)*h/b]));
   draw(u*img.width/100,v*img.height/100,a*img.width/100,b*img.height/100);
  }
- const data=ctx.getImageData(0,0,w,h),p=data.data;
- for(let k=0;k<w*h;k++){
-  const a=k*4,ix=k%w,iy=Math.floor(k/w),lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
+ const W=c.width,H=c.height,data=ctx.getImageData(0,0,W,H),p=data.data;
+ for(let k=0;k<W*H;k++){
+  const a=k*4,ix=(k%W)/scale,iy=Math.floor(k/W)/scale,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
   if(((id==='desk'&&(ix<68||ix>w-68||iy>h-102||iy<3))||id==='case')&&lo>105&&hi-lo<40)p[a+3]=0;
   if(id==='5'&&lo>223&&hi-lo<20)p[a+3]=0;
   if(id==='7'&&iy>h*.426&&lo>214&&hi-lo<24)p[a+3]=0;
   if(!p[a+3])continue;
   const l=p[a]*.26+p[a+1]*.62+p[a+2]*.12;
   const light=(id==='desk'?1.26:id==='case'?1.08:id==='7'||id==='4'?.87:1.02)*(1.055-.09*ix/w);
-  const d=(matrix[(iy%4)*4+(ix%4)]+.5)/16;
+  const d=(matrix[(Math.floor(k/W)%4)*4+(k%4)]+.5)/16;
   for(let n=0;n<3;n++){
    const tone=(l+(p[a+n]-l)*.94)*light*[1.04,1,.95][n]+[3,1,2][n];
-   p[a+n]=15*Math.floor(tone/15+d)
+   p[a+n]=(id==='5'?4:12)*Math.floor(tone/(id==='5'?4:12)+d)
   }
  }
  ctx.putImageData(data,0,0);parent.append(c);
+ if(id==='desk')drawers(c);
  // Pointer hit testing uses the processed photo's alpha, including the holes in the easel.
  if(node.tagName==='BUTTON'){
   node.hit=(px,py)=>{
    const r=node.getBoundingClientRect(),u=Math.floor((px-r.left)*w/r.width),v=Math.floor((py-r.top)*h/r.height);
-   return u>=0&&v>=0&&u<w&&v<h&&p[4*(v*w+u)+3]>60
+   return u>=0&&v>=0&&u<w&&v<h&&p[4*(v*scale*W+u*scale)+3]>60
   }
  }
 }
@@ -363,4 +386,21 @@ function decor(cls,src){
  const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src)
 }
 mount($('.desk'),'studio/mahogany-desk.webp');
-decor('case','studio/case.webp');decor('plant','room/cactus.png');
+decor('case','studio/case.webp');
+
+function drawers(source){
+ for(const [side,x,width] of [['left',.042,.256],['right',.696,.256]]){
+  const b=document.createElement('button'),name=side==='left'?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
+  b.className='drawer';b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
+  b.style.cssText='left:'+(247+755*x)/12+'%;top:'+(302+365*.465)/7+'%;width:'+755*width/12+'%;height:'+365*.294/7+'%;z-index:5';
+  const label=document.createElement('span');label.textContent=name;
+  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.294*source.height);
+  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.465));
+  b.append(label,face);area.append(b);
+  b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?.34*r.height:0)};
+  const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
+  b.onfocus=showLight;b.onblur=clear;
+  b.onclick=()=>b.setAttribute('aria-expanded',String(b.classList.toggle('open')));
+  hoverTargets.set(b,{button:b,name,showLight,clear})
+ }
+}
