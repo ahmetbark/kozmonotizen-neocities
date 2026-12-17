@@ -10,10 +10,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room42&lang='+t('en','tr');
+$('#lang').href='?v=room43&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room42&lang='+document.documentElement.lang;
+const query='?v=room43&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -41,19 +41,21 @@ sitemap.onclick=()=>{
   else item.onclick=()=>{modal.close();target()};
   $('#directory').append(item)
  }
+ const edit=document.createElement('button');edit.textContent=t('odayı düzenle','edit room');edit.id='editRoom';edit.onclick=()=>{modal.close();startEditor()};$('#directory').append(edit)
 };
+let editing=false;
 const hoverTargets=new Map();
 function matchSpot(x,y){
  return [...hoverTargets.keys()].filter(b=>b.hit?.(x,y)).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
 }
 let current;
 area.onpointermove=e=>{
- if(e.pointerType==='touch')return;
+ if(editing||e.pointerType==='touch')return;
  const next=hoverTargets.get(matchSpot(e.clientX,e.clientY));
  if(next!==current){current?.clear();next?.showLight();current=next}
 };
 area.onpointerleave=()=>{current?.clear();current=null};
-area.onclick=e=>{if(e.target===area)matchSpot(e.clientX,e.clientY)?.click()};
+area.onclick=e=>{if(!editing&&e.target===area)matchSpot(e.clientX,e.clientY)?.click()};
 places.forEach(([name,target,i,src,cut])=>{
  const spot=document.createElement('button');
  spot.className='n'+i;
@@ -90,6 +92,7 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
+ if(editing)return;
  if(e.touches.length!==1||modal.open||viewer.open){release();return}
  const t=e.touches[0];
  if(t.clientX<22||t.clientX>innerWidth-22){release();return}
@@ -300,11 +303,11 @@ async function openLandscape(){
 // Coordinates use one 1200 × 700 stage, including touch targets.
 const layout={
  desk:[228,280,744,387,2],case:[2,47,219,620,1],
- 1:[715,182,190,166,4],2:[515,26,170,235,1],4:[927,10,253,222,0],
- 5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1008,252,164,415,6],
- 8:[32,126,126,65,3],10:[63,362,131,70,3],9:[34,556,110,93,3]
+ 1:[715,182,190,166,4],2:[515,26,170,235,1],4:[946,9,223,287,0],
+ 5:[331,183,124,157,4],6:[562,292,76,48,5],7:[989,247,198,420,6],
+ 8:[26,119,140,72,3],10:[48,358,139,74,3],9:[42,556,110,93,3]
 };
-const localPhotos={"4":"room/mountain-39.png","5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-41.jpg","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
+const localPhotos={"4":"room/mountain-39.png","5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-39.jpg","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
 const photos={
  "4": "https://wallpapers.com/images/hd/window-with-mountain-view-png-pnl-vyaxggvae8dczqti.png",
  "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
@@ -318,6 +321,7 @@ const photos={
 };
 Object.assign(photos,{"6":"https://cdn.shopify.com/s/files/1/0799/5428/0729/files/SM-3468BK_B_FR_3367.jpg?v=1779896266","7":"https://unistframe.ru/upload/iblock/53b/53b3769644e7cc4ac88ad52ffaa6a657.jpg","case":"https://dutchcraftfurniture.com/cdn/shop/files/36x60ShakerBookcase-Cherry-Michael_sCherry.jpg?v=1706650145&width=5760"});
 
+photos[7]='https://www.jerrysartarama.com/media/catalog/product/cache/ecb49a32eeb5603594b082bd5fe65733/m/i/mirage-all-media-adjustable-studio-easel-w-canvas-horizontal-62304.jpg';
 const pc=[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]];
 function loadPhoto(path){
  const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img)
@@ -326,8 +330,9 @@ async function mount(parent,src){
  await Promise.resolve();
  const node=parent.closest('button')||parent;
  const id=node.tagName==='BUTTON'?node.className.slice(1):node.className;
+ node.dataset.room=id;
  const [x,y,w,h,z]=layout[id];
- node.style.cssText='left:'+x/12+'%;top:'+y/7+'%;width:'+w/12+'%;height:'+h/7+'%;z-index:'+z;
+ place(node,positions[id]);
  let img;
  try{img=await loadPhoto(localPhotos[id]||photos[id]||src)}
  catch(error){if(!photos[id])throw error;img=await loadPhoto(photos[id])}
@@ -372,8 +377,9 @@ async function mount(parent,src){
   ctx.clip(mask);ctx.drawImage(img,35*img.width/300,3*img.height/300,231*img.width/300,294*img.height/300,0,0,w,h)
  }else if(id==='6')cut([35,3,264,296],[[[45,4],[258,5],[263,11],[260,286],[254,295],[45,294],[42,287],[42,9]]].concat(Array.from({length:22},(_,i)=>[[35,13+i*13],[42,13+i*13],[42,15+i*13],[35,15+i*13]])));
  else if(id==='7'){
-  const parts=[[[88,5],[93,5],[93,62],[109,64],[109,70],[130,70],[135,185],[129,186],[129,189],[143,189],[143,192],[135,192],[147,299],[141,299],[133,238],[49,238],[41,299],[35,299],[46,192],[40,192],[40,190],[47,189],[47,71],[74,70],[74,63],[88,63]],[[54,193],[72,193],[72,198],[88,198],[88,231],[49,231]],[[95,198],[110,198],[110,193],[128,193],[132,231],[95,231]],[[89,238],[94,238],[94,274],[89,274]]];
-  cut([35,4,147,300],parts)
+  const parts=[[[148,5],[152,5],[152,27],[168,27],[168,34],[173,34],[173,38],[219,38],[219,131],[174,131],[174,155],[176,155],[176,225],[181,278],[184,278],[184,295],[180,295],[179,285],[120,285],[116,295],[112,295],[113,279],[117,279],[123,225],[123,155],[126,155],[126,131],[81,131],[81,38],[125,38],[125,34],[131,34],[131,27],[148,27]]];
+  for(const [l,r,t,b] of [[130,142,143,175],[158,170,143,175],[132,142,189,210],[158,168,189,210],[131,142,223,244],[158,169,223,244],[125,173,270,279]])parts.push([[l,t],[r,t],[r,b],[l,b]]);
+  cut([80,4,220,296],parts)
  }else if(id==='8')cut([14,80,285,221],[[[15,84],[284,84],[278,219],[21,219]]]);
  else if(id==='9')cut([43,54,258,242],[[[44,63],[51,55],[255,55],[257,63],[255,223],[238,235],[221,241],[81,241],[52,225],[47,220]]]);
  else if(id==='10')cut([1,1,299,211]);
@@ -383,7 +389,7 @@ async function mount(parent,src){
   for(let i=0;i<p.length;i+=4){
    if(!p[i+3])continue;
    const row=(i/4/c.width)/c.height;
-   if(id==='7'&&row<.624&&row>.215)continue;
+   if(id==='7'&&row<.438&&row>.11)continue;
    const low=Math.min(p[i],p[i+1],p[i+2]);
    if(low>185&&Math.max(p[i],p[i+1],p[i+2])-low<25)p[i+3]*=Math.max(0,(226-low)/41)
   }
@@ -402,22 +408,124 @@ function decor(cls,src){
 mount($('.desk'),'studio/mahogany-desk.webp');
 decor('case','studio/case.webp');
 function drawers(source){
- for(const [side,x,width] of [['left',.087,.197],['right',.714,.197]]){
+ for(const [side,x,width] of [['left',.087,.197],['right',.714,.197]])for(const y of [.636,.751]){
   const b=document.createElement('button'),name=side==='left'?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
-  b.className='drawer';b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
-  b.style.cssText='left:'+(228+744*x)/12+'%;top:'+(280+387*.633)/7+'%;width:'+744*width/12+'%;height:'+387*.221/7+'%;z-index:5';
+  b.className='drawer';b.drawer=[x,y,width,.104];b.setAttribute('aria-label',name+(y>.7?' 2':' 1'));b.setAttribute('aria-expanded','false');
+  alignDrawer(b);
   const label=document.createElement('span');label.textContent=name;
-  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.221*source.height);
-  const fc=face.getContext('2d'),sx=Math.round(source.width*x),sy=Math.round(source.height*.75),sh=Math.round(source.height*.104);
-  // Preserve the handle at its original scale, extend the wood above and below it.
-  for(const [a,b,u,v] of [[0,.31,0,.41],[.31,.7,.41,.59],[.7,1,.59,1]]){
-   fc.drawImage(source,sx,sy+a*sh,face.width,(b-a)*sh,0,Math.round(u*face.height),face.width,Math.round(v*face.height)-Math.round(u*face.height))
-  }
+  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.104*source.height);
+  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*y));
   b.append(label,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?.34*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
   b.onfocus=showLight;b.onblur=clear;
-  b.onclick=()=>b.setAttribute('aria-expanded',String(b.classList.toggle('open')));
+  b.onclick=()=>{const open=b.classList.toggle('open');b.style.zIndex=open?7:5;b.setAttribute('aria-expanded',String(open))};
   hoverTargets.set(b,{button:b,name,showLight,clear})
  }
 }
+
+const key='ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function decodeRoom(s){
+ try{
+  const list=JSON.parse(s);
+  if(list.length!==ids.length)return;
+  const next=copy(layout);
+  for(const [i,id] of ids.entries()){
+   const a=list[i];if(!Array.isArray(a)||a.length!==4||!a.every(Number.isFinite))return;
+   const [x,y,w,h]=a;
+   if(x<0||y<0||w<12||h<12||x+w>1201||y+h>701)return;
+   next[id]=[...a,layout[id][4]]
+  }return next
+ }catch{}
+}
+function savedRoom(){try{return decodeRoom(localStorage.getItem(key))}catch{}}
+let positions=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom()||copy(layout);
+const encodeRoom=()=>JSON.stringify(ids.map(id=>positions[id].slice(0,4)));
+function place(el,[x,y,w,h,z]){
+ Object.assign(el.style,{left:x/12+'%',top:y/7+'%',width:w/12+'%',height:h/7+'%',zIndex:z})
+}
+function alignDrawer(el){
+ const [x,y,w,h]=positions.desk,[a,b,c,d]=el.drawer;
+ place(el,[x+a*w,y+b*h,c*w,d*h,el.classList.contains('open')?7:5])
+}
+const bar=document.createElement('aside'),box=document.createElement('aside');
+box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
+bar.hidden=true;bar.id='editor';document.body.append(bar);
+bar.innerHTML='<select aria-label="'+t('eşya','object')+'"></select><label>'+t('boyut','size')+' <input type="range" min="25" max="225" value="100"></label><button id="undoRoom">'+t('geri al','undo')+'</button><button id="resetRoom">'+t('sıfırla','reset')+'</button><button id="shareRoom">'+t('bağlantıyı kopyala','copy link')+'</button><button id="cancelRoom">'+t('iptal','cancel')+'</button><button id="saveRoom">'+t('kaydet','save')+'</button><output></output>';
+const picker=bar.querySelector('select'),size=bar.querySelector('input'),note=bar.querySelector('output');
+for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
+let active='6',before,drag,undo=[];
+function redraw(){
+ for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
+ area.querySelectorAll('.drawer').forEach(alignDrawer);
+ place(box,[...positions[active].slice(0,4),30]);
+ size.value=100*positions[active][2]/layout[active][2];picker.value=active;
+ $('#undoRoom').disabled=!undo.length
+}
+function remember(){undo.push(copy(positions));if(undo.length>80)undo.shift()}
+function startEditor(){
+ if(editing)return;
+ editing=true;release();current=null;before=copy(positions);undo=[];
+ for(const h of hoverTargets.values())h.clear();
+ area.querySelectorAll('.drawer.open').forEach(b=>b.click());
+ document.body.classList.add('editing');bar.hidden=box.hidden=false;
+ note.textContent=t('sürükle · köşeden boyutlandır · bu tarayıcıya kaydet','drag · resize from corner · saves in this browser');
+ redraw()
+}
+function finish(){
+ editing=false;drag=null;bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw()
+}
+picker.onchange=()=>{active=picker.value;redraw()};
+function resizeFrom(base,factor,center){
+ const [x,y,w,h,z]=base;
+ factor=clamp(factor,Math.max(12/w,12/h),Math.min((center?1200:1200-x)/w,(center?700:700-y)/h));
+ const W=Math.round(w*factor),H=Math.round(h*factor);
+ positions[active]=[clamp(Math.round(x+(center?(w-W)/2:0)),0,1200-W),clamp(Math.round(y+(center?(h-H)/2:0)),0,700-H),W,H,z];redraw()
+}
+let sliding;
+size.oninput=()=>{if(!sliding){remember();sliding=positions[active]}resizeFrom(sliding,size.value/100*layout[active][2]/sliding[2],true)};
+size.onchange=()=>sliding=null;
+area.addEventListener('pointerdown',e=>{
+ if(!editing||!e.isPrimary||e.button!==0)return;
+ const r=area.getBoundingClientRect(),x=(e.clientX-r.left)*1200/r.width,y=(e.clientY-r.top)*700/r.height;
+ const corner=e.target===box.firstChild;
+ if(!corner){
+  const target=matchSpot(e.clientX,e.clientY);
+  const found=target?(target.dataset.room||'desk'):ids.filter(id=>{const [a,b,w,h]=positions[id];return x>=a&&x<=a+w&&y>=b&&y<=b+h}).sort((a,b)=>positions[b][4]-positions[a][4])[0];
+  if(!found)return;
+  active=found;redraw()
+ }
+ e.preventDefault();area.setPointerCapture(e.pointerId);
+ drag={base:positions[active],px:e.clientX,py:e.clientY,unit:1200/r.width,corner,id:e.pointerId}
+});
+area.addEventListener('pointermove',e=>{
+ if(!editing||!drag||drag.id!==e.pointerId)return;
+ const [x,y,w,h,z]=drag.base,dx=(e.clientX-drag.px)*drag.unit,dy=(e.clientY-drag.py)*drag.unit;
+ if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true}
+ if(drag.corner)resizeFrom(drag.base,1+(w*dx+h*dy)/(w*w+h*h),false);
+ else{positions[active]=[clamp(Math.round(x+dx),0,1200-w),clamp(Math.round(y+dy),0,700-h),w,h,z];redraw()}
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(type,()=>drag=null);
+area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediatePropagation()}},true);
+$('#undoRoom').onclick=()=>{if(undo.length)positions=undo.pop();redraw()};
+$('#resetRoom').onclick=()=>{remember();positions=copy(layout);redraw()};
+$('#cancelRoom').onclick=()=>{positions=before;finish()};
+$('#saveRoom').onclick=()=>{
+ try{localStorage.setItem(key,encodeRoom())}catch{note.textContent=t('kayıt engellendi, bağlantıyı kopyala','storage blocked, copy link');return}
+ if(location.hash.startsWith('#room='))history.replaceState(null,'',location.pathname+location.search);
+ finish()
+};
+$('#shareRoom').onclick=async()=>{
+ const link=location.origin+location.pathname+'?v=room43#room='+encodeURIComponent(encodeRoom());
+ try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
+};
+document.addEventListener('keydown',e=>{
+ if(!editing)return;
+ if(e.key==='Escape')$('#cancelRoom').click();
+ if(e.target===picker||e.target===size)return;
+ const step=e.shiftKey?10:1,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+ if(!d)return;e.preventDefault();remember();
+ const p=positions[active];p[0]=clamp(p[0]+d[0],0,1200-p[2]);p[1]=clamp(p[1]+d[1],0,700-p[3]);redraw()
+});
+if(new URLSearchParams(location.search).has('edit'))startEditor();

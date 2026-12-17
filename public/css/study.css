@@ -90,9 +90,9 @@ section .n4 .photo,.n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
 
 .drawer{background:#1b1009;box-shadow:inset 0 6px 12px #0d0603}
 .drawer canvas{position:relative;transition:transform .16s ease-out}
-.drawer.lit canvas{transform:rotate(2deg)}
+.drawer.lit canvas{transform:translateY(4%)}
 .drawer.open canvas{transform:translateY(34%) scaleX(1.035);box-shadow:0 5px 6px #10050280}
-.drawer.open.lit canvas{transform:translateY(34%) scaleX(1.035) rotate(2deg)}
+.drawer.open.lit canvas{transform:translateY(34%) scaleX(1.035)}
 .drawer span{top:35%}
 @media(prefers-reduced-motion:reduce){.drawer canvas,section button.lit .photo{transition:none;transform:none}}
 
@@ -105,3 +105,21 @@ section .n6.lit .photo{transform:rotate(3deg) perspective(350px) rotateX(18deg)}
 section .n7 span{top:40%}
 section .n8 span{left:64%}
 section .n9 span{left:60%}
+
+#editRoom{color:#deb48c;margin-top:9px}
+body.editing main{width:min(96vw,calc(164dvh - 160px),1650px);transform:translateY(-38px)}
+.editing header,.editing section span{display:none}
+.editing section{touch-action:none;cursor:move!important;user-select:none}
+.editing section button{visibility:visible}
+.editing section button .photo{transition:none}
+#bounds{position:absolute;border:1px dashed #ffe0aa;pointer-events:none;box-shadow:0 0 0 1px #2009}
+#bounds i{position:absolute;right:-7px;bottom:-7px;width:15px;height:15px;background:#ffe0aa;border:2px solid #351513;pointer-events:auto;cursor:nwse-resize!important;touch-action:none}
+#bounds i:after{content:'';position:absolute;inset:-7px}
+#editor:not([hidden]){position:fixed;z-index:120;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:5px 16px;flex-wrap:wrap;padding:8px 6px max(8px,env(safe-area-inset-bottom));background:#140b0af7;color:#ffe5c4;font:17px 'Times New Roman',serif}
+#editor :is(button,select,input){cursor:pointer!important;touch-action:auto}
+#editor button{padding:5px 3px}#editor button:disabled{opacity:.4}
+#editor select{font:inherit;color:inherit;background:#321819;border:1px solid #ae8965;padding:3px}
+#editor label{display:flex;align-items:center;gap:5px}#editor input{accent-color:#bd7455;width:min(150px,30vw)}
+#editor output{width:100%;font-size:14px;color:#d8b893;text-align:center}
+#editor #saveRoom{background:#ead2ac;color:#2e0d0f;padding:5px 12px}
+@media(max-width:720px){#editor:not([hidden]){gap:3px 9px;font-size:15px}body.editing main{width:min(94vw,calc(155dvh - 200px));transform:translateY(-56px)}}
