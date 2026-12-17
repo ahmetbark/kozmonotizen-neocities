@@ -10,10 +10,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room44&lang='+t('en','tr');
+$('#lang').href='?v=room45&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room44&lang='+document.documentElement.lang;
+const query='?v=room45&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -421,12 +421,12 @@ function drawers(source){
   const tray=new Image(),item=new Image();tray.className='tray';item.className=left?'wallet':'prop';
   tray.alt='';item.alt=left?t('cüzdan','wallet'):t('tabanca','revolver');
   for(const photo of [tray,item])photo.referrerPolicy='no-referrer';
-  tray.src=common+'8/8f/Wooden_Tray.jpg';item.src=common+(left?'c/ca/Brown_wallet.jpg':'b/b8/Colt_Police_Positive_Special.png');
+  const loadInside=()=>{if(tray.src)return;tray.src=common+'8/8f/Wooden_Tray.jpg';item.src=common+(left?'c/ca/Brown_wallet.jpg':'b/b8/Colt_Police_Positive_Special.png')};
   inside.append(tray,item);b.append(label,inside,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?2.35*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
   b.onfocus=showLight;b.onblur=clear;
-  b.onclick=()=>{const open=b.classList.toggle('open');b.style.zIndex=open?8:5;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
+  b.onclick=()=>{const open=b.classList.toggle('open');if(open)loadInside();b.style.zIndex=open?8:5;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
   hoverTargets.set(b,{button:b,name,showLight,clear})
  }
 }
@@ -518,7 +518,7 @@ function startEditor(){
  if(editing)return;
  editing=true;release();current=null;before=snapshot();undo=[];
  for(const h of hoverTargets.values())h.clear();
- area.querySelectorAll('.drawer.open').forEach(b=>b.click());
+ area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
  document.body.classList.add('editing');bar.hidden=box.hidden=false;
  note.textContent=t('sürükle · köşeden boyutlandır · bu tarayıcıya kaydet','drag · resize from corner · saves in this browser');
  redraw()
@@ -570,7 +570,7 @@ $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
   const a=document.createElement('a');a.download='oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
- const link=location.origin+location.pathname+'?v=room44#room='+encodeURIComponent(encodeRoom());
+ const link=location.origin+location.pathname+'?v=room45#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{
