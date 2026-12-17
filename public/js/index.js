@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room29&lang='+t('en','tr');
+$('#lang').href='?v=room30&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room29&lang='+document.documentElement.lang;
+const query='?v=room30&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -306,7 +306,8 @@ function mount(parent,src,cut){
  const alpha=p.slice();
  for(let i=w+1;i<w*h-w-1;i++){
  const a=i*4+3;
- p[a]=Math.min(alpha[a],alpha[a-4],alpha[a+4],alpha[a-w*4],alpha[a+w*4])
+ p[a]=Math.min(alpha[a],alpha[a-4],alpha[a+4],alpha[a-w*4],alpha[a+w*4]);
+ if(contours && (alpha[a-4]<250||alpha[a+4]<250||alpha[a-w*4]<250||alpha[a+w*4]<250))p[a]=0;
  }
  }
  const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;
