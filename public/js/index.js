@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room31&lang='+t('en','tr');
+$('#lang').href='?v=room32&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room31&lang='+document.documentElement.lang;
+const query='?v=room32&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -300,11 +300,12 @@ function loadPhoto(path){
  const img=new Image();img.src='/images/'+path;return img.decode().then(()=>img)
 }
 async function mount(parent,src,cut){
+ const img=await loadPhoto(src);
  const node=parent.closest('button')||parent;
  const id=node.tagName==='BUTTON'?node.className.slice(1):node.className;
  const [x,y,w,h,z]=layout[id];
  node.style.cssText='left:'+x/12+'%;top:'+y/7+'%;width:'+w/12+'%;height:'+h/7+'%;z-index:'+z;
- const img=await loadPhoto(src);
+
  const c=document.createElement('canvas');c.width=w;c.height=h;
  const ctx=c.getContext('2d',{willReadFrequently:true});
  ctx.imageSmoothingQuality='high';
@@ -337,7 +338,7 @@ async function mount(parent,src,cut){
  const data=ctx.getImageData(0,0,w,h),p=data.data;
  for(let k=0;k<w*h;k++){
   const a=k*4,ix=k%w,iy=Math.floor(k/w),lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
-  if((id==='desk'||id==='case')&&lo>105&&hi-lo<40)p[a+3]=0;
+  if(((id==='desk'&&(ix<68||ix>w-68||iy>h-70||iy<6))||id==='case')&&lo>105&&hi-lo<40)p[a+3]=0;
   if(id==='5'&&lo>238&&hi-lo<14)p[a+3]=0;
   if(id==='7'&&iy>h*.426&&lo>214&&hi-lo<24)p[a+3]=0;
   if(!p[a+3])continue;
