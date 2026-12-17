@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room28&lang='+t('en','tr');
+$('#lang').href='?v=room29&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room28&lang='+document.documentElement.lang;
+const query='?v=room29&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -284,6 +284,16 @@ function mount(parent,src,cut){
  const c=document.createElement('canvas'),ctx=c.getContext('2d');
  const w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
  ctx.drawImage(img,0,0);
+ 
+// Use traced silhouettes of the original furniture photographs to remove their bright studio background.
+ const contours=src.includes('mahogany')?[[9,132],[37,111],[362,110],[392,130],[385,140],[386,264],[390,285],[385,290],[367,290],[364,280],[346,275],[285,275],[276,289],[259,290],[258,242],[133,242],[131,290],[113,290],[105,279],[92,274],[39,274],[31,290],[15,292],[15,274],[20,255],[18,143]]:src.includes('case.webp')?[[5,7],[505,7],[505,15],[484,39],[477,48],[475,987],[38,987],[36,50],[27,43],[5,16]]:null;
+ if(contours){
+  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
+  const m=mask.getContext('2d');m.beginPath();
+  const sx=w/(src.includes('mahogany')?400:511),sy=h/(src.includes('mahogany')?400:1000);
+  contours.forEach(([x,y],i)=>i?m.lineTo(x*sx,y*sy):m.moveTo(x*sx,y*sy));m.closePath();m.fill();
+  ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);ctx.globalCompositeOperation='source-over';
+ }
  const data=ctx.getImageData(0,0,w,h),p=data.data;
  let x0=w,x1=0,y0=h,y1=0;
  for(let i=0;i<w*h;i++){
