@@ -1,29 +1,36 @@
 
-const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
-light.id='light';light.alt='';$('.tube').append(light);
-$('#lang').href='?v=isometric25&lang='+t('en','tr');
+const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
+$('#lang').href='?v=lab23&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-if(en)$('#painting').alt='picard’s ready room · ex astris scientia';
-const query='?v=isometric25&lang='+document.documentElement.lang;
+
+const query='?v=lab23&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
+const items=['room/phones.png','studio/rosy.webp','studio/gagarin.webp','studio/zenit.jpeg','studio/forest-window.webp','studio/brass-earth.webp','room/scope.png','room/light.png','shelf/books.webp','shelf/tv.webp','room/radio.png','room/writer.png','room/pigeon.png','room/clock.png'];
 const places=[
- [t('kitaplık','library'),83,42,10,9,'/kitaplik.html'+query],
- [t('projeler','projects'),56,51.8,11,6,'/projeler.html'+query],
- [t('beğendiklerim','favorites'),23,40,9,9,'/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),68,44,12,15,'/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),67,21,9,24,openLandscape],
- [t('harita','map'),49,20,13,26,'/oda.html?v=forge91&lang='+document.documentElement.lang],
- [t('bilgisel','knowledge'),55,46.6,7,5.2,'/atlas.html'+query],
+ [t('kitaplık','library'),'/kitaplik.html'+query],
+ [t('projeler','projects'),'/projeler.html'+query],
+ [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),openLandscape],
+ [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang],
+ [t('bilgisel','knowledge'),'/atlas.html'+query],
+ [t('ışık','lamp'),()=>{area.classList.toggle('dim');area.querySelector('.n7').setAttribute('aria-pressed',String(!area.classList.contains('dim')))}],
+ ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen'],
+ ['letterboxd','https://letterboxd.com/kozmonotizen/'],
+ ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y'],
+ [t('denemeler','essays'),'/atlas.html'+query+'#denemeler'],
+ [t('rastgele manzara','random view'),openLandscape],
+ [t('saat','time'),()=>show(t('istanbul saati','istanbul time'),new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Istanbul'}))],
 ];
 const sitemap=$('#sitemap');
-sitemap.textContent=t('site haritası','sitemap');
+sitemap.textContent='sitemap';
 sitemap.onclick=()=>{
  show(sitemap.textContent,'<div id="directory"></div>');
- for(const [name,,,,,target] of places){
+ for(const [name,target] of places){
   const item=document.createElement(typeof target==='string'?'a':'button');
   item.textContent=name;
   if(typeof target==='string')item.href=target;
@@ -31,18 +38,20 @@ sitemap.onclick=()=>{
   $('#directory').append(item)
  }
 };
-const masks=["84.18% 46.04%,85.60% 44.60%,87.69% 44.71%,88.46% 45.63%,90.88% 45.94%,90.00% 49.43%,87.91% 50.67%","57.36% 51.39%,62.64% 51.49%,65.49% 54.88%,60.88% 56.01%","24.18% 45.02%,24.51% 43.78%,26.70% 43.37%,29.12% 41.73%,27.80% 43.37%,30.55% 42.45%,28.35% 44.81%,30.99% 43.78%,28.68% 45.94%,25.49% 46.15%","68.35% 56.73%,73.08% 53.55%,70.55% 53.13%,70.88% 50.57%,73.74% 48.20%,73.74% 45.43%,75.60% 44.50%,77.36% 45.12%,76.81% 47.89%,79.67% 49.64%,79.23% 55.09%,76.37% 57.04%,74.95% 58.89%,73.74% 58.48%,73.96% 56.32%,72.64% 58.27%","67.80% 21.48%,76.04% 24.67%,75.93% 44.40%,74.29% 45.43%,67.69% 42.24%","50.55% 21.99%,60.22% 20.66%,61.32% 23.12%,61.32% 25.90%,60.77% 26.10%,60.77% 41.62%,61.32% 42.75%,61.32% 45.02%,51.65% 46.25%,50.44% 43.99%","56.37% 49.64%,58.90% 48.41%,60.44% 49.43%,60.22% 50.67%,58.13% 51.59%,56.37% 50.77%"];
 const hoverTargets=new Map();
-places.forEach(([name,x,y,w,h,target],i)=>{
- const spot=document.createElement('button'),link=document.createElement('button');
- spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
- spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
- area.append(spot);$('nav').append(link);
- function clear(){spot.classList.remove("lit");light.style.opacity=0;link.classList.remove('active')}
- for(const b of [spot,link]){
+places.forEach(([name,target],i)=>{
+ const spot=document.createElement('button');
+ spot.className='n'+i;
+ if(i===7)spot.setAttribute('aria-pressed','true');
+ spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=name;
+ const frame=document.createElement('div');frame.className='photo';
+ spot.append(frame);
+ mount(frame,items[i],[3,5].includes(i));
+ area.append(spot);
+ function clear(){spot.classList.remove('lit')}
+ for(const b of [spot]){
  const showLight=()=>{
- light.style.clipPath='polygon('+masks[i]+')';spot.classList.add('lit');
- light.style.opacity=1;link.classList.add('active')
+ spot.classList.add('lit')
  };
  hoverTargets.set(b,{showLight,clear,name,button:b});
  b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
@@ -273,3 +282,39 @@ async function openLandscape(){
  }
  statusText.textContent=t('manzara yüklenemedi','could not load landscape');
 }
+function mount(parent,src,cut){
+ const img=new Image();
+ img.alt='';img.draggable=false;
+ img.onload=()=>{
+ if(!cut){parent.append(img);return}
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');
+ const w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
+ ctx.drawImage(img,0,0);
+ const data=ctx.getImageData(0,0,w,h),p=data.data;
+ let x0=w,x1=0,y0=h,y1=0;
+ for(let i=0;i<w*h;i++){
+ const a=i*4,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
+ if(src.includes("mahogany")&&(i<w*106||i>w*296))p[a+3]=0;
+ else if(lo>236&&hi-lo<15)p[a+3]=Math.min(255,Math.max(0,(253-lo)*16));
+ if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
+ }
+ if(src.includes('desk')||src.includes('earth')||src.includes('case.webp')){
+ const alpha=p.slice();
+ for(let i=w+1;i<w*h-w-1;i++){
+ const a=i*4+3;
+ p[a]=Math.min(alpha[a],alpha[a-4],alpha[a+4],alpha[a-w*4],alpha[a+w*4])
+ }
+ }
+ const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;
+ out.getContext('2d').putImageData(data,-x0,-y0);parent.prepend(out);
+ };
+ img.src='/images/'+src;
+}
+mount($('.desk'),'studio/mahogany-desk.webp',true);
+
+function decor(cls,src,cut=false){
+ const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src,cut)
+}
+decor('case','studio/case.webp',true);
+decor('plant','room/cactus.png');
+decor('spines','shelf/books.webp');
