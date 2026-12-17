@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room30&lang='+t('en','tr');
+$('#lang').href='?v=room31&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room30&lang='+document.documentElement.lang;
+const query='?v=room31&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -33,6 +33,17 @@ sitemap.onclick=()=>{
  }
 };
 const hoverTargets=new Map();
+function matchSpot(x,y){
+ return [...hoverTargets.keys()].filter(b=>b.hit?.(x,y)).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+}
+let current;
+area.onpointermove=e=>{
+ if(e.pointerType==='touch')return;
+ const next=hoverTargets.get(matchSpot(e.clientX,e.clientY));
+ if(next!==current){current?.clear();next?.showLight();current=next}
+};
+area.onpointerleave=()=>{current?.clear();current=null};
+area.onclick=e=>{if(e.target===area)matchSpot(e.clientX,e.clientY)?.click()};
 places.forEach(([name,target,i,src,cut])=>{
  const spot=document.createElement('button');
  spot.className='n'+i;
@@ -48,8 +59,7 @@ places.forEach(([name,target,i,src,cut])=>{
  spot.classList.add('lit')
  };
  hoverTargets.set(b,{showLight,clear,name,button:b});
- b.onpointerenter=e=>{if(e.pointerType!=='touch')showLight()};
- b.onpointerleave=e=>{if(e.pointerType!=='touch')clear()};
+
  b.onfocus=showLight;b.onblur=clear;
  b.onclick=()=>{clear();typeof target==='function'?target():location.assign(target)}
  }
@@ -59,7 +69,7 @@ let contact=null,lit=null;
 function point(touch){
  const x=touch.clientX,y=touch.clientY;
  finger.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
- const next=hoverTargets.get(document.elementFromPoint(x,y)?.closest('button'));
+ const next=hoverTargets.get(matchSpot(x,y));
  if(next!==lit){lit?.clear();lit=next;lit?.showLight();finger.firstChild.textContent=lit?.name||""}
  const label=finger.firstChild,edge=label.offsetWidth/2+6;
  label.style.left=(28+Math.max(edge,Math.min(innerWidth-edge,x))-x)+"px";
@@ -86,10 +96,10 @@ document.addEventListener('touchmove',e=>{
 },{passive:false});
 document.addEventListener('touchend',e=>{
  if(!contact)return;
- if(!contact.drag||!e.cancelable){release();return}
+ if(!e.cancelable||(!contact.drag&&!lit)){release();return}
  if(e.cancelable)e.preventDefault();
  const end=e.changedTouches[0];
- const button=document.elementFromPoint(end.clientX,end.clientY)?.closest('button');
+ const button=matchSpot(end.clientX,end.clientY);
  const hit=hoverTargets.get(button);
  release();
  hit?.button.click()
@@ -276,50 +286,80 @@ async function openLandscape(){
  }
  statusText.textContent=t('manzara yüklenemedi','could not load landscape');
 }
-function mount(parent,src,cut){
- const img=new Image();
- img.alt='';img.draggable=false;
- img.onload=()=>{
- if(!cut){parent.append(img);return}
- const c=document.createElement('canvas'),ctx=c.getContext('2d');
- const w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
- ctx.drawImage(img,0,0);
- 
-// Use traced silhouettes of the original furniture photographs to remove their bright studio background.
- const contours=src.includes('mahogany')?[[9,132],[37,111],[362,110],[392,130],[385,140],[386,264],[390,285],[385,290],[367,290],[364,280],[346,275],[285,275],[276,289],[259,290],[258,242],[133,242],[131,290],[113,290],[105,279],[92,274],[39,274],[31,290],[15,292],[15,274],[20,255],[18,143]]:src.includes('case.webp')?[[5,7],[505,7],[505,15],[484,39],[477,48],[475,987],[38,987],[36,50],[27,43],[5,16]]:null;
- if(contours){
-  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
-  const m=mask.getContext('2d');m.beginPath();
-  const sx=w/(src.includes('mahogany')?400:511),sy=h/(src.includes('mahogany')?400:1000);
-  contours.forEach(([x,y],i)=>i?m.lineTo(x*sx,y*sy):m.moveTo(x*sx,y*sy));m.closePath();m.fill();
-  ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);ctx.globalCompositeOperation='source-over';
+
+// Coordinates use one 1200 × 700 stage, including touch targets.
+const layout={
+ desk:[141,302,798,365,2],case:[930,93,265,574,1],plant:[958,4,81,94,2],
+ 1:[635,158,253,215,4],2:[430,21,174,251,1],4:[7,51,248,344,0],
+ 5:[274,197,97,157,4],6:[417,326,168,52,5],7:[5,253,176,415,6],
+ 8:[968,170,174,123,3],10:[968,331,188,124,3],9:[992,470,141,141,3]
+};
+const traces={"1":[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]],"7":[[29,81.1],[44.5,42.9],[42.5,42.5],[46.5,15.7],[54.5,15],[56,8.2],[58.5,8.2],[59,14.6],[65.5,13.9],[62,43.9],[58,43.9],[71,75.4],[69,75.7],[58.5,52.1],[60,91.8],[58,91.8],[56.5,52.9],[55.5,61.4],[53,62.1],[55.5,43.6],[50,43.2],[30,81.4]],"8":[[8.58,8.32],[15,7.91],[24.08,8.32],[24.58,9.95],[38,9.71],[39.58,15.09],[51.42,15.01],[51.83,19.49],[60.33,19.49],[60.5,21.94],[71.67,21.94],[71.92,24.14],[84.67,24.06],[84.83,36.05],[90.92,37.11],[88.5,86.38],[85.83,87.03],[82.5,86.46],[76.92,87.28],[70.08,86.22],[62.5,86.87],[58.33,86.3],[49.92,86.46],[46.33,87.52],[36.92,87.03],[34.25,87.93],[25.83,87.93],[24.42,86.87],[13.67,88.09],[9.58,87.44]],"9":[[7.37,26.66],[12.59,22.81],[22.11,19.38],[31.18,17.56],[29.93,11.88],[30.05,6.96],[59.64,6.85],[69.05,4.82],[78.8,3.75],[84.92,4.6],[87.87,6.32],[89.68,15.63],[90.48,26.87],[89.91,36.4],[87.19,49.57],[86.96,59.42],[85.26,63.49],[79.48,69.91],[70.29,77.09],[50.45,88.54],[43.42,88.54],[39.23,87.26],[28.34,81.48],[12.36,64.78],[9.86,54.5],[7.71,40.47]]};
+const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function loadPhoto(path){
+ const img=new Image();img.src='/images/'+path;return img.decode().then(()=>img)
+}
+async function mount(parent,src,cut){
+ const node=parent.closest('button')||parent;
+ const id=node.tagName==='BUTTON'?node.className.slice(1):node.className;
+ const [x,y,w,h,z]=layout[id];
+ node.style.cssText='left:'+x/12+'%;top:'+y/7+'%;width:'+w/12+'%;height:'+h/7+'%;z-index:'+z;
+ const img=await loadPhoto(src);
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.imageSmoothingQuality='high';
+ function draw(sx,sy,sw,sh,dx=0,dy=0,dw=w,dh=h){ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh)}
+ function clip(points){
+  ctx.beginPath();for(const [u,v] of points)ctx.lineTo(u,v);ctx.closePath();ctx.clip()
+ }
+ if(id==='desk'){
+  // Stretch the photographed top separately from the drawer fronts.
+  draw(10,110,380,21,0,0,w,79);draw(10,131,380,159,0,79,w,h-79)
+ }else if(id==='case'){
+  // Keep the cornice, two supports and plinth. Re-space the shelves for three objects.
+  draw(4,6,502,200,0,0,w,206);
+  draw(4,206,502,145,0,206,w,164);
+  draw(4,804,502,185,0,370,w,204)
+ }else if(id==='2'){
+  const frame=await loadPhoto('room/woodframe.webp');
+  ctx.drawImage(frame,18,15,687,990,0,0,w,h);
+  draw(0,0,img.width,img.height,12,13,w-24,h-26)
+ }else if(id==='4')draw(47,113,581,668);
+ else if(id==='5')draw(10,24,594,962);
+ else if(id==='6')draw(0,0,img.width,img.height);
+ else if(id==='plant'||id==='10')draw(0,0,img.width,img.height,0,id==='10'?-18:-6,w,id==='10'?h+37:h+6);
+ else {
+  const pts=traces[id],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const u=Math.min(...xs),v=Math.min(...ys),a=Math.max(...xs)-u,b=Math.max(...ys)-v;
+  clip(pts.map(([px,py])=>[(px-u)*w/a,(py-v)*h/b]));
+  draw(u*img.width/100,v*img.height/100,a*img.width/100,b*img.height/100);
  }
  const data=ctx.getImageData(0,0,w,h),p=data.data;
- let x0=w,x1=0,y0=h,y1=0;
- for(let i=0;i<w*h;i++){
- const a=i*4,lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
- if(src.includes("mahogany")&&(i<w*106||i>w*296))p[a+3]=0;
- else if(lo>236&&hi-lo<15)p[a+3]=Math.min(255,Math.max(0,(253-lo)*16));
- if(p[a+3]>100){const x=i%w,y=Math.floor(i/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
+ for(let k=0;k<w*h;k++){
+  const a=k*4,ix=k%w,iy=Math.floor(k/w),lo=Math.min(p[a],p[a+1],p[a+2]),hi=Math.max(p[a],p[a+1],p[a+2]);
+  if((id==='desk'||id==='case')&&lo>105&&hi-lo<40)p[a+3]=0;
+  if(id==='5'&&lo>238&&hi-lo<14)p[a+3]=0;
+  if(id==='7'&&iy>h*.426&&lo>214&&hi-lo<24)p[a+3]=0;
+  if(!p[a+3])continue;
+  const l=p[a]*.26+p[a+1]*.62+p[a+2]*.12;
+  const light=(id==='desk'?1.26:id==='case'?1.08:id==='7'||id==='4'?.87:1.02)*(1.055-.09*ix/w);
+  const d=(matrix[(iy%4)*4+(ix%4)]+.5)/16;
+  for(let n=0;n<3;n++){
+   const tone=(l+(p[a+n]-l)*.94)*light*[1.04,1,.95][n]+[3,1,2][n];
+   p[a+n]=15*Math.floor(tone/15+d)
+  }
  }
- if(src.includes('desk')||src.includes('earth')||src.includes('case.webp')){
- const alpha=p.slice();
- for(let i=w+1;i<w*h-w-1;i++){
- const a=i*4+3;
- p[a]=Math.min(alpha[a],alpha[a-4],alpha[a+4],alpha[a-w*4],alpha[a+w*4]);
- if(contours && (alpha[a-4]<250||alpha[a+4]<250||alpha[a-w*4]<250||alpha[a+w*4]<250))p[a]=0;
+ ctx.putImageData(data,0,0);parent.append(c);
+ // Pointer hit testing uses the processed photo's alpha, including the holes in the easel.
+ if(node.tagName==='BUTTON'){
+  node.hit=(px,py)=>{
+   const r=node.getBoundingClientRect(),u=Math.floor((px-r.left)*w/r.width),v=Math.floor((py-r.top)*h/r.height);
+   return u>=0&&v>=0&&u<w&&v<h&&p[4*(v*w+u)+3]>60
+  }
  }
- }
- const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;
- out.getContext('2d').putImageData(data,-x0,-y0);parent.prepend(out);
- };
- img.src='/images/'+src;
 }
-mount($('.desk'),'studio/mahogany-desk.webp',true);
-
-function decor(cls,src,cut=false){
- const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src,cut)
+function decor(cls,src){
+ const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src)
 }
-decor('case','studio/case.webp',true);
-decor('plant','room/cactus.png');
-
+mount($('.desk'),'studio/mahogany-desk.webp');
+decor('case','studio/case.webp');decor('plant','room/cactus.png');

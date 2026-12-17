@@ -63,48 +63,26 @@ dialog p{margin:.45em 0}
 
 
 
-body{background:radial-gradient(ellipse at 49% 32%,#65232a 0%,#4c151e 63%,#331018 100%);color:#f2e5c9}
-body:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-conic-gradient(#0002 0 25%,#fff1 0 50%) 0 0/3px 3px;z-index:6}
-main{width:min(97vw,155dvh,1250px);padding:0}
-header{margin:0;padding:0;position:absolute;inset:3% 0 auto;z-index:5}
-#sitemap,#lang{position:fixed;top:auto;bottom:2%;right:2%;left:auto;transform:none;font-size:22px}
-#lang{right:auto;left:2%}
-section{width:100%;aspect-ratio:1.68;overflow:visible;isolation:isolate}
-section>div,section button{position:absolute;z-index:2}
-section>div{pointer-events:none}
-section img,section canvas,.photo{position:static;display:block;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
-.photo,section>div{filter:contrast(1.06) saturate(.73) sepia(.12) brightness(.92) drop-shadow(1px 3px 2px #230c0bb0);transition:filter .22s,transform .22s}
-section button.lit .photo{filter:contrast(1.06) saturate(.73) sepia(.12) brightness(1.10) drop-shadow(1px 3px 2px #230c0bb0);transform:translateY(-1px)}
-section span{top:6%;font-size:clamp(17px,2.1vw,28px);z-index:6}
-section button.lit span{opacity:1}
-section .desk{left:15.5%;width:61.5%;top:45.5%;height:50%;z-index:1;filter:contrast(1.09) saturate(.68) sepia(.07) brightness(1.12) drop-shadow(2px 5px 2px #200608b0)}
-section .case{left:77.25%;top:9.5%;width:21.5%;height:86%;z-index:1;filter:contrast(1.08) saturate(.73) sepia(.12) brightness(.99) drop-shadow(2px 5px 2px #200608b0)}
-section .plant{left:79%;width:4.2%;height:12%;top:-1.8%}
-.n4{left:1.4%;top:6%;width:19.5%;height:39.5%;z-index:0}
-.n4 .photo{position:relative;overflow:hidden}
-.n4 img{position:absolute;width:116%;height:151%;left:-7.4%;top:-15.85%;clip-path:polygon(6.4% 10.5%,92.6% 10.5%,92.6% 76.8%,6.4% 76.8%)}
-.n2{left:37.2%;top:1.5%;width:13.1%;height:33.5%}
-.n2 .photo{background:url('/images/room/woodframe.webp') center/100% 100%;position:relative;box-sizing:border-box;clip-path:inset(1.1% 1.6% 1.5% 1.8%)}
-.n2 img{position:absolute;left:15.7%;top:11.4%;width:69.1%;height:77.4%;object-fit:cover;object-position:center 45%}
-.n1{left:53%;top:22.4%;width:22%;height:29.8%}
-.n1 img{clip-path:polygon(4% 76%,25.8% 61.8%,26.5% 15.7%,86.2% 2.6%,96% 34%,95.7% 63%,82% 95.5%,76.5% 96.5%,4% 80%)}
-.n5{left:24.2%;top:25.6%;width:9.7%;height:24.4%}
-.n6{left:38.2%;top:45.1%;width:13.4%;height:7.9%;z-index:3}
-.n6 img{object-fit:fill;transform:rotate(-5deg) scaleY(.78) scaleX(1.04)}
-.n7{left:2.6%;top:41.5%;width:11.5%;height:54%;z-index:3}
-.n7 .photo{position:relative}
-.n7 img{position:absolute;left:-70.7%;top:-9.8%;width:243.9%;height:119.7%;clip-path:polygon(29.0% 81.1%,44.5% 42.9%,42.5% 42.5%,46.5% 15.7%,54.5% 15.0%,56.0% 8.2%,58.5% 8.2%,59.0% 14.6%,65.5% 13.9%,62.0% 43.9%,58.0% 43.9%,71.0% 75.4%,69.0% 75.7%,58.5% 52.1%,60.0% 91.8%,58.0% 91.8%,56.5% 52.9%,55.5% 61.4%,53.0% 62.1%,55.5% 43.6%,50.0% 43.2%,30.0% 81.4%)}
-.n8{left:80.1%;top:14.3%;width:14%;height:14.9%}
-.n10{left:81%;top:40.4%;width:13.3%;height:14.5%}
-.n9{left:81%;top:66.1%;width:14%;height:14%}
-.n8 img{clip-path:polygon(8.58% 8.32%,15.00% 7.91%,24.08% 8.32%,24.58% 9.95%,38.00% 9.71%,39.58% 15.09%,51.42% 15.01%,51.83% 19.49%,60.33% 19.49%,60.50% 21.94%,71.67% 21.94%,71.92% 24.14%,84.67% 24.06%,84.83% 36.05%,90.92% 37.11%,88.50% 86.38%,85.83% 87.03%,82.50% 86.46%,76.92% 87.28%,70.08% 86.22%,62.50% 86.87%,58.33% 86.30%,49.92% 86.46%,46.33% 87.52%,36.92% 87.03%,34.25% 87.93%,25.83% 87.93%,24.42% 86.87%,13.67% 88.09%,9.58% 87.44%)}
-.n9 img{clip-path:polygon(7.37% 26.66%,12.59% 22.81%,22.11% 19.38%,31.18% 17.56%,29.93% 11.88%,30.05% 6.96%,59.64% 6.85%,69.05% 4.82%,78.80% 3.75%,84.92% 4.60%,87.87% 6.32%,89.68% 15.63%,90.48% 26.87%,89.91% 36.40%,87.19% 49.57%,86.96% 59.42%,85.26% 63.49%,79.48% 69.91%,70.29% 77.09%,50.45% 88.54%,43.42% 88.54%,39.23% 87.26%,28.34% 81.48%,12.36% 64.78%,9.86% 54.50%,7.71% 40.47%)}
-@media(pointer:coarse){section span{display:none}}
-@media(prefers-reduced-motion:reduce){section button.lit .photo{transform:none}}
 
-/* Stable contact shadows at the bottom of the furniture. */
-section::before{content:"";position:absolute;left:15%;top:94.1%;width:84%;height:3.5%;background:radial-gradient(ellipse,#22070dc0 0%,transparent 70%);pointer-events:none;z-index:0}
-.n6 .photo,.n5 .photo,.n1 .photo{filter:contrast(1.06) saturate(.73) sepia(.12) brightness(.92) drop-shadow(1px 2px 1px #20060899)}
-.n4 .photo{transform:none!important}
-.n2 .photo{transform:none!important}
-.n7 .photo{filter:contrast(1.08) saturate(.65) sepia(.16) brightness(.9) drop-shadow(1px 2px 1px #230c0bb0)}
+body{background:radial-gradient(ellipse at 25% 28%,#762933,#55131f 53%,#370d17);color:#fae6cc}
+main{width:min(98vw,164dvh,1650px);padding:0}
+header{margin:0;padding:0;position:absolute;inset:0 0 auto;z-index:10}
+#sitemap,#lang{position:fixed;top:auto;bottom:1.2%;right:1.6%;left:auto;transform:none;font-size:21px;text-shadow:1px 2px 3px #170408}
+#lang{right:auto;left:1.6%}
+section{width:100%;aspect-ratio:12/7;overflow:visible;isolation:isolate}
+section>div,section button{position:absolute;pointer-events:none}
+section canvas,.photo{display:block;width:100%;height:100%;image-rendering:pixelated}
+.photo,section>div{filter:drop-shadow(3px 3px 1px #1b07097d);transition:filter .18s}
+section button.lit .photo{filter:brightness(1.18) drop-shadow(3px 3px 2px #19080799)}
+section span{top:0;font-size:clamp(17px,2vw,29px);z-index:8}
+section button.lit span{opacity:1}
+section .n2 span{top:15%}
+section .n7 span{top:25%}
+section :is(.desk,.case,.plant,.n1,.n5,.n6,.n7,.n8,.n9,.n10)::before{
+ content:'';position:absolute;left:3%;right:-3%;bottom:-2%;height:8%;background:radial-gradient(ellipse,#140709cc,transparent 70%);pointer-events:none;z-index:-1}
+section :is(.desk,.case)::before{bottom:-4%;height:8%}
+section .n1::before{bottom:-1%;height:16%}
+section .n7::before{bottom:-1%;height:5%}
+section .n4 .photo,.n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
+@media(pointer:coarse){section span{display:none}}
+@media(prefers-reduced-motion:reduce){.photo{transition:none}}
