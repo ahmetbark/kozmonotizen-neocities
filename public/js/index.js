@@ -1,30 +1,24 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=lab23&lang='+t('en','tr');
+$('#lang').href='?v=room27&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=lab23&lang='+document.documentElement.lang;
+const query='?v=room27&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-const items=['room/phones.png','studio/rosy.webp','studio/gagarin.webp','studio/zenit.jpeg','studio/forest-window.webp','studio/brass-earth.webp','room/scope.png','room/light.png','shelf/books.webp','shelf/tv.webp','room/radio.png','room/writer.png','room/pigeon.png','room/clock.png'];
 const places=[
- [t('kitaplık','library'),'/kitaplik.html'+query],
- [t('projeler','projects'),'/projeler.html'+query],
- [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),openLandscape],
- [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang],
- [t('bilgisel','knowledge'),'/atlas.html'+query],
- [t('ışık','lamp'),()=>{area.classList.toggle('dim');area.querySelector('.n7').setAttribute('aria-pressed',String(!area.classList.contains('dim')))}],
- ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen'],
- ['letterboxd','https://letterboxd.com/kozmonotizen/'],
- ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y'],
- [t('denemeler','essays'),'/atlas.html'+query+'#denemeler'],
- [t('rastgele manzara','random view'),openLandscape],
- [t('saat','time'),()=>show(t('istanbul saati','istanbul time'),new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Istanbul'}))],
+ [t('projeler','projects'),'/projeler.html'+query,1,'room/terminal.webp',false],
+ [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query,2,'studio/gagarin.webp',false],
+ [t('pencere','window'),openLandscape,4,'room/window.webp',false],
+ [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang,5,'studio/brass-earth.webp',true],
+ [t('bilgisel','knowledge'),'/atlas.html'+query,6,'room/note.png',false],
+ [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'room/stand.jpg',false],
+ ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen',8,'shelf/books.webp',false],
+ ['letterboxd','https://letterboxd.com/kozmonotizen/',9,'shelf/tv.webp',false],
+ ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y',10,'room/radio.png',false],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent='sitemap';
@@ -39,14 +33,14 @@ sitemap.onclick=()=>{
  }
 };
 const hoverTargets=new Map();
-places.forEach(([name,target],i)=>{
+places.forEach(([name,target,i,src,cut])=>{
  const spot=document.createElement('button');
  spot.className='n'+i;
- if(i===7)spot.setAttribute('aria-pressed','true');
+
  spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=name;
  const frame=document.createElement('div');frame.className='photo';
  spot.append(frame);
- mount(frame,items[i],[3,5].includes(i));
+ mount(frame,src,cut);
  area.append(spot);
  function clear(){spot.classList.remove('lit')}
  for(const b of [spot]){
@@ -317,4 +311,4 @@ function decor(cls,src,cut=false){
 }
 decor('case','studio/case.webp',true);
 decor('plant','room/cactus.png');
-decor('spines','shelf/books.webp');
+

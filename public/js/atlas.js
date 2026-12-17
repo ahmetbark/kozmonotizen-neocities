@@ -5,18 +5,6 @@ const today=(Date.parse(day)/86400000)%entries.length;
 let category=-1;
 const label=t('bilgisel','knowledge');
 document.querySelector('h1').textContent=label;
-function essays(){
- history.replaceState(null,'','#denemeler');
- el('lang').href='?lang='+t('en','tr')+'#denemeler';
- document.title=t('denemeler','essays')+' · '+label;
- el('list').replaceChildren();
- el('title').textContent=t('denemeler','essays');
- el('body').textContent=t('henüz deneme yok.','no essays yet.');
- el('meta').textContent='';
- el('photo').dataset.slug='';el('photo').replaceChildren();
- for(const id of ['photo','source'])el(id).style.display='none';
- for(const b of el('cats').children)b.setAttribute('aria-pressed',String(b===el('cats').lastChild))
-}
 const hash=i=>'#'+encodeURIComponent(entries[i][0]);
 el('back').href='/?v=atlas1&lang='+language;
 el('back').textContent=t('← odaya dön','← back to the study');
@@ -58,9 +46,9 @@ function draw(i){
  if(selected&&el('list').scrollWidth>el('list').clientWidth)el('list').scrollLeft=selected.offsetLeft-el('list').offsetLeft-10;
  Array.from(el('cats').children).forEach((b,n)=>b.setAttribute('aria-pressed',String(n===category+1)));
 }
-[t('tümü','all'),...cats,t('denemeler','essays')].forEach((label,n)=>{
- const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(n>cats.length)return essays();category=n-1;select(category<0?today:category*2)};el('cats').append(b)
+[t('tümü','all'),...cats].forEach((label,n)=>{
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>{category=n-1;select(category<0?today:category*2)};el('cats').append(b)
 });
 el('day').onclick=e=>{e.preventDefault();category=-1;select(today)};
-function init(){if(location.hash==='#denemeler')return essays();category=-1;const i=entries.findIndex((_,n)=>hash(n)===location.hash);draw(i<0?today:i)}
+function init(){category=-1;const i=entries.findIndex((_,n)=>hash(n)===location.hash);draw(i<0?today:i)}
 window.addEventListener('hashchange',init);init();
