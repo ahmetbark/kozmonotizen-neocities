@@ -1,9 +1,9 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room36&lang='+t('en','tr');
+$('#lang').href='?v=room37&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room36&lang='+document.documentElement.lang;
+const query='?v=room37&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -289,10 +289,10 @@ async function openLandscape(){
 
 // Coordinates use one 1200 × 700 stage, including touch targets.
 const layout={
- desk:[247,302,755,365,2],case:[4,68,260,599,1],
- 1:[697,188,199,170,4],2:[498,37,167,245,1],4:[931,48,247,338,0],
- 5:[343,205,98,158,4],6:[550,317,149,47,5],7:[977,330,217,337,6],
- 8:[48,108,110,80,3],10:[101,286,126,82,3],9:[45,459,92,92,3]
+ desk:[230,302,740,365,2],case:[3,68,225,599,1],
+ 1:[712,188,196,167,4],2:[516,37,168,245,1],4:[931,48,247,338,0],
+ 5:[341,200,98,158,4],6:[524,314,152,44,5],7:[986,337,211,330,6],
+ 8:[39,108,110,80,3],10:[81,286,117,82,3],9:[38,459,92,92,3]
 };
 const traces={"1":[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]],"7":[[29,81.1],[44.5,42.9],[42.5,42.5],[46.5,15.7],[54.5,15],[56,8.2],[58.5,8.2],[59,14.6],[65.5,13.9],[62,43.9],[58,43.9],[71,75.4],[69,75.7],[58.5,52.1],[60,91.8],[58,91.8],[56.5,52.9],[55.5,61.4],[53,62.1],[55.5,43.6],[50,43.2],[30,81.4]],"8":[[8.58,8.32],[15,7.91],[24.08,8.32],[24.58,9.95],[38,9.71],[39.58,15.09],[51.42,15.01],[51.83,19.49],[60.33,19.49],[60.5,21.94],[71.67,21.94],[71.92,24.14],[84.67,24.06],[84.83,36.05],[90.92,37.11],[88.5,86.38],[85.83,87.03],[82.5,86.46],[76.92,87.28],[70.08,86.22],[62.5,86.87],[58.33,86.3],[49.92,86.46],[46.33,87.52],[36.92,87.03],[34.25,87.93],[25.83,87.93],[24.42,86.87],[13.67,88.09],[9.58,87.44]],"9":[[7.37,26.66],[12.59,22.81],[22.11,19.38],[31.18,17.56],[29.93,11.88],[30.05,6.96],[59.64,6.85],[69.05,4.82],[78.8,3.75],[84.92,4.6],[87.87,6.32],[89.68,15.63],[90.48,26.87],[89.91,36.4],[87.19,49.57],[86.96,59.42],[85.26,63.49],[79.48,69.91],[70.29,77.09],[50.45,88.54],[43.42,88.54],[39.23,87.26],[28.34,81.48],[12.36,64.78],[9.86,54.5],[7.71,40.47]]};
 const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
@@ -312,7 +312,7 @@ async function mount(parent,src,cut){
   if(id!=='7')throw error;
   img=await loadPhoto('room/stand.jpg');cut=true
  }
- const scale=id==='5'?4:2;
+ const scale=id==='5'?4:Math.min(4,Math.max(2,Math.ceil(devicePixelRatio*area.clientWidth/1200)));
  const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
  const ctx=c.getContext('2d',{willReadFrequently:true});
  ctx.scale(scale,scale);
@@ -333,7 +333,7 @@ async function mount(parent,src,cut){
   ]){
    contour.forEach(([a,b],i)=>mask[i?'lineTo':'moveTo']((a-110)*w/280,(b-31)*h/439));mask.closePath()
   }
-  ctx.clip(mask);ctx.filter='brightness(.9) sepia(.13)';
+  ctx.clip(mask);ctx.filter='brightness(.9) sepia(.13) contrast(1.05)';
   draw(img.width*.22,img.height*.062,img.width*.56,img.height*.878);
   parent.append(c);
   node.hit=(x,y)=>{const r=node.getBoundingClientRect();return ctx.isPointInPath(mask,(x-r.left)*c.width/r.width,(y-r.top)*c.height/r.height)};
@@ -341,7 +341,7 @@ async function mount(parent,src,cut){
  }
  if(id==='desk'){
   // Stretch the photographed top separately from the drawer fronts.
-  draw(10,111,380,20,0,0,w,79);draw(10,131,380,159,0,79,w,h-79)
+  draw(10,111,380,20,0,0,w,68);draw(10,131,380,159,0,68,w,h-68)
  }else if(id==='case'){
   draw(4,6,502,983)
  }else if(id==='2'){
@@ -367,11 +367,21 @@ async function mount(parent,src,cut){
   if(!p[a+3])continue;
   const l=p[a]*.26+p[a+1]*.62+p[a+2]*.12;
   const light=(id==='desk'?1.26:id==='case'?1.08:id==='7'||id==='4'?.87:1.02)*(1.055-.09*ix/w);
-  const d=(matrix[(Math.floor(k/W)%4)*4+(k%4)]+.5)/16;
+  const d=(matrix[(Math.floor(iy*2)%4)*4+(Math.floor(ix*2)%4)]+.5)/16;
   for(let n=0;n<3;n++){
    const tone=(l+(p[a+n]-l)*.94)*light*[1.04,1,.95][n]+[3,1,2][n];
-   p[a+n]=(id==='5'?4:12)*Math.floor(tone/(id==='5'?4:12)+d)
+   p[a+n]=tone*.36+(.64*24)*Math.floor(tone/24+d)
   }
+ }
+ // Edge-limited luminance sharpening. Ignore transparent neighbours.
+ const radius=scale*(id==='desk'?2:1),stride=W*radius;
+ const lum=new Uint8Array(W*H);
+ for(let i=0;i<lum.length;i++)lum[i]=(p[i*4]+2*p[i*4+1]+p[i*4+2])>>2;
+ for(let i=stride+radius;i<lum.length-stride-radius;i++){
+  if(i%W<radius||i%W>=W-radius||!p[i*4+3]||!p[(i-radius)*4+3]||!p[(i+radius)*4+3]||!p[(i-stride)*4+3]||!p[(i+stride)*4+3])continue;
+  const delta=lum[i]-(lum[i-radius]+lum[i+radius]+lum[i-stride]+lum[i+stride])*.25;
+  const gain=Math.max(-20,Math.min(20,delta*(id==='desk'?1.03:.48)));
+  for(let n=0;n<3;n++)p[i*4+n]+=gain
  }
  ctx.putImageData(data,0,0);parent.append(c);
  if(id==='desk')drawers(c);
@@ -393,10 +403,10 @@ function drawers(source){
  for(const [side,x,width] of [['left',.052,.221],['right',.727,.221]]){
   const b=document.createElement('button'),name=side==='left'?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
   b.className='drawer';b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
-  b.style.cssText='left:'+(247+755*x)/12+'%;top:'+(302+365*.48)/7+'%;width:'+755*width/12+'%;height:'+365*.265/7+'%;z-index:5';
+  b.style.cssText='left:'+(230+740*x)/12+'%;top:'+(302+365*.46)/7+'%;width:'+740*width/12+'%;height:'+365*.275/7+'%;z-index:5';
   const label=document.createElement('span');label.textContent=name;
-  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.265*source.height);
-  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.48));
+  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.275*source.height);
+  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.46));
   b.append(label,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?.34*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');

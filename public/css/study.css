@@ -94,3 +94,5 @@ section .n4 .photo,.n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
 .drawer.open.lit canvas{transform:translateY(31%) scaleX(1.035)}
 .drawer span{top:35%}
 @media(prefers-reduced-motion:reduce){.drawer canvas,section button.lit .photo{transition:none;transform:none}}
+
+section .n7 canvas{filter:url(#roomTones)}
