@@ -1,23 +1,23 @@
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section'),light=$('#painting').cloneNode();
 light.id='light';light.alt='';$('.tube').append(light);
-$('#lang').href='?v=vermeer24&lang='+t('en','tr');
+$('#lang').href='?v=isometric25&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
-if(en)$('#painting').alt='johannes vermeer · the geographer, 1669';
-const query='?v=vermeer24&lang='+document.documentElement.lang;
+if(en)$('#painting').alt='picard’s ready room · ex astris scientia';
+const query='?v=isometric25&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
- [t('kitaplık','library'),58,21,15,18,'/kitaplik.html'+query],
- [t('projeler','projects'),23,70,36,22,'/projeler.html'+query],
- [t('beğendiklerim','favorites'),76,15,20,34,'/sanat/begendiklerim.html'+query],
- [t('yaptıklarım','my work'),34,31,19,34,'/sanat/yaptiklarim.html'+query],
- [t('pencere','window'),4,17,19,53,openLandscape],
- [t('harita','map'),46,0,14,12,'/oda.html?v=forge91&lang='+document.documentElement.lang],
- [t('bilgisel','knowledge'),62,68,17,19,'/atlas.html'+query],
+ [t('kitaplık','library'),83,42,10,9,'/kitaplik.html'+query],
+ [t('projeler','projects'),56,51.8,11,6,'/projeler.html'+query],
+ [t('beğendiklerim','favorites'),23,40,9,9,'/sanat/begendiklerim.html'+query],
+ [t('yaptıklarım','my work'),68,44,12,15,'/sanat/yaptiklarim.html'+query],
+ [t('pencere','window'),67,21,9,24,openLandscape],
+ [t('harita','map'),49,20,13,26,'/oda.html?v=forge91&lang='+document.documentElement.lang],
+ [t('bilgisel','knowledge'),55,46.6,7,5.2,'/atlas.html'+query],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent=t('site haritası','sitemap');
@@ -31,16 +31,17 @@ sitemap.onclick=()=>{
   $('#directory').append(item)
  }
 };
+const masks=["84.18% 46.04%,85.60% 44.60%,87.69% 44.71%,88.46% 45.63%,90.88% 45.94%,90.00% 49.43%,87.91% 50.67%","57.36% 51.39%,62.64% 51.49%,65.49% 54.88%,60.88% 56.01%","24.18% 45.02%,24.51% 43.78%,26.70% 43.37%,29.12% 41.73%,27.80% 43.37%,30.55% 42.45%,28.35% 44.81%,30.99% 43.78%,28.68% 45.94%,25.49% 46.15%","68.35% 56.73%,73.08% 53.55%,70.55% 53.13%,70.88% 50.57%,73.74% 48.20%,73.74% 45.43%,75.60% 44.50%,77.36% 45.12%,76.81% 47.89%,79.67% 49.64%,79.23% 55.09%,76.37% 57.04%,74.95% 58.89%,73.74% 58.48%,73.96% 56.32%,72.64% 58.27%","67.80% 21.48%,76.04% 24.67%,75.93% 44.40%,74.29% 45.43%,67.69% 42.24%","50.55% 21.99%,60.22% 20.66%,61.32% 23.12%,61.32% 25.90%,60.77% 26.10%,60.77% 41.62%,61.32% 42.75%,61.32% 45.02%,51.65% 46.25%,50.44% 43.99%","56.37% 49.64%,58.90% 48.41%,60.44% 49.43%,60.22% 50.67%,58.13% 51.59%,56.37% 50.77%"];
 const hoverTargets=new Map();
 places.forEach(([name,x,y,w,h,target],i)=>{
  const spot=document.createElement('button'),link=document.createElement('button');
  spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
  spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=link.textContent=name;
  area.append(spot);$('nav').append(link);
- function clear(){light.style.opacity=0;link.classList.remove('active')}
+ function clear(){spot.classList.remove("lit");light.style.opacity=0;link.classList.remove('active')}
  for(const b of [spot,link]){
  const showLight=()=>{
- light.style.maskImage='radial-gradient(ellipse '+w*.74+'% '+h*.78/1.704+'% at '+(x+w/2)+'% '+((y+h/2+15)/1.704)+'%,black 18%,transparent 100%)';
+ light.style.clipPath='polygon('+masks[i]+')';spot.classList.add('lit');
  light.style.opacity=1;link.classList.add('active')
  };
  hoverTargets.set(b,{showLight,clear,name,button:b});

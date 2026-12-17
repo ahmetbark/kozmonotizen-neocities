@@ -172,3 +172,18 @@ section::before{animation:raster .6s steps(4) infinite}
 
 
 
+
+main{width:min(96vw,960px);padding:4px 0}
+section{width:min(100%,max(1px,calc((100dvh - 160px)*.935)),910px);aspect-ratio:910/973}
+.tube{animation:none}
+section::before,section::after{display:none}
+.tube img{top:0;height:100%;clip-path:polygon(1.10% 47.79%,4.62% 46.45%,7.03% 48.41%,16.59% 42.55%,17.69% 12.13%,33.41% 0.72%,89.23% 26.82%,93.30% 29.09%,97.36% 33.40%,97.36% 52.72%,98.68% 55.81%,99.01% 59.40%,98.68% 66.70%,96.26% 74.72%,86.04% 99.28%,26.15% 92.60%,16.15% 84.58%,16.15% 83.14%,8.24% 76.57%,7.14% 76.77%,1.10% 72.05%)}
+#painting{filter:saturate(.92) contrast(1.07);mask-image:none}
+#light{filter:brightness(1.38) saturate(1.24);transition:opacity .2s}
+.tube .credit{clip-path:inset(0 0 96% 69%);filter:invert(1)}
+section span{font-size:clamp(16px,2.7vh,27px);top:0}
+section button.lit{z-index:3}
+section button.lit span{opacity:1}
+nav{margin:5px auto;gap:5px 20px}
+@media(max-width:650px){header{margin-bottom:5px}nav{gap:5px 14px;width:97%}nav button{font-size:18px}section{width:min(100%,calc((100dvh - 190px)*.935))}}
+@media(max-height:510px){section{width:min(100%,calc((100dvh - 82px)*.935))}nav button{font-size:16px}header{margin:0;padding:0;font-size:24px}#lang,#sitemap{top:50%;bottom:auto;transform:translateY(-50%)}}
