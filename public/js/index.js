@@ -1,9 +1,19 @@
+// Ordered dithering: perturb each channel before palette quantization.
+{
+ const tile=document.createElement('canvas');tile.width=tile.height=4;
+ const ctx=tile.getContext('2d'),pixels=ctx.createImageData(4,4);
+ [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].forEach((v,i)=>{
+  const n=v*16+8;pixels.data.set([n,n,n,255],4*i)
+ });
+ ctx.putImageData(pixels,0,0);
+ document.querySelector('#thresholds').setAttribute('href',tile.toDataURL())
+}
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room40&lang='+t('en','tr');
+$('#lang').href='?v=room41&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room40&lang='+document.documentElement.lang;
+const query='?v=room41&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -289,10 +299,10 @@ async function openLandscape(){
 
 // Coordinates use one 1200 × 700 stage, including touch targets.
 const layout={
- desk:[228,280,744,387,2],case:[1,47,237,620,1],
- 1:[715,182,190,166,4],2:[515,26,170,235,1],4:[919,43,265,277,0],
- 5:[331,183,124,157,4],6:[531,297,138,39,5],7:[983,245,204,422,6],
- 8:[31,103,126,65,3],10:[74,333,131,70,3],9:[37,531,114,97,3]
+ desk:[228,280,744,387,2],case:[2,47,219,620,1],
+ 1:[715,182,190,166,4],2:[515,26,170,235,1],4:[927,10,253,222,0],
+ 5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1008,252,164,415,6],
+ 8:[32,110,126,65,3],10:[63,338,131,70,3],9:[34,532,114,97,3]
 };
 const localPhotos={"4":"room/mountain-39.png","5":"room/globe-39.avif","6":"room/journal-39.avif","7":"room/easel-39.jpg","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-39.avif"};
 const photos={
@@ -306,6 +316,8 @@ const photos={
  "desk": "https://a.1stdibscdn.com/traditional-vintage-hekman-oak-tooled-leather-top-executive-office-desk-60-for-sale/f_53432/f_283283121650520827559/f_28328312_1650520829694_bg_processed.jpg",
  "case": "https://www.mocka.com.au/cdn/shop/files/T04796_deepetch_Low_01.jpg?v=1779889655&width=2040"
 };
+Object.assign(photos,{"6":"https://cdn.shopify.com/s/files/1/0799/5428/0729/files/SM-3468BK_B_FR_3367.jpg?v=1779896266","7":"https://unistframe.ru/upload/iblock/53b/53b3769644e7cc4ac88ad52ffaa6a657.jpg","case":"https://dutchcraftfurniture.com/cdn/shop/files/36x60ShakerBookcase-Cherry-Michael_sCherry.jpg?v=1706650145&width=5760"});
+for(const k of ['case','6','7'])delete localPhotos[k];
 const pc=[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]];
 function loadPhoto(path){
  const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img)
@@ -335,15 +347,19 @@ async function mount(parent,src){
  if(id==='desk'){
   cut([7,71,293,229],[[[8,104],[42,72],[256,73],[292,104],[291,107],[284,108],[271,208],[280,216],[278,227],[199,227],[195,220],[185,165],[192,160],[192,140],[105,140],[105,159],[112,163],[103,222],[99,227],[21,228],[18,217],[24,208],[15,108],[8,106]]])
  }else if(id==='case'){
-  const bars=[[[98,42],[199,42],[198,263],[197,273],[193,273],[193,263],[104,263],[104,273],[100,273]]];
-  for(const [a,b] of [[47,86],[89,130],[133,170],[177,211],[220,252]])bars.push([[104,a],[193,a],[193,b],[104,b]]);
-  cut([97,41,200,274],bars)
+  // Rectify the photographed front, keeping the rear panel and original wood grain.
+  mask.rect(0,0,w,h);
+  const S=img.width/300;
+  for(let i=0;i<c.width;i++){
+   const t=i/c.width, a=12+2*t, b=287-26*t;
+   ctx.drawImage(img,(90+134*t)*S,a*S,Math.max(1,134*S/c.width),(b-a)*S,i/scale,0,1/scale,h)
+  }
  }else if(id==='1')cut([4,2.6,96,96.5],[pc],100);
  else if(id==='2'){
   const frame=await loadPhoto('room/woodframe.webp');
   ctx.drawImage(frame,18,15,687,990,0,0,w,h);
   ctx.drawImage(img,12,13,w-24,h-26);mask.rect(0,0,w,h)
- }else if(id==='4')cut([30,8,270,195]);
+ }else if(id==='4')cut([29,7,272,215],[[[30,8],[270,8],[270,204],[271,205],[271,214],[30,212]]]);
  else if(id==='5'){
   mask.ellipse(w*.53,h*.394,w*.464,h*.372,0,0,2*Math.PI);
   mask.moveTo(w*.33,h*.045);mask.bezierCurveTo(-w*.13,h*.21,-w*.09,h*.68,w*.49,h*.78);
@@ -354,11 +370,10 @@ async function mount(parent,src){
   mask.moveTo(w*.835,h*.93);mask.ellipse(w*.54,h*.93,w*.295,h*.053,0,0,Math.PI*2);
   mask.moveTo(w*.81,h*.93);mask.ellipse(w*.54,h*.93,w*.27,h*.039,0,0,Math.PI*2,true);
   ctx.clip(mask);ctx.drawImage(img,35*img.width/300,3*img.height/300,231*img.width/300,294*img.height/300,0,0,w,h)
- }else if(id==='6')cut([19,51,281,250],[[[36,52],[264,52],[280,249],[20,249]]]);
+ }else if(id==='6')cut([35,3,264,296],[[[45,4],[258,5],[263,11],[260,286],[254,295],[45,294],[42,287],[42,9]]].concat(Array.from({length:22},(_,i)=>[[35,13+i*13],[42,13+i*13],[42,15+i*13],[35,15+i*13]])));
  else if(id==='7'){
-  const parts=[[[148,5],[152,5],[152,27],[168,27],[168,34],[173,34],[173,38],[219,38],[219,131],[174,131],[174,155],[176,155],[176,225],[181,278],[184,278],[184,295],[180,295],[179,285],[120,285],[116,295],[112,295],[113,279],[117,279],[123,225],[123,155],[126,155],[126,131],[81,131],[81,38],[125,38],[125,34],[131,34],[131,27],[148,27]]];
-  for(const [l,r,t,b] of [[130,142,143,175],[158,170,143,175],[132,142,189,210],[158,168,189,210],[131,142,223,244],[158,169,223,244],[125,173,270,279]])parts.push([[l,t],[r,t],[r,b],[l,b]]);
-  cut([80,4,220,296],parts)
+  const parts=[[[88,5],[93,5],[93,62],[109,64],[109,70],[130,70],[135,185],[129,186],[129,189],[143,189],[143,192],[135,192],[147,299],[141,299],[133,238],[49,238],[41,299],[35,299],[46,192],[40,192],[40,190],[47,189],[47,71],[74,70],[74,63],[88,63]],[[54,193],[72,193],[72,198],[88,198],[88,231],[49,231]],[[95,198],[110,198],[110,193],[128,193],[132,231],[95,231]],[[89,238],[94,238],[94,274],[89,274]]];
+  cut([35,4,147,300],parts)
  }else if(id==='8')cut([14,80,285,221],[[[15,84],[284,84],[278,219],[21,219]]]);
  else if(id==='9')cut([43,54,258,242],[[[44,63],[51,55],[255,55],[257,63],[255,223],[238,235],[221,241],[81,241],[52,225],[47,220]]]);
  else if(id==='10')cut([1,1,299,211]);
@@ -390,10 +405,14 @@ function drawers(source){
  for(const [side,x,width] of [['left',.087,.197],['right',.714,.197]]){
   const b=document.createElement('button'),name=side==='left'?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
   b.className='drawer';b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
-  b.style.cssText='left:'+(228+744*x)/12+'%;top:'+(280+387*.751)/7+'%;width:'+744*width/12+'%;height:'+387*.103/7+'%;z-index:5';
+  b.style.cssText='left:'+(228+744*x)/12+'%;top:'+(280+387*.633)/7+'%;width:'+744*width/12+'%;height:'+387*.221/7+'%;z-index:5';
   const label=document.createElement('span');label.textContent=name;
-  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.103*source.height);
-  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.751));
+  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.221*source.height);
+  const fc=face.getContext('2d'),sx=Math.round(source.width*x),sy=Math.round(source.height*.75),sh=Math.round(source.height*.104);
+  // Preserve the handle at its original scale, extend the wood above and below it.
+  for(const [a,b,u,v] of [[0,.31,0,.41],[.31,.7,.41,.59],[.7,1,.59,1]]){
+   fc.drawImage(source,sx,sy+a*sh,face.width,(b-a)*sh,0,Math.round(u*face.height),face.width,Math.round(v*face.height)-Math.round(u*face.height))
+  }
   b.append(label,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?.34*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');

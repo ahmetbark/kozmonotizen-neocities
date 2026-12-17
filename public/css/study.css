@@ -73,10 +73,11 @@ section{width:100%;aspect-ratio:12/7;overflow:visible;isolation:isolate}
 section>div,section button{position:absolute;pointer-events:none}
 section canvas,.photo{display:block;width:100%;height:100%;image-rendering:auto}
 .photo,section>div{filter:drop-shadow(3px 3px 1px #1b07097d);transition:transform 75ms steps(2,end)}
-section button.lit .photo{transform:translateY(-3px)}
+section button.lit .photo{transform:rotate(3deg)}
 section span{top:0;font-size:clamp(17px,2vw,29px);z-index:8}
 section button.lit span{opacity:1}
 section .n2 span{top:15%}
+section .n4 span{top:18%}
 section .n7 span{top:31%;left:45%}
 section :is(.desk,.case,.n1,.n5,.n6,.n7,.n8,.n9,.n10)::before{
  content:'';position:absolute;left:3%;right:-3%;bottom:-2%;height:8%;background:radial-gradient(ellipse,#140709cc,transparent 70%);pointer-events:none;z-index:-1}
@@ -89,18 +90,18 @@ section .n4 .photo,.n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
 
 .drawer{background:#1b1009;box-shadow:inset 0 6px 12px #0d0603}
 .drawer canvas{position:relative;transition:transform .16s ease-out}
-.drawer.lit canvas{transform:translateY(3%)}
+.drawer.lit canvas{transform:rotate(2deg)}
 .drawer.open canvas{transform:translateY(34%) scaleX(1.035);box-shadow:0 5px 6px #10050280}
-.drawer.open.lit canvas{transform:translateY(31%) scaleX(1.035)}
+.drawer.open.lit canvas{transform:translateY(34%) scaleX(1.035) rotate(2deg)}
 .drawer span{top:35%}
 @media(prefers-reduced-motion:reduce){.drawer canvas,section button.lit .photo{transition:none;transform:none}}
 
 section canvas{filter:url(#roomTones)}
 section .n6 .photo{filter:drop-shadow(0 2px 1px #10030bb0)}
 section .n6::before{display:none}
-section .n6 canvas{clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
+section .n6 canvas{clip-path:inset(0)}
 section .n6 .photo{transform:perspective(350px) rotateX(18deg)}
-section .n6.lit .photo{transform:translateY(-2px) perspective(350px) rotateX(18deg)}
-section .n7 span{top:23%}
+section .n6.lit .photo{transform:rotate(3deg) perspective(350px) rotateX(18deg)}
+section .n7 span{top:40%}
 section .n8 span{left:64%}
 section .n9 span{left:60%}
