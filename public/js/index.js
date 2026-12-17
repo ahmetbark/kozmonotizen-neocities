@@ -10,10 +10,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room43&lang='+t('en','tr');
+$('#lang').href='?v=room44&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room43&lang='+document.documentElement.lang;
+const query='?v=room44&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -22,13 +22,13 @@ modal.onclick=e=>{if(e.target===modal)modal.close()};
 const places=[
  [t('projeler','projects'),'/projeler.html'+query,1,'room/terminal.webp',false],
  [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query,2,'studio/gagarin.webp',false],
- [t('pencere','window'),openLandscape,4,'room/window.webp',false],
- [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang,5,'studio/brass-earth.webp',true],
- [t('bilgisel','knowledge'),'/atlas.html'+query,6,'room/note.png',false],
- [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'room/stand.jpg',false],
- ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen',8,'shelf/books.webp',false],
- ['letterboxd','https://letterboxd.com/kozmonotizen/',9,'shelf/tv.webp',false],
- ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y',10,'room/radio.png',false],
+ [t('pencere','window'),openLandscape,4,'',false],
+ [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang,5,'',true],
+ [t('bilgisel','knowledge'),'/atlas.html'+query,6,'',false],
+ [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'',false],
+ ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen',8,'',false],
+ ['letterboxd','https://letterboxd.com/kozmonotizen/',9,'',false],
+ ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y',10,'',false],
 ];
 const sitemap=$('#sitemap');
 sitemap.textContent='sitemap';
@@ -405,45 +405,60 @@ async function mount(parent,src){
 function decor(cls,src){
  const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src)
 }
-mount($('.desk'),'studio/mahogany-desk.webp');
-decor('case','studio/case.webp');
+mount($('.desk'),'');
+decor('case','');
 function drawers(source){
- for(const [side,x,width] of [['left',.087,.197],['right',.714,.197]])for(const y of [.636,.751]){
-  const b=document.createElement('button'),name=side==='left'?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
-  b.className='drawer';b.drawer=[x,y,width,.104];b.setAttribute('aria-label',name+(y>.7?' 2':' 1'));b.setAttribute('aria-expanded','false');
+ // Photographs cropped and dithered. Credits and licenses: /drawer-credits.txt
+ const common='https://upload.wikimedia.org/wikipedia/commons/';
+ for(const [left,x] of [[true,.300],[false,.511]]){
+  const b=document.createElement('button'),name=left?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
+  b.className='drawer';b.drawer=[x,.249,.189,.092];b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
   alignDrawer(b);
   const label=document.createElement('span');label.textContent=name;
-  const face=document.createElement('canvas');face.width=Math.round(width*source.width);face.height=Math.round(.104*source.height);
-  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*y));
-  b.append(label,face);area.append(b);
-  b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?.34*r.height:0)};
+  const face=document.createElement('canvas');face.width=Math.round(.189*source.width);face.height=Math.round(.092*source.height);
+  face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.249));
+  const inside=document.createElement('div');inside.className='inside';inside.setAttribute('aria-hidden','true');
+  const tray=new Image(),item=new Image();tray.className='tray';item.className=left?'wallet':'prop';
+  tray.alt='';item.alt=left?t('cüzdan','wallet'):t('tabanca','revolver');
+  for(const photo of [tray,item])photo.referrerPolicy='no-referrer';
+  tray.src=common+'8/8f/Wooden_Tray.jpg';item.src=common+(left?'c/ca/Brown_wallet.jpg':'b/b8/Colt_Police_Positive_Special.png');
+  inside.append(tray,item);b.append(label,inside,face);area.append(b);
+  b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?2.35*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
   b.onfocus=showLight;b.onblur=clear;
-  b.onclick=()=>{const open=b.classList.toggle('open');b.style.zIndex=open?7:5;b.setAttribute('aria-expanded',String(open))};
+  b.onclick=()=>{const open=b.classList.toggle('open');b.style.zIndex=open?8:5;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
   hoverTargets.set(b,{button:b,name,showLight,clear})
  }
 }
-
+const stageW=1344,stageH=784;
+for(const p of Object.values(layout)){p[0]+=72;p[1]+=42}
 const key='ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const destinations=[['','—'],['/projeler.html',t('projeler','projects')],['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],['/sanat/yaptiklarim.html',t('yaptıklarım','my work')],['/oda.html',t('harita','map')],['/atlas.html',t('bilgisel','knowledge')],['/',t('ana sayfa','home')]];
 function decodeRoom(s){
  try{
-  const list=JSON.parse(s);
+  const parsed=JSON.parse(s),legacy=Array.isArray(parsed),list=legacy?parsed:parsed.coords;
   if(list.length!==ids.length)return;
   const next=copy(layout);
-  for(const [i,id] of ids.entries()){
-   const a=list[i];if(!Array.isArray(a)||a.length!==4||!a.every(Number.isFinite))return;
+  function check(a){
+   if(!Array.isArray(a)||a.length!==4||!a.every(Number.isFinite))throw Error();
    const [x,y,w,h]=a;
-   if(x<0||y<0||w<12||h<12||x+w>1201||y+h>701)return;
-   next[id]=[...a,layout[id][4]]
-  }return next
+   if(x<0||y<0||w<12||h<12||x+w>stageW+1||y+h>stageH+1)throw Error()
+  }
+  ids.forEach((id,i)=>{const a=list[i];if(legacy){a[0]+=72;a[1]+=42}check(a);next[id]=[...a,layout[id][4]]});
+  const extra={};
+  for(const [id,o] of Object.entries(parsed.photos||{})){
+   if(!/^pic[0-9]+$/.test(id)||!/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(o.src)||!destinations.some(d=>d[0]===o.link))return;
+   check(o.rect);next[id]=[...o.rect,10];extra[id]={src:o.src,link:o.link}
+  }return {pos:next,extra}
  }catch{}
 }
 function savedRoom(){try{return decodeRoom(localStorage.getItem(key))}catch{}}
-let positions=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom()||copy(layout);
-const encodeRoom=()=>JSON.stringify(ids.map(id=>positions[id].slice(0,4)));
+const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom();
+let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
+const encodeRoom=()=>JSON.stringify({coords:ids.map(id=>positions[id].slice(0,4)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,4)}]))});
 function place(el,[x,y,w,h,z]){
- Object.assign(el.style,{left:x/12+'%',top:y/7+'%',width:w/12+'%',height:h/7+'%',zIndex:z})
+ Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})
 }
 function alignDrawer(el){
  const [x,y,w,h]=positions.desk,[a,b,c,d]=el.drawer;
@@ -453,20 +468,55 @@ const bar=document.createElement('aside'),box=document.createElement('aside');
 box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
 bar.hidden=true;bar.id='editor';document.body.append(bar);
 bar.innerHTML='<select aria-label="'+t('eşya','object')+'"></select><label>'+t('boyut','size')+' <input type="range" min="25" max="225" value="100"></label><button id="undoRoom">'+t('geri al','undo')+'</button><button id="resetRoom">'+t('sıfırla','reset')+'</button><button id="shareRoom">'+t('bağlantıyı kopyala','copy link')+'</button><button id="cancelRoom">'+t('iptal','cancel')+'</button><button id="saveRoom">'+t('kaydet','save')+'</button><output></output>';
-const picker=bar.querySelector('select'),size=bar.querySelector('input'),note=bar.querySelector('output');
+bar.querySelector('label').insertAdjacentHTML('afterend','<label>'+t('en','width')+' <input id="rw" type="number" min="12" max="1344"></label><label>'+t('boy','height')+' <input id="rh" type="number" min="12" max="784"></label><button id="addPhoto">'+t('+ fotoğraf','+ photo')+'</button><input type="file" id="fileRoom" accept="image/jpeg,image/png,image/webp,image/avif" hidden><label id="targetLabel">'+t('bağlantı','link')+' <select id="toRoom"></select></label><button id="removePhoto">'+t('fotoğrafı sil','remove photo')+'</button>');
+const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
 for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
 let active='6',before,drag,undo=[];
+const dest=$('#toRoom'),pickFile=$('#fileRoom');
+for(const [url,title] of destinations)dest.add(new Option(title,url));
+const snapshot=()=>({pos:copy(positions),extra:{...extras},active});
+function restore(s){positions=s.pos;extras=s.extra;active=s.active;redraw()}
+function syncPhotos(){
+ for(const b of area.querySelectorAll('.added')){
+  if(extras[b.dataset.room])continue;
+  hoverTargets.delete(b);picker.querySelector('[value="'+b.dataset.room+'"]')?.remove();b.remove()
+ }
+ Object.entries(extras).forEach(([id,o],i)=>{
+  let b=area.querySelector('[data-room="'+id+'"]');
+  const title=t('fotoğraf ','photo ')+(i+1);
+  if(!b){
+   picker.add(new Option(title,id));
+   b=document.createElement('button');b.dataset.room=id;b.className='added';
+   const img=new Image();img.alt='';img.className='photo';img.src=o.src;
+   b.append(document.createElement('span'),img);area.append(b);
+   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return !!(editing||extras[id]?.link)&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
+   b.onclick=()=>{if(!editing&&extras[id]?.link)location.assign(extras[id].link+query)};
+   const clear=()=>b.classList.remove('lit'),showLight=()=>b.classList.add('lit');
+   b.onfocus=showLight;b.onblur=clear;hoverTargets.set(b,{button:b,clear,showLight})
+  }
+  const name=destinations.find(d=>d[0]===o.link)?.[1];
+  picker.querySelector('[value="'+id+'"]').textContent=title;
+  b.firstChild.textContent=o.link?name:'';b.setAttribute('aria-label',o.link?name:title);
+  b.tabIndex=o.link?0:-1;hoverTargets.get(b).name=o.link?name:''
+ })
+}
 function redraw(){
+ syncPhotos();
+ $('#shareRoom').textContent=Object.keys(extras).length?t('düzeni indir','export room'):t('bağlantıyı kopyala','copy link');
+ $('#rw').value=positions[active][2];$('#rh').value=positions[active][3];
+ $('#targetLabel').hidden=$('#removePhoto').hidden=!extras[active];
+ dest.value=extras[active]?.link||'';
+
  for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
  area.querySelectorAll('.drawer').forEach(alignDrawer);
  place(box,[...positions[active].slice(0,4),30]);
- size.value=100*positions[active][2]/layout[active][2];picker.value=active;
+ size.value=100*positions[active][2]/(layout[active]?.[2]||180);picker.value=active;
  $('#undoRoom').disabled=!undo.length
 }
-function remember(){undo.push(copy(positions));if(undo.length>80)undo.shift()}
+function remember(){undo.push(snapshot());if(undo.length>80)undo.shift()}
 function startEditor(){
  if(editing)return;
- editing=true;release();current=null;before=copy(positions);undo=[];
+ editing=true;release();current=null;before=snapshot();undo=[];
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.click());
  document.body.classList.add('editing');bar.hidden=box.hidden=false;
@@ -479,53 +529,80 @@ function finish(){
 picker.onchange=()=>{active=picker.value;redraw()};
 function resizeFrom(base,factor,center){
  const [x,y,w,h,z]=base;
- factor=clamp(factor,Math.max(12/w,12/h),Math.min((center?1200:1200-x)/w,(center?700:700-y)/h));
+ factor=clamp(factor,Math.max(12/w,12/h),Math.min((center?stageW:stageW-x)/w,(center?stageH:stageH-y)/h));
  const W=Math.round(w*factor),H=Math.round(h*factor);
- positions[active]=[clamp(Math.round(x+(center?(w-W)/2:0)),0,1200-W),clamp(Math.round(y+(center?(h-H)/2:0)),0,700-H),W,H,z];redraw()
+ positions[active]=[clamp(Math.round(x+(center?(w-W)/2:0)),0,stageW-W),clamp(Math.round(y+(center?(h-H)/2:0)),0,stageH-H),W,H,z];redraw()
 }
 let sliding;
-size.oninput=()=>{if(!sliding){remember();sliding=positions[active]}resizeFrom(sliding,size.value/100*layout[active][2]/sliding[2],true)};
+size.oninput=()=>{if(!sliding){remember();sliding=positions[active]}resizeFrom(sliding,size.value/100*(layout[active]?.[2]||180)/sliding[2],true)};
 size.onchange=()=>sliding=null;
 area.addEventListener('pointerdown',e=>{
  if(!editing||!e.isPrimary||e.button!==0)return;
- const r=area.getBoundingClientRect(),x=(e.clientX-r.left)*1200/r.width,y=(e.clientY-r.top)*700/r.height;
+ const r=area.getBoundingClientRect(),x=(e.clientX-r.left)*stageW/r.width,y=(e.clientY-r.top)*stageH/r.height;
  const corner=e.target===box.firstChild;
  if(!corner){
   const target=matchSpot(e.clientX,e.clientY);
-  const found=target?(target.dataset.room||'desk'):ids.filter(id=>{const [a,b,w,h]=positions[id];return x>=a&&x<=a+w&&y>=b&&y<=b+h}).sort((a,b)=>positions[b][4]-positions[a][4])[0];
+  const found=target?(target.dataset.room||'desk'):Object.keys(positions).filter(id=>{const [a,b,w,h]=positions[id];return x>=a&&x<=a+w&&y>=b&&y<=b+h}).sort((a,b)=>positions[b][4]-positions[a][4])[0];
   if(!found)return;
   active=found;redraw()
  }
  e.preventDefault();area.setPointerCapture(e.pointerId);
- drag={base:positions[active],px:e.clientX,py:e.clientY,unit:1200/r.width,corner,id:e.pointerId}
+ drag={base:positions[active],px:e.clientX,py:e.clientY,unit:stageW/r.width,corner,id:e.pointerId}
 });
 area.addEventListener('pointermove',e=>{
  if(!editing||!drag||drag.id!==e.pointerId)return;
  const [x,y,w,h,z]=drag.base,dx=(e.clientX-drag.px)*drag.unit,dy=(e.clientY-drag.py)*drag.unit;
  if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true}
  if(drag.corner)resizeFrom(drag.base,1+(w*dx+h*dy)/(w*w+h*h),false);
- else{positions[active]=[clamp(Math.round(x+dx),0,1200-w),clamp(Math.round(y+dy),0,700-h),w,h,z];redraw()}
+ else{positions[active]=[clamp(Math.round(x+dx),0,stageW-w),clamp(Math.round(y+dy),0,stageH-h),w,h,z];redraw()}
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(type,()=>drag=null);
 area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediatePropagation()}},true);
-$('#undoRoom').onclick=()=>{if(undo.length)positions=undo.pop();redraw()};
-$('#resetRoom').onclick=()=>{remember();positions=copy(layout);redraw()};
-$('#cancelRoom').onclick=()=>{positions=before;finish()};
+$('#undoRoom').onclick=()=>{if(undo.length)restore(undo.pop())};
+$('#resetRoom').onclick=()=>{remember();restore({pos:copy(layout),extra:{},active:'6'})};
+$('#cancelRoom').onclick=()=>{restore(before);finish()};
 $('#saveRoom').onclick=()=>{
- try{localStorage.setItem(key,encodeRoom())}catch{note.textContent=t('kayıt engellendi, bağlantıyı kopyala','storage blocked, copy link');return}
+ try{localStorage.setItem(key,encodeRoom())}catch{note.textContent=t('tarayıcıda yer yok · düzeni indir','browser storage full · export room');return}
  if(location.hash.startsWith('#room='))history.replaceState(null,'',location.pathname+location.search);
  finish()
 };
 $('#shareRoom').onclick=async()=>{
- const link=location.origin+location.pathname+'?v=room43#room='+encodeURIComponent(encodeRoom());
+ if(Object.keys(extras).length){
+  const a=document.createElement('a');a.download='oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
+ }
+ const link=location.origin+location.pathname+'?v=room44#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{
  if(!editing)return;
  if(e.key==='Escape')$('#cancelRoom').click();
- if(e.target===picker||e.target===size)return;
+ if(e.target.matches('input,select'))return;
  const step=e.shiftKey?10:1,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
  if(!d)return;e.preventDefault();remember();
- const p=positions[active];p[0]=clamp(p[0]+d[0],0,1200-p[2]);p[1]=clamp(p[1]+d[1],0,700-p[3]);redraw()
+ const p=positions[active];p[0]=clamp(p[0]+d[0],0,stageW-p[2]);p[1]=clamp(p[1]+d[1],0,stageH-p[3]);redraw()
 });
+for(const [sel,idx,max] of [['#rw',2,stageW],['#rh',3,stageH]]){
+ $(sel).onchange=e=>{
+  remember();const p=positions[active],v=clamp(Math.round(+e.target.value||p[idx]),12,max);
+  p[idx-2]=clamp(Math.round(p[idx-2]+(p[idx]-v)/2),0,max-v);p[idx]=v;redraw()
+ }
+}
+dest.onchange=()=>{remember();extras[active]={...extras[active],link:dest.value};redraw()};
+$('#removePhoto').onclick=()=>{remember();delete positions[active];delete extras[active];active='6';redraw()};
+$('#addPhoto').onclick=()=>pickFile.click();
+pickFile.onchange=async()=>{
+ const file=pickFile.files[0];pickFile.value='';if(!file)return;
+ try{
+  const im=await createImageBitmap(file);if(!editing){im.close();return}
+  const c=document.createElement('canvas'),s=Math.min(1,1440/Math.max(im.width,im.height));
+  c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();
+  const src=c.toDataURL('image/webp',.9);
+  remember();active='pic'+Date.now();extras[active]={src,link:''};
+  const w=clamp(Math.round(220*c.width/c.height),12,220),h=clamp(Math.round(w*c.height/c.width),12,220);
+  positions[active]=[Math.round((stageW-w)/2),Math.round((stageH-h)/2),w,h,10];redraw();
+  note.textContent=t('fotoğraf eklendi · bağlantı listesinden sayfa seç','photo added · choose a destination')
+ }catch{note.textContent=t('fotoğraf açılamadı','could not load photo')}
+};
+redraw();
 if(new URLSearchParams(location.search).has('edit'))startEditor();
