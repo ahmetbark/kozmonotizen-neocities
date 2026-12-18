@@ -52,12 +52,3 @@ jobs:
           if (( ${#args[@]} )); then
             api upload "${args[@]}" | jq -e '.result == "success"'
           fi
-
-          # Retire only the two deleted window assets after publishing.
-          listing=$(api list)
-          for old in images/casement.webp images/room/mountain-39.png; do
-            if jq -e --arg path "$old" '.files[] | select(.path==$path)' <<<"$listing" >/dev/null; then
-              api delete --data-urlencode "filenames[]=$old" | jq -e '.result=="success"'
-            fi
-          done
-          api list | jq -e '.result=="success" and all(.files[]; .path!="images/casement.webp" and .path!="images/room/mountain-39.png")'
