@@ -11,10 +11,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room53&lang='+t('en','tr');
+$('#lang').href='?v=room55&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room53&lang='+document.documentElement.lang;
+const query='?v=room55&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -542,6 +542,30 @@ function syncPhotos(picker){
  })
 }
 
+const sectionKey=portrait?'portrait':'desktop';
+let legacy=savedRoom(),loaded=false;
+async function loadShared(){
+ if(location.hash.includes('room=')||editing)return;
+ try{
+ const remote=(await roomAdmin.read(sectionKey))[sectionKey];
+ loaded=true;
+ if(editing)return;
+ if(!remote){
+ if(legacy&&roomAdmin.active){await roomAdmin.save({[sectionKey]:JSON.parse(localStorage.getItem(key))});legacy=null}
+ return
+ }
+ legacy=null;
+ const s=decodeRoom(JSON.stringify(remote));if(!s)return;
+ positions=s.pos;extras=s.extra;
+ area.querySelectorAll('.added').forEach(b=>{hoverTargets.delete(b);b.remove()});
+ syncPhotos();
+ for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
+ area.querySelectorAll('.drawer').forEach(alignDrawer)
+ }catch(e){console.warn('room sync',e)}
+}
+loadShared();
+window.addEventListener('room-admin-change',()=>{if(loaded&&legacy&&roomAdmin.active)loadShared()});
+window.addEventListener('pageshow',e=>{if(e.persisted)loadShared()});
 syncPhotos();
 for(const el of area.querySelectorAll('.added'))place(el,positions[el.dataset.room]);
 const login=document.createElement('dialog');
@@ -628,7 +652,7 @@ function startEditor(){
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
  document.body.classList.add('editing');bar.hidden=box.hidden=false;
- note.textContent=(portrait?t('mobil · ','mobile · '):t('masaüstü · ','desktop · '))+t('sürükle · köşeden boyutlandır · bu tarayıcıya kaydet','drag · resize from corner · saves in this browser');
+ note.textContent=(portrait?t('mobil · ','mobile · '):t('masaüstü · ','desktop · '))+t('sürükle · köşeden boyutlandır · herkese kaydet','drag · resize from corner · saves in this browser');
  redraw()
 }
 function finish(){
@@ -669,8 +693,10 @@ area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediate
 $('#undoRoom').onclick=()=>{if(undo.length)restore(undo.pop())};
 $('#resetRoom').onclick=()=>{remember();restore({pos:copy(layout),extra:{},active:'6'})};
 $('#cancelRoom').onclick=()=>{restore(before);finish()};
-$('#saveRoom').onclick=()=>{
- try{localStorage.setItem(key,encodeRoom())}catch{note.textContent=t('tarayıcıda yer yok · düzeni indir','browser storage full · export room');return}
+$('#saveRoom').onclick=async()=>{
+ const data=encodeRoom();
+ try{await roomAdmin.save({[sectionKey]:JSON.parse(data)})}catch{note.textContent=t('kaydedilemedi · tekrar dene','save failed · retry');return}
+ try{localStorage.setItem(key,data)}catch{}
  if(location.hash.startsWith('#room='))history.replaceState(null,'',location.pathname+location.search);
  finish()
 };
@@ -678,7 +704,7 @@ $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
   const a=document.createElement('a');a.download=portrait?'oda-mobil.json':'oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
- const link=location.origin+location.pathname+'?v=room53#room='+encodeURIComponent(encodeRoom());
+ const link=location.origin+location.pathname+'?v=room55#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{

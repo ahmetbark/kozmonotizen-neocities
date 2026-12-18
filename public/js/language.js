@@ -69,5 +69,16 @@ const roomAdmin=(()=>{
   else location.assign('/?v=room52&lang='+document.documentElement.lang+'#editor')
  };
  restore();
- return {get active(){return !!html},get toolbar(){return html},get salt(){return packed.slice(0,16)},login,logout}
+ async function rpc(name,data){
+ const r=await fetch('https://ipzgpquyifsrixzduvii.supabase.co/rest/v1/rpc/site_'+name,{method:'POST',headers:{apikey:'sb_publishable_Jpaq5ia60VPMBSd2M5SOfQ_NFLveEIu','Content-Type':'application/json'},body:JSON.stringify(data),keepalive:JSON.stringify(data).length<25000});
+ if(!r.ok)throw Error('site storage '+r.status);
+ return r.json()
+}
+async function save(changes){
+ if(!html)throw Error('admin');
+ const k=await dbOp('read'),box=Uint8Array.from(atob('2o46lKlOB6g4c03eE0eGGZH1SdRoJ5IPKOMMeseVbbujGNtqgvQ6+DgMXXz0rZCsd+Eb233P7gSic5zcb+qqiaWwQx/p19SWiY510CcfOH8cqDzm1fgKBHrmnd0='),x=>x.charCodeAt(0));
+ const proof=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:box.slice(0,12)},k,box.slice(12)));
+ return rpc('save',{proof,changes})
+}
+return {save,read:section=>rpc('read',{section}),get active(){return !!html},get toolbar(){return html},get salt(){return packed.slice(0,16)},login,logout}
 })();

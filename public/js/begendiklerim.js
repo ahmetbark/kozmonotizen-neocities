@@ -107,10 +107,27 @@ function inspect(link,img,id,title,author){
  obj.animate([{transform:'translateY(5%) rotateX(-10deg) rotateY(-34deg) scale(.72)'},{transform:'rotateX(0deg) rotateY(0deg) scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})
 }
 const reviewKey='kozmonotizen.reviews.1',lang=t('tr','en');
-const published={};
-let reviews={};
-try{reviews=JSON.parse(localStorage.getItem(reviewKey)||'{}')||{}}catch{}
-const review=id=>({...published[id],...reviews[id]});
+let reviews={},ready=false,legacy={};
+try{legacy=JSON.parse(localStorage.getItem(reviewKey)||'{}')||{}}catch{}
+const review=id=>reviews[id]||{};
+async function loadReviews(){
+ try{
+ const rows=await roomAdmin.read('reviews');
+ reviews=Object.fromEntries(Object.entries(rows).map(([k,v])=>[k.slice(7),v]));
+ ready=true;refresh()
+ }catch{notify(t('puanlar yüklenemedi','ratings unavailable'))}
+}
+let migrating=false;
+async function migrate(){
+ if(!ready||!admin()||migrating||!Object.keys(legacy).length)return;
+ migrating=true;
+ const changes={};
+ for(const [id,v] of Object.entries(legacy))if(notes[id]&&!reviews[id])changes['review-'+id]=v;
+ try{
+ if(Object.keys(changes).length)await roomAdmin.save(changes);
+ legacy={};localStorage.removeItem(reviewKey);await loadReviews()
+ }catch{notify(t('eski puanlar aktarılamadı','import failed'))}finally{migrating=false}
+}
 function admin(){return roomAdmin.active}
 const toolbar=document.createElement('div');toolbar.id='manage';document.querySelector('h1').after(toolbar);
 const message=document.createElement('output');message.id='ratingMessage';document.body.append(message);
@@ -122,28 +139,27 @@ function notify(text){
 function action(label,fn){
  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b
 }
+let pending=Promise.resolve();
 function writeReview(id,patch){
- if(!admin()){refresh();notify(t('oturum bitti','session expired'));return false}
- const next={...reviews,[id]:{...reviews[id],...patch}};
- try{localStorage.setItem(reviewKey,JSON.stringify(next))}catch{notify(t('kaydedilemedi','save failed'));return false}
- reviews=next;return true
+ const save=async()=>{
+ if(!ready||!admin())return false;
+ try{await roomAdmin.save({['review-'+id]:patch});reviews[id]={...review(id),...patch};return true}
+ catch{notify(t('kaydedilemedi · tekrar dene','save failed · retry'));return false}
+ };
+ return pending=pending.then(save,save)
 }
 function stars(id){
  const el=document.createElement('div');el.className='score';el.dataset.score=id;
- const rating=review(id).rating||0;
+ const rating=Number(review(id).rating)||0;
  el.setAttribute('role',admin()?'group':'img');
  el.setAttribute('aria-label',rating?rating+' / 5':t('puanlanmadı','unrated'));
- if(!admin()){
-  if(rating){el.textContent='★'.repeat(rating);const rest=document.createElement('span');rest.className='empty';rest.textContent='☆'.repeat(5-rating);el.append(rest)}
-  else el.style.display='none';
-  return el
+ for(let i=1;i<=5;i++){
+ const star=document.createElement('span');star.className='unit';star.style.setProperty('--fill',Math.max(0,Math.min(1,rating-i+1))*100+'%');
+ if(admin())for(const n of [i-.5,i]){
+ const b=action('',async()=>{if(await writeReview(id,{rating:n})){replaceStars(id);arrange();notify(n+' / 5')}});
+ b.title=n+t(' yıldız',' stars');b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(n===rating));star.append(b)
  }
- for(let n=1;n<=5;n++){
-  const label=n+t(' yıldız',' stars');
-  const b=action(n<=rating?'★':'☆',()=>{
-   if(writeReview(id,{rating:n})){replaceStars(id);notify(t('kaydedildi','saved')+' · '+n+'/5')}
-  });
-  b.setAttribute('aria-label',label);b.title=label;b.setAttribute('aria-pressed',String(n===rating));el.append(b)
+ el.append(star)
  }
  return el
 }
@@ -160,26 +176,19 @@ function openDetails(id){
   const field=document.createElement('textarea');field.maxLength=4000;field.value=p.textContent;
   field.setAttribute('aria-label',t('açıklama','description')+' · '+lang);
   p.hidden=true;
-  tools.replaceChildren(field,action(t('kaydet','save'),()=>{
-   if(writeReview(id,{[lang]:field.value.trim()})){openDetails(id);notify(t('kaydedildi','saved'))}
+  tools.replaceChildren(field,action(t('kaydet','save'),async()=>{
+   if(await writeReview(id,{[lang]:field.value.trim()})){openDetails(id);notify(t('kaydedildi','saved'))}
   }),action(t('iptal','cancel'),()=>openDetails(id)));
   field.focus()
  });
- tools.append(edit,action(t('puanı kaldır','clear rating'),()=>{
-  if(writeReview(id,{rating:0}))replaceStars(id)
+ tools.append(edit,action(t('puanı kaldır','clear rating'),async()=>{
+  if(await writeReview(id,{rating:0})){replaceStars(id);arrange()}
  }))
 }
 function refresh(){
- toolbar.replaceChildren();toolbar.hidden=!admin();
- if(admin()){
-  toolbar.append(action(t('puanları ve açıklamaları indir','export ratings and descriptions'),()=>{
-   if(!admin())return refresh();
-   const data=Object.fromEntries(Object.keys(notes).map(id=>[id,review(id)]).filter(([,v])=>Object.keys(v).length));
-   const a=document.createElement('a');a.download='begendiklerim.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-  }))
- }
+ toolbar.hidden=true;migrate();
  for(const id of Object.keys(notes))replaceStars(id);
- if(panel.open)openDetails(current.closest('figure').dataset.work)
+ arrange();if(panel.open)openDetails(current.closest('figure').dataset.work)
 }
 const monthName=new Intl.DateTimeFormat(t('tr-TR','en-US'),{month:'long',timeZone:'UTC'});
 for(const month of Object.keys(archive).sort().reverse()){
@@ -206,6 +215,7 @@ const orderButtons=document.querySelectorAll('#order button');
 orderButtons[0].textContent=t('kronolojik','chronological');
 orderButtons.forEach((button,i)=>button.onclick=()=>{
  gallery.classList.toggle('flat',i===1);
+ arrange();
  orderButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
 });
 const kinds=document.getElementById('kinds');
@@ -225,18 +235,33 @@ for(const [name,ids] of groups){
  b.textContent=name;b.setAttribute('aria-pressed',String(!ids));
  b.onclick=()=>{
   for(const el of kinds.children)el.setAttribute('aria-pressed',String(el===b));
-  let heading;
-  for(const node of gallery.children){
-   if(node.tagName==='H2'){heading=node;heading.style.display='none';continue}
-   const show=!ids||ids.includes(node.dataset.work);
-   node.style.display=show?'':'none';
-   if(show&&heading)heading.style.display='';
-  }
+ selected=ids;arrange();
  };
  kinds.append(b)
 }
+const original=[...gallery.children],filter=document.createElement('select');
+let selected=null;
+filter.setAttribute('aria-label',t('yıldız filtresi','filter by rating'));
+filter.add(new Option(t('tüm puanlar','all ratings'),''));
+for(let n=5;n>0;n-=.5)filter.add(new Option(n+' ★',n));
+filter.add(new Option(t('puansız','unrated'),0));
+kinds.after(filter);filter.onchange=arrange;
+const empty=document.createElement('p');empty.textContent=t('eşleşen eser yok','no matches');gallery.after(empty);
+function arrange(){
+ const flat=gallery.classList.contains('flat'),score=node=>Number(review(node.dataset.work).rating)||0;
+ const nodes=flat?original.filter(x=>x.tagName==='FIGURE').sort((a,b)=>score(b)-score(a)):original;
+ let heading,count=0;
+ for(const node of nodes){
+ if(node.tagName==='H2'){heading=node;heading.style.display='none';continue}
+ const show=(!selected||selected.includes(node.dataset.work))&&(filter.value===''||score(node)===Number(filter.value));
+ node.style.display=show?'':'none';
+ if(show){count++;if(heading)heading.style.display=''}
+ }
+ gallery.replaceChildren(...nodes);empty.hidden=!!count
+}
+loadReviews();
 refresh();
-window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+window.addEventListener('pageshow',e=>{if(e.persisted)loadReviews()});
 window.addEventListener('room-admin-change',refresh);
 
 })();
