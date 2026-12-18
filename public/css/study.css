@@ -160,14 +160,12 @@ body.room-drag #quickSave{visibility:hidden;pointer-events:none}
 section .roomRemoved{display:none!important;pointer-events:none!important}
 
 
-/* Owner-supplied photo, 408 x 612. Only show the first 435 rows above the rim. */
+/* Steam footage: https://www.pexels.com/video/the-steam-escaping-from-a-pot-of-boiling-hot-water-6269862/ */
 .added[data-room="pic1797588924289"]{overflow:visible}
-.cupSteam{position:absolute;pointer-events:none;left:-23%;bottom:70%;width:136%;height:141%;
- overflow:hidden;transform-origin:52% 100%;mask-image:linear-gradient(transparent,#000 26%,#000 95%,transparent)}
-@supports (mask-mode:luminance){
- .cupSteam::before{content:"";position:absolute;inset:0 0 auto;height:140.69%;background:#fff3e5;
- mask:url('/images/room/tea-photo.webp') center top/100% 100% no-repeat;mask-mode:luminance;opacity:.79}
-}
+.cupSteam{position:absolute;pointer-events:none;left:13%;bottom:70%;width:70%;height:148%;
+ background:url('/images/room/tea-live.webp') center/100% 100% no-repeat;opacity:.74;
+ mask-image:radial-gradient(ellipse 50% 90% at 50% 83%,black 35%,transparent 94%)}
+@media(prefers-reduced-motion:reduce){.cupSteam{display:none}}
 /* CRT display treatment, independent of room geometry */
 body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
  background:repeating-linear-gradient(0deg,rgba(6,0,8,.17) 0 1px,transparent 1px 3px),
@@ -179,13 +177,9 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
  body:not(.editing)::before{content:"";position:fixed;inset:0;z-index:199;pointer-events:none;
  background:linear-gradient(transparent 36%,rgba(255,229,202,.029) 49%,rgba(25,0,7,.032) 55%,transparent 65%) no-repeat;
  background-size:100% 40%;animation:crtRoll 12s linear infinite}
- body:not(.editing) .cupSteam{animation:teaSway 6.8s ease-in-out infinite alternate}
+
 }
-@keyframes teaSway{
- 0%{transform:skewX(-3deg);opacity:.83}
- 46%{transform:skewX(1deg);opacity:1}
- 100%{transform:skewX(3.5deg);opacity:.86}
-}
+
 @keyframes crtPulse{
  0%,31.5%,74.7%,100%{opacity:1;transform:none}
  31%,74%{opacity:.89;transform:translateY(.4px)}
