@@ -160,20 +160,35 @@ body.room-drag #quickSave{visibility:hidden;pointer-events:none}
 section .roomRemoved{display:none!important;pointer-events:none!important}
 
 
-/* ParticleFX Studio, Cooking Steam, 8-frame strip
-   https://www.particlefx.studio/effects/cooking-steam */
+/* Owner-supplied photo, 408 x 612. Only show the first 435 rows above the rim. */
 .added[data-room="pic1797588924289"]{overflow:visible}
-.cupSteam{position:absolute;pointer-events:none;left:14%;bottom:70%;width:68%;height:116%;
- overflow:hidden;mask-image:radial-gradient(ellipse 50% 67% at 50% 58%,#000 38%,transparent 99%)}
+.cupSteam{position:absolute;pointer-events:none;left:-23%;bottom:70%;width:136%;height:141%;
+ overflow:hidden;transform-origin:52% 100%;mask-image:linear-gradient(transparent,#000 26%,#000 95%,transparent)}
 @supports (mask-mode:luminance){
- .cupSteam::before{content:"";position:absolute;inset:0 0 auto;height:159%;background:#fff1dd;
- mask-image:url('/images/room/cooking-steam.webp');mask-mode:luminance;mask-repeat:no-repeat;
- mask-size:800% 100%;mask-position:0 0;animation:cupFrames 3s steps(8,end) infinite}
+ .cupSteam::before{content:"";position:absolute;inset:0 0 auto;height:140.69%;background:#fff3e5;
+ mask:url('/images/room/tea-photo.webp') center top/100% 100% no-repeat;mask-mode:luminance;opacity:.79}
 }
-@keyframes cupFrames{to{mask-position:114.2857143% 0}}
-@media(prefers-reduced-motion:reduce){.cupSteam::before{animation:none}}
 /* CRT display treatment, independent of room geometry */
 body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
  background:repeating-linear-gradient(0deg,rgba(6,0,8,.17) 0 1px,transparent 1px 3px),
  repeating-linear-gradient(90deg,#ff201009 0 1px,#20ff4006 1px 2px,#307aff0a 2px 3px),
  radial-gradient(ellipse at center,transparent 53%,rgba(9,0,6,.29) 100%)}
+
+@media(prefers-reduced-motion:no-preference){
+ body:not(.editing)::after{animation:crtPulse 8.7s steps(1,end) infinite}
+ body:not(.editing)::before{content:"";position:fixed;inset:0;z-index:199;pointer-events:none;
+ background:linear-gradient(transparent 36%,rgba(255,229,202,.029) 49%,rgba(25,0,7,.032) 55%,transparent 65%) no-repeat;
+ background-size:100% 40%;animation:crtRoll 12s linear infinite}
+ body:not(.editing) .cupSteam{animation:teaSway 6.8s ease-in-out infinite alternate}
+}
+@keyframes teaSway{
+ 0%{transform:skewX(-3deg);opacity:.83}
+ 46%{transform:skewX(1deg);opacity:1}
+ 100%{transform:skewX(3.5deg);opacity:.86}
+}
+@keyframes crtPulse{
+ 0%,31.5%,74.7%,100%{opacity:1;transform:none}
+ 31%,74%{opacity:.89;transform:translateY(.4px)}
+ 31.25%,74.35%{opacity:.96;transform:translateY(-.3px)}
+}
+@keyframes crtRoll{from{background-position:0 -42%}to{background-position:0 142%}}
