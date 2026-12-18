@@ -156,3 +156,5 @@ body.editing #editor :is(input,select){font-size:16px}
 #quickSave:not([hidden]){position:fixed;top:max(5px,env(safe-area-inset-top));left:86px;z-index:130;background:#170c0bdf;color:#ffe5c4;font:17px Georgia,serif;padding:7px 10px;border:0;cursor:pointer}
 body.room-drag #quickSave{visibility:hidden;pointer-events:none}
 #editor:not([hidden]){box-sizing:border-box}
+
+section .roomRemoved{display:none!important;pointer-events:none!important}

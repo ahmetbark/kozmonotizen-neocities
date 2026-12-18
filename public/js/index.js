@@ -40,12 +40,15 @@ sitemap.onclick=()=>{
   item.href=target;
   $('#directory').append(item)
  }
-
+ if(removed.has('desk')){
+  const enter=document.createElement('button');enter.textContent=t('yönetici','admin');
+  enter.onclick=()=>{modal.close();askPassword()};$('#directory').append(enter)
+ }
 };
 let editing=false;
 const hoverTargets=new Map();
 function matchSpot(x,y){
- return [...area.children].reverse().filter(b=>b.hit?.(x,y)).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+ return [...area.children].reverse().filter(b=>!b.classList.contains("roomRemoved")&&b.hit?.(x,y)).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
 }
 let current;
 area.onpointermove=e=>{
@@ -141,19 +144,19 @@ modal.addEventListener('close',adaptScreen);
 const layout=portrait?{
  desk:[6,647,528,271,2],case:[40,232,163,349,1],
  1:[335,561,150,131,4],2:[51,9,145,201,1],
- 5:[76,581,89,112,4],6:[233,657,74,33,5],7:[302,222,162,341,6],
+ 5:[76,581,89,112,4],6:[233,657,74,33,5],7:[329,222,107,341,6],
  8:[59,267,105,53,3],10:[85,403,99,52,3],9:[65,514,83,59,3]
 }:{
  desk:[228,280,744,387,2],case:[2,47,219,620,1],
  1:[715,182,190,166,4],2:[515,26,170,235,1],
- 5:[331,183,124,157,4],6:[562,292,76,48,5],7:[989,247,198,420,6],
+ 5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1022,247,132,420,6],
  8:[26,119,140,72,3],10:[48,358,139,74,3],9:[42,556,110,93,3]
 };
-const localPhotos={"5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-39.jpg","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
+const localPhotos={"5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-60.webp","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
 const photos={
  "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
  "6": "https://www.griersonstudio.com.au/cdn/shop/products/Horween-English-Tan_Inside_Pioneer-Journal_Frame-of-Mind_06823e3a-3629-4240-95b8-9dbe62ea4bb5.jpg?v=1611649565&width=1946",
- "7": "https://www.jerrysartarama.com/media/catalog/product/cache/ecb49a32eeb5603594b082bd5fe65733/m/i/mirage-all-media-adjustable-studio-easel-w-canvas-horizontal-62304.jpg",
+
  "8": "https://a.1stdibscdn.com/collection-of-ten-french-18th-century-leather-books-for-sale/1121189/f_191966821590483874641/19196682_master.jpg",
  "9": "https://www.gilandroyprops.tv/cdn/shop/files/1N9A3074.jpg?v=1732128726",
  "10": "https://tivoliaudio.com/cdn/shop/products/m1-walnut-beige-1_2048x.jpg?v=1762526226",
@@ -162,7 +165,7 @@ const photos={
 };
 Object.assign(photos,{"6":"https://cdn.shopify.com/s/files/1/0799/5428/0729/files/SM-3468BK_B_FR_3367.jpg?v=1779896266","7":"https://unistframe.ru/upload/iblock/53b/53b3769644e7cc4ac88ad52ffaa6a657.jpg","case":"https://dutchcraftfurniture.com/cdn/shop/files/36x60ShakerBookcase-Cherry-Michael_sCherry.jpg?v=1706650145&width=5760"});
 
-photos[7]='https://www.jerrysartarama.com/media/catalog/product/cache/ecb49a32eeb5603594b082bd5fe65733/m/i/mirage-all-media-adjustable-studio-easel-w-canvas-horizontal-62304.jpg';
+
 const pc=[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]];
 function loadPhoto(path){
  const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img).catch(()=>{if(img.naturalWidth)return img;throw Error(path)})
@@ -218,19 +221,21 @@ async function mount(parent,src){
   ctx.clip(mask);ctx.drawImage(img,35*img.width/300,3*img.height/300,231*img.width/300,294*img.height/300,0,0,w,h)
  }else if(id==='6')cut([35,3,264,296],[[[45,4],[258,5],[263,11],[260,286],[254,295],[45,294],[42,287],[42,9]]].concat(Array.from({length:22},(_,i)=>[[35,13+i*13],[42,13+i*13],[42,15+i*13],[35,15+i*13]])));
  else if(id==='7'){
-  const parts=[[[148,5],[152,5],[152,27],[168,27],[168,34],[173,34],[173,38],[219,38],[219,131],[174,131],[174,155],[176,155],[176,225],[181,278],[184,278],[184,295],[180,295],[179,285],[120,285],[116,295],[112,295],[113,279],[117,279],[123,225],[123,155],[126,155],[126,131],[81,131],[81,38],[125,38],[125,34],[131,34],[131,27],[148,27]]];
-  for(const [l,r,t,b] of [[130,142,143,175],[158,170,143,175],[132,142,189,210],[158,168,189,210],[131,142,223,244],[158,169,223,244],[125,173,270,279]])parts.push([[l,t],[r,t],[r,b],[l,b]]);
-  cut([80,4,220,296],parts)
- }else if(id==='8')cut([14,80,285,221],[[[15,84],[284,84],[278,219],[21,219]]]);
+  ctx.drawImage(img,255,63,194,618,0,0,w,h);
+ }
+
+
+
+ else if(id==='8')cut([14,80,285,221],[[[15,84],[284,84],[278,219],[21,219]]]);
  else if(id==='9')cut([43,54,258,242],[[[44,63],[51,55],[255,55],[257,63],[255,223],[238,235],[221,241],[81,241],[52,225],[47,220]]]);
  else if(id==='10')cut([1,1,299,211]);
  // Remove neutral studio backdrops remaining inside the cut lines.
- if(['desk','case','7','5','9','8'].includes(id)&&img.src.startsWith(location.origin+'/')){
+ if(['desk','case','5','9','8'].includes(id)&&img.src.startsWith(location.origin+'/')){
   const data=ctx.getImageData(0,0,c.width,c.height),p=data.data;
   for(let i=0;i<p.length;i+=4){
    if(!p[i+3])continue;
    const row=(i/4/c.width)/c.height;
-   if(id==='7'&&row<.438&&row>.11)continue;
+
    const low=Math.min(p[i],p[i+1],p[i+2]);
    if(low>185&&Math.max(p[i],p[i+1],p[i+2])-low<25)p[i+3]*=Math.max(0,(226-low)/41)
   }
@@ -253,10 +258,15 @@ async function mount(parent,src){
   ctx.putImageData(bitmap,0,0)
  }
  parent.append(c);
+ const alpha=id==='7'?ctx.getImageData(0,0,c.width,c.height).data:null;
  if(id==='desk')drawers(c);
  node.hit=(px,py)=>{
   const r=node.getBoundingClientRect();
-  return ctx.isPointInPath(mask,(px-r.left)*c.width/r.width,(py-r.top)*c.height/r.height,id==='7'?'evenodd':'nonzero')
+  if(alpha){
+   const x=Math.floor((px-r.left)*c.width/r.width),y=Math.floor((py-r.top)*c.height/r.height);
+   return x>=0&&x<c.width&&y>=0&&y<c.height&&alpha[(y*c.width+x)*4+3]>24
+  }
+  return ctx.isPointInPath(mask,(px-r.left)*c.width/r.width,(py-r.top)*c.height/r.height,'nonzero')
  }
 }
 function decor(cls,src){
@@ -321,18 +331,24 @@ function decodeRoom(s){
    if(w<12||h<12||w>stageW*3||h>stageH*3||x+w<1||y+h<1||x>=stageW||y>=stageH||(a.length===5&&(!Number.isInteger(a[4])||a[4]<0||a[4]>100000)))throw Error()
   }
   ids.forEach((id,i)=>{const a=list[i];if(legacy){a[0]+=72;a[1]+=42}check(a);next[id]=a.length===5?a:[...a,layout[id][4]]});
+  if(!parsed.easelVersion){
+   const p=next[7],w=Math.max(12,Math.round(p[3]*194/618));
+   p[0]=limitAxis(p[0]+Math.round((p[2]-w)/2),w,stageW);p[2]=w
+  }
   const extra={};
   for(const [id,o] of Object.entries(parsed.photos||{})){
    if(!/^pic[0-9]+$/.test(id)||!/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(o.src)||!destinations.some(d=>d[0]===o.link))return;
    check(o.rect);next[id]=o.rect.length===5?o.rect:[...o.rect,10];extra[id]={src:o.src,link:o.link}
-  }return {pos:next,extra}
+  }return {pos:next,extra,removed:new Set(Array.isArray(parsed.removed)?parsed.removed.filter(id=>ids.includes(id)):[])}
  }catch{}
 }
 function savedRoom(){try{return decodeRoom(localStorage.getItem(key))}catch{}}
 const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom();
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
-const encodeRoom=()=>JSON.stringify({portrait,coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
+let removed=initial?.removed||new Set();
+const encodeRoom=()=>JSON.stringify({portrait,easelVersion:1,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
+ if(el.dataset.room||el.drawer)el.classList.toggle('roomRemoved',removed.has(el.drawer?'desk':el.dataset.room));
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})
 }
 function alignDrawer(el){
@@ -382,7 +398,7 @@ async function loadShared(){
  }
  legacy=null;
  const s=decodeRoom(JSON.stringify(remote));if(!s)return;
- positions=s.pos;extras=s.extra;
+ positions=s.pos;extras=s.extra;removed=s.removed;
  area.querySelectorAll('.added').forEach(b=>{hoverTargets.delete(b);b.remove()});
  syncPhotos();
  for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
@@ -442,6 +458,7 @@ const bar=document.createElement('aside'),box=document.createElement('aside');
 box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
 bar.hidden=true;bar.id='editor';document.body.append(bar);
 bar.innerHTML=toolbar;
+bar.querySelector('#resetRoom')?.remove();
  $('#rw').max=stageW*3;$('#rh').max=stageH*3;
 const fave=document.createElement('button');
 fave.textContent=t('beğendiklerim ★','favorites ★');
@@ -472,13 +489,20 @@ for(const [delta,title] of [[-1,t('geriye','backward')],[1,t('öne','forward')]]
 layers.insertBefore(rank,layers.lastChild);
 const dest=$('#toRoom'),pickFile=$('#fileRoom');
 for(const [url,title] of destinations)dest.add(new Option(title,url));
-const snapshot=()=>({pos:copy(positions),extra:{...extras},active});
-function restore(s){positions=s.pos;extras=s.extra;active=s.active;redraw()}
+const snapshot=()=>({pos:copy(positions),extra:{...extras},removed:new Set(removed),active});
+function restore(s){positions=s.pos;extras=s.extra;removed=s.removed;active=s.active;redraw()}
 function redraw(){
  syncPhotos(picker);
  $('#shareRoom').textContent=Object.keys(extras).length?t('düzeni indir','export room'):t('bağlantıyı kopyala','copy link');
  $('#rw').value=positions[active][2];$('#rh').value=positions[active][3];
- $('#targetLabel').hidden=$('#removePhoto').hidden=!extras[active];
+ $('#targetLabel').hidden=!extras[active];
+ $('#removePhoto').hidden=false;
+ $('#removePhoto').textContent=removed.has(active)?t('geri ekle','restore'):t('sil','delete');
+ box.hidden=!editing||removed.has(active);
+ for(const option of picker.options){
+  option.dataset.original??=option.textContent;
+  option.textContent=option.dataset.original+(removed.has(option.value)?t(' (silindi)',' (removed)'):'')
+ }
  dest.value=extras[active]?.link||'';
 
  for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
@@ -564,7 +588,7 @@ area.addEventListener('pointerdown',e=>{
  const corner=e.target===box.firstChild;
  if(!corner){
   const target=matchSpot(e.clientX,e.clientY);
-  const found=target?(target.dataset.room||'desk'):Object.keys(positions).filter(id=>{const [a,b,w,h]=positions[id];return x>=a&&x<=a+w&&y>=b&&y<=b+h}).sort((a,b)=>positions[b][4]-positions[a][4])[0];
+  const found=target?(target.dataset.room||'desk'):Object.keys(positions).filter(id=>{if(removed.has(id))return false;const [a,b,w,h]=positions[id];return x>=a&&x<=a+w&&y>=b&&y<=b+h}).sort((a,b)=>positions[b][4]-positions[a][4])[0];
   if(!found)return;
   active=found;redraw()
  }
@@ -596,7 +620,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEve
 window.addEventListener('blur',stopGesture);
 area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediatePropagation()}},true);
 $('#undoRoom').onclick=()=>{if(undo.length)restore(undo.pop())};
-$('#resetRoom').onclick=()=>{remember();restore({pos:copy(layout),extra:{},active:'6'})};
+
 $('#cancelRoom').onclick=()=>{restore(before);finish()};
 $('#saveRoom').onclick=async()=>{
  const data=encodeRoom();
@@ -609,7 +633,7 @@ $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
   const a=document.createElement('a');a.download=portrait?'oda-mobil.json':'oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
- const link=location.origin+location.pathname+'?v=room55#room='+encodeURIComponent(encodeRoom());
+ const link=location.origin+location.pathname+'?v=room60#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{
@@ -627,7 +651,13 @@ for(const [sel,idx,max] of [['#rw',2,stageW],['#rh',3,stageH]]){
  }
 }
 dest.onchange=()=>{remember();extras[active]={...extras[active],link:dest.value};redraw()};
-$('#removePhoto').onclick=()=>{remember();delete positions[active];delete extras[active];active='6';redraw()};
+$('#removePhoto').onclick=()=>{
+ remember();
+ if(extras[active]){delete positions[active];delete extras[active];active=ids.find(id=>!removed.has(id))||'6'}
+ else if(removed.has(active))removed.delete(active);
+ else removed.add(active);
+ redraw()
+};
 $('#addPhoto').onclick=()=>pickFile.click();
 pickFile.onchange=async()=>{
  const file=pickFile.files[0];pickFile.value='';if(!file)return;
