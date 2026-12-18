@@ -66,7 +66,7 @@ const roomAdmin=(()=>{
  badge.lastChild.onclick=logout;
  badge.firstChild.onclick=()=>{
   if(document.querySelector('#sitemap'))window.dispatchEvent(new Event('edit-room'));
-  else location.assign('/?v=room51&lang='+document.documentElement.lang+'#editor')
+  else location.assign('/?v=room52&lang='+document.documentElement.lang+'#editor')
  };
  restore();
  return {get active(){return !!html},get toolbar(){return html},get salt(){return packed.slice(0,16)},login,logout}
