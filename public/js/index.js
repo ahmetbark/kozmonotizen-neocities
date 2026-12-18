@@ -665,13 +665,23 @@ function redraw(){
  const [bw,bh]=layout[active]?.slice(2,4)||[180,180];
  size.max=Math.ceil(300*Math.min(stageW/bw,stageH/bh));size.min=1;
  size.value=100*positions[active][2]/(layout[active]?.[2]||180);picker.value=active;
- $('#undoRoom').disabled=!undo.length
+ $('#undoRoom').disabled=!undo.length;dockTools()
 }
 function remember(){undo.push(snapshot());if(undo.length>80)undo.shift()}
 const fold=document.createElement('button');
 fold.type='button';fold.id='foldTools';fold.hidden=true;document.body.append(fold);
+const quick=document.createElement('button');
+quick.type='button';quick.id='quickSave';quick.hidden=true;quick.textContent=t('kaydet','save');
+quick.onclick=()=>$('#saveRoom').click();fold.after(quick);
+function dockTools(){
+ if(!editing||bar.hidden)return;
+ const r=box.getBoundingClientRect();
+ bar.classList.toggle('dockTop',r.top+r.bottom>innerHeight+46)
+}
+window.addEventListener('resize',dockTools);
 function toolsOpen(open){
- bar.hidden=!open;
+ quick.hidden=open||!editing;
+ bar.hidden=!open;dockTools();
  fold.textContent=open?t('gizle','hide'):t('araçlar','tools');
  fold.setAttribute('aria-expanded',String(open));
  fold.setAttribute('aria-controls','editor')
@@ -682,12 +692,12 @@ function startEditor(){
  editing=true;release();current=null;before=snapshot();undo=[];
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
- document.body.classList.add('editing');fold.hidden=box.hidden=false;toolsOpen(true);
+ document.body.classList.add('editing');fold.hidden=box.hidden=false;toolsOpen(false);
  note.textContent=(portrait?t('mobil · ','mobile · '):t('masaüstü · ','desktop · '))+t('sürükle · iki parmakla boyutlandır','drag · pinch to resize');
  redraw()
 }
 function finish(){
- editing=false;stopGesture();fold.hidden=bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();adaptScreen()
+ editing=false;stopGesture();quick.hidden=fold.hidden=bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();adaptScreen()
 }
 picker.onchange=()=>{active=picker.value;redraw()};
 function resizeFrom(base,factor,center){
@@ -743,13 +753,13 @@ area.addEventListener('pointermove',e=>{
   if(pinch){
    const d=distance();
    if(!pinch.changed){if(Math.abs(d-pinch.distance)<2)return;remember();pinch.changed=true}
-   document.body.classList.add('room-drag');
+   toolsOpen(false);document.body.classList.add('room-drag');
    resizeFrom(pinch.base,d/pinch.distance,true);return
   }
  }
  if(!drag||drag.id!==e.pointerId)return;
  const [x,y,w,h,z]=drag.base,dx=(e.clientX-drag.px)*drag.unit,dy=(e.clientY-drag.py)*drag.unit;
- if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true;document.body.classList.add('room-drag')}
+ if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true;toolsOpen(false);document.body.classList.add('room-drag')}
  if(drag.corner)resizeFrom(drag.base,1+(w*dx+h*dy)/(w*w+h*h),false);
  else{positions[active]=[limitAxis(Math.round(x+dx),w,stageW),limitAxis(Math.round(y+dy),h,stageH),w,h,z];redraw()}
 });
@@ -765,7 +775,7 @@ $('#resetRoom').onclick=()=>{remember();restore({pos:copy(layout),extra:{},activ
 $('#cancelRoom').onclick=()=>{restore(before);finish()};
 $('#saveRoom').onclick=async()=>{
  const data=encodeRoom();
- try{await roomAdmin.save({[sectionKey]:JSON.parse(data)})}catch{note.textContent=t('kaydedilemedi · tekrar dene','save failed · retry');return}
+ try{await roomAdmin.save({[sectionKey]:JSON.parse(data)})}catch{toolsOpen(true);note.textContent=t('kaydedilemedi · tekrar dene','save failed · retry');return}
  try{localStorage.setItem(key,data)}catch{}
  if(location.hash.startsWith('#room='))history.replaceState(null,'',location.pathname+location.search);
  finish()
