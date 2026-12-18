@@ -25,7 +25,6 @@ dialog p{margin:.45em 0}
 #directory>*{padding:4px;line-height:1.2}
 @media(max-width:520px){header{padding-bottom:34px}#sitemap,#lang{top:auto;bottom:0;transform:none;font-size:21px}#sitemap{left:5%}}
 
-
 #finger{display:none;position:fixed;top:0;left:0;pointer-events:none;z-index:10;width:56px;height:49px;background:var(--hand-image) center/contain no-repeat;user-select:none}
 #finger.visible{display:block}
 @media (any-pointer:coarse){
@@ -47,23 +46,6 @@ dialog p{margin:.45em 0}
 
 #finger span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;font-size:22px;line-height:1.3;text-shadow:0 1px 3px #000,0 0 7px #000,0 0 12px #000}
 
-#windowView{padding:0;border:0;background:transparent;width:min(99vw,118dvh,1120px);max-width:none;max-height:none;overflow:visible}
-#windowView::backdrop{background:#000e}
-#windowView form{z-index:2;top:-28px;right:10px;font-size:30px}
-#casement{position:relative;width:100%;aspect-ratio:4/3}
-#casement a{position:absolute;inset:16.85% 15.9% 16.25% 14.35%;background:black;clip-path:polygon(0 0,53% 1.2%,100% .6%,99.6% 100%,.3% 100%)}
-#casement img{position:static;display:block;width:100%;height:100%;object-fit:cover}
-#casement img:not([src]){display:none}
-#casement span{position:absolute;left:28%;width:46%;top:45%;pointer-events:none}
-
-
-
-
-
-
-
-
-
 body{background:radial-gradient(ellipse at 25% 28%,#762933,#55131f 53%,#370d17);color:#fae6cc}
 main{width:min(99vw,170dvh);padding:0}
 header{margin:0;padding:0;position:absolute;inset:0 0 auto;z-index:10}
@@ -77,14 +59,14 @@ section button.lit .photo{transform:rotate(3deg)}
 section span{top:0;font-size:clamp(17px,2vw,29px);z-index:8}
 section button.lit span{opacity:1}
 section .n2 span{top:15%}
-section .n4 span{top:18%}
+
 section .n7 span{top:31%;left:45%}
 section :is(.desk,.case,.n1,.n5,.n6,.n7,.n8,.n9,.n10)::before{
  content:'';position:absolute;left:3%;right:-3%;bottom:-2%;height:8%;background:radial-gradient(ellipse,#140709cc,transparent 70%);pointer-events:none;z-index:-1}
 section :is(.desk,.case)::before{bottom:-4%;height:8%}
 section .n1::before{bottom:-1%;height:16%}
 section .n7::before{bottom:-1%;height:5%}
-section .n4 .photo,.n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
+section .n2 .photo{filter:drop-shadow(4px 5px 3px #20050891)}
 @media(pointer:coarse){section span{display:none}}
 @media(prefers-reduced-motion:reduce){.photo{transition:none}}
 
@@ -105,8 +87,6 @@ section .n6.lit .photo{transform:rotate(3deg) perspective(350px) rotateX(18deg)}
 section .n7 span{top:40%}
 section .n8 span{left:64%}
 section .n9 span{left:60%}
-
-
 
 .editing header,.editing section span{display:none}
 .editing section{touch-action:none;cursor:move!important;user-select:none}
@@ -143,7 +123,6 @@ section .n9 span{left:60%}
 #editor input[type=number]{width:62px;background:#2b140f;color:inherit;border:1px solid #936953;font:inherit}
 #editor:not([hidden]){max-height:42dvh;overflow:auto;touch-action:pan-y;gap:3px 12px}
 
-
 /* Portrait keeps room coordinates independent of browser chrome. */
 body.portrait{height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
 body.portrait main{width:min(99vw,calc(56.25dvh - 26px));transform:translateY(-17px);position:static}
@@ -162,7 +141,6 @@ body.portrait .drawer span{font-size:13px}
 body.portrait #roomAdmin:not([hidden]){top:auto;bottom:1%;right:50%;transform:translateX(50%)}
 body.portrait.editing #roomAdmin:not([hidden]){top:0;bottom:auto;right:0;transform:none}
 body.portrait #finger{z-index:80}
-
 
 #finger{width:80px;height:70px;z-index:90}
 #editor #layers{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
