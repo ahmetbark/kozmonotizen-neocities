@@ -11,10 +11,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room48&lang='+t('en','tr');
+$('#lang').href='?v=room50&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room48&lang='+document.documentElement.lang;
+const query='?v=room50&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -94,6 +94,7 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
+ if(e.target.closest('#roomAdmin'))return;
  if(editing)return;
  if(login.open||e.touches.length!==1||modal.open||viewer.open){release();return}
  const t=e.touches[0];
@@ -518,7 +519,18 @@ login.innerHTML='<form><h2 id="walletTitle">'+t('yönetici girişi','admin login
 document.body.append(login);
 const form=login.querySelector('form'),field=form.querySelector('input'),feedback=form.querySelector('output'),submit=form.querySelector('[type=submit]');
 let openEditor,attempt=0;
+function launchRoom(){
+ if(!roomAdmin.active||editing)return;
+ openEditor??=setupEditor(roomAdmin.toolbar);openEditor()
+}
+function adminChange(){
+ if(!roomAdmin.active){if(editing)$('#cancelRoom').click();return}
+ if(location.hash==='#editor'){history.replaceState(null,'',location.pathname+location.search);launchRoom()}
+}
+window.addEventListener('room-admin-change',adminChange);
+window.addEventListener('edit-room',launchRoom);
 function askPassword(){
+ if(roomAdmin.active)return launchRoom();
  if(editing||login.open)return;
  release();current?.clear();current=null;feedback.textContent='';form.reset();submit.disabled=false;login.showModal();field.focus()
 }
@@ -527,21 +539,20 @@ login.onclose=()=>{attempt++;form.reset()};
 form.onsubmit=async e=>{
  e.preventDefault();if(submit.disabled)return;
  const n=++attempt;
- const packed=Uint8Array.from(atob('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'),c=>c.charCodeAt(0));
+
  const pass=new TextEncoder().encode(field.value);field.value='';submit.disabled=true;feedback.textContent='…';
  let html;
  try{
   const material=await crypto.subtle.importKey('raw',pass,'PBKDF2',false,['deriveKey']);
-  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:packed.slice(0,16)},material,{name:'AES-GCM',length:256},false,['decrypt']);
-  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.slice(16,28)},k,packed.slice(28));
-  html=JSON.parse(new TextDecoder().decode(data))[document.documentElement.lang==='en'?1:0]
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:roomAdmin.salt},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  if(!login.open||n!==attempt)return;
+  await roomAdmin.login(k);html=roomAdmin.toolbar
  }catch(err){
   if(login.open&&n===attempt){feedback.textContent=err.name==='OperationError'?t('şifre yanlış','incorrect password'):t('giriş açılamadı','login unavailable');submit.disabled=false;field.focus()}
   return
  }finally{pass.fill(0)}
  if(!login.open||n!==attempt)return;
  login.close();
- try{sessionStorage.setItem('room.gallery.until',String(Date.now()+1800000))}catch{}
  openEditor??=setupEditor(html);openEditor()
 };
 function setupEditor(toolbar){
@@ -556,9 +567,7 @@ fave.onclick=()=>{
  location.assign('/sanat/begendiklerim.html'+query)
 };
 bar.prepend(fave);
-const signout=document.createElement('button');signout.textContent=t('çıkış','sign out');
-signout.onclick=()=>{sessionStorage.removeItem('room.gallery.until');$('#cancelRoom').click()};
-bar.append(signout);
+
 const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
 for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
 let active='6',before,drag,undo=[];
@@ -636,7 +645,7 @@ $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
   const a=document.createElement('a');a.download='oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
- const link=location.origin+location.pathname+'?v=room48#room='+encodeURIComponent(encodeRoom());
+ const link=location.origin+location.pathname+'?v=room50#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{

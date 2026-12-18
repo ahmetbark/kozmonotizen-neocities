@@ -106,12 +106,12 @@ function inspect(link,img,id,title,author){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
  obj.animate([{transform:'translateY(5%) rotateX(-10deg) rotateY(-34deg) scale(.72)'},{transform:'rotateX(0deg) rotateY(0deg) scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})
 }
-const reviewKey='kozmonotizen.reviews.1',sessionKey='room.gallery.until',lang=t('tr','en');
+const reviewKey='kozmonotizen.reviews.1',lang=t('tr','en');
 const published={};
 let reviews={};
 try{reviews=JSON.parse(localStorage.getItem(reviewKey)||'{}')||{}}catch{}
 const review=id=>({...published[id],...reviews[id]});
-function admin(){try{return Number(sessionStorage.getItem(sessionKey))>Date.now()}catch{return false}}
+function admin(){return roomAdmin.active}
 const toolbar=document.createElement('div');toolbar.id='manage';document.querySelector('h1').after(toolbar);
 const message=document.createElement('output');message.id='ratingMessage';document.body.append(message);
 let toastTimer;
@@ -176,7 +176,7 @@ function refresh(){
    if(!admin())return refresh();
    const data=Object.fromEntries(Object.keys(notes).map(id=>[id,review(id)]).filter(([,v])=>Object.keys(v).length));
    const a=document.createElement('a');a.download='begendiklerim.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-  }),action(t('çıkış','sign out'),()=>{sessionStorage.removeItem(sessionKey);refresh()}))
+  }))
  }
  for(const id of Object.keys(notes))replaceStars(id);
  if(panel.open)openDetails(current.closest('figure').dataset.work)
@@ -237,6 +237,6 @@ for(const [name,ids] of groups){
 }
 refresh();
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
-if(admin())setTimeout(refresh,Math.max(1,Number(sessionStorage.getItem(sessionKey))-Date.now()+50));
+window.addEventListener('room-admin-change',refresh);
 
 })();
