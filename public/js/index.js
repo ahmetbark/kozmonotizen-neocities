@@ -369,6 +369,10 @@ function syncPhotos(picker){
    b=document.createElement('button');b.dataset.room=id;b.className='added';
    const img=new Image();img.alt='';img.className='photo';img.src=o.src;
    b.append(document.createElement('span'),img);area.append(b);
+   if(id==='pic1797588924289'){
+    const steam=document.createElement('i');
+    steam.className='cupSteam';steam.setAttribute('aria-hidden','true');b.append(steam)
+   }
    b.hit=(x,y)=>{const r=b.getBoundingClientRect();return !!(editing||extras[id]?.link)&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
    b.onclick=()=>{if(!editing&&extras[id]?.link)location.assign(extras[id].link+query)};
    const clear=()=>b.classList.remove('lit'),showLight=()=>b.classList.add('lit');

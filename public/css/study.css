@@ -158,3 +158,13 @@ body.room-drag #quickSave{visibility:hidden;pointer-events:none}
 #editor:not([hidden]){box-sizing:border-box}
 
 section .roomRemoved{display:none!important;pointer-events:none!important}
+
+/* Animated steam by hatmix, CC0. https://opengameart.org/content/animated-steam
+   Play the supplied strip of 50 consecutive 64px frames. */
+.added[data-room="pic1797588924289"]{overflow:visible}
+.cupSteam{position:absolute;pointer-events:none;left:22%;bottom:69%;width:52%;height:158%;
+ background:url('/images/room/steam-wall.png') no-repeat 0 0 / 5000% 100%;
+ opacity:.48;mask-image:linear-gradient(to right,transparent,#000 32% 68%,transparent);
+ animation:steamFrames 3.4s steps(50,end) infinite}
+@keyframes steamFrames{to{background-position-x:102.04081633%}}
+@media(prefers-reduced-motion:reduce){.cupSteam{animation:none}}
