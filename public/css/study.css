@@ -159,25 +159,21 @@ body.room-drag #quickSave{visibility:hidden;pointer-events:none}
 
 section .roomRemoved{display:none!important;pointer-events:none!important}
 
-/* Animated steam by hatmix, CC0. https://opengameart.org/content/animated-steam
-   Play the supplied strip of 50 consecutive 64px frames. */
-.added[data-room="pic1797588924289"]{overflow:visible}
-.cupSteam{position:absolute;pointer-events:none;left:30%;bottom:70%;width:36%;height:210%;
- transform-origin:50% 100%;transform:skewX(3deg);
- background:url('/images/room/steam-wall.png') no-repeat 0 0 / 5000% 100%;
- opacity:.31;mask-image:linear-gradient(to right,transparent,#000 47% 53%,transparent);
- animation:steamFrames 4.7s steps(50,end) infinite}
-@keyframes steamFrames{to{background-position-x:102.04081633%}}
-@media(prefers-reduced-motion:reduce){.cupSteam{animation:none}}
 
-/* Smoke Aura, Beast, CC0 — https://opengameart.org/content/smoke-aura
-   Use the original animated GIF's luminance for the drifting upper wisps. */
-@media(prefers-reduced-motion:no-preference){
- .added[data-room="pic1797588924289"]::after{
-  content:"";position:absolute;pointer-events:none;left:4%;bottom:72%;width:76%;height:182%;
-  transform:skewX(-5deg);transform-origin:50% 100%;
-  background:url('/images/room/tea-wisps.gif') center / 100% 100% no-repeat;
-  mix-blend-mode:screen;opacity:.57;
-  mask-image:linear-gradient(to top,transparent,black 29%,#000b 65%,transparent 98%);
- }
+/* ParticleFX Studio, Cooking Steam, 8-frame strip
+   https://www.particlefx.studio/effects/cooking-steam */
+.added[data-room="pic1797588924289"]{overflow:visible}
+.cupSteam{position:absolute;pointer-events:none;left:14%;bottom:70%;width:68%;height:116%;
+ overflow:hidden;mask-image:radial-gradient(ellipse 50% 67% at 50% 58%,#000 38%,transparent 99%)}
+@supports (mask-mode:luminance){
+ .cupSteam::before{content:"";position:absolute;inset:0 0 auto;height:159%;background:#fff1dd;
+ mask-image:url('/images/room/cooking-steam.webp');mask-mode:luminance;mask-repeat:no-repeat;
+ mask-size:800% 100%;mask-position:0 0;animation:cupFrames 3s steps(8,end) infinite}
 }
+@keyframes cupFrames{to{mask-position:114.2857143% 0}}
+@media(prefers-reduced-motion:reduce){.cupSteam::before{animation:none}}
+/* CRT display treatment, independent of room geometry */
+body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+ background:repeating-linear-gradient(0deg,rgba(6,0,8,.17) 0 1px,transparent 1px 3px),
+ repeating-linear-gradient(90deg,#ff201009 0 1px,#20ff4006 1px 2px,#307aff0a 2px 3px),
+ radial-gradient(ellipse at center,transparent 53%,rgba(9,0,6,.29) 100%)}
