@@ -163,3 +163,9 @@ body.portrait #roomAdmin:not([hidden]){top:auto;bottom:1%;right:50%;transform:tr
 body.portrait.editing #roomAdmin:not([hidden]){top:0;bottom:auto;right:0;transform:none}
 body.portrait #finger{z-index:80}
 @media(max-height:600px){body.portrait.editing main{width:min(96vw,33dvh);transform:translateY(-19dvh)}}
+
+#finger{width:80px;height:70px;z-index:90}
+#editor #layers{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#layers span{color:#e2bc86;font-variant-numeric:tabular-nums}
+#editor:not([hidden]){max-height:35dvh;overflow:auto}
+body.editing section{overflow:visible}

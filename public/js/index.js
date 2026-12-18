@@ -47,7 +47,7 @@ sitemap.onclick=()=>{
 let editing=false;
 const hoverTargets=new Map();
 function matchSpot(x,y){
- return [...hoverTargets.keys()].filter(b=>b.hit?.(x,y)).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+ return [...area.children].reverse().filter(b=>b.hit?.(x,y)).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
 }
 let current;
 area.onpointermove=e=>{
@@ -82,12 +82,12 @@ const finger=$('#finger');
 let contact=null,lit=null;
 function point(touch){
  const x=touch.clientX,y=touch.clientY;
- finger.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
+ finger.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-52%)';
  const next=hoverTargets.get(matchSpot(x,y));
  if(next!==lit){lit?.clear();lit=next;lit?.showLight();finger.firstChild.textContent=lit?.name||""}
  const label=finger.firstChild,edge=label.offsetWidth/2+6;
- label.style.left=(28+Math.max(edge,Math.min(innerWidth-edge,x))-x)+"px";
- label.style.bottom=y<84?"-78px":"100%";
+ label.style.left=(finger.offsetWidth/2+Math.max(edge,Math.min(innerWidth-edge,x))-x)+"px";
+ label.style.bottom=y<72?"-44px":"100%";
 }
 function release(){
  if(!contact)return;
@@ -431,7 +431,7 @@ async function mount(parent,src){
  }
  parent.append(c);
  if(id==='desk')drawers(c);
- if(node.tagName==='BUTTON')node.hit=(px,py)=>{
+ node.hit=(px,py)=>{
   const r=node.getBoundingClientRect();
   return ctx.isPointInPath(mask,(px-r.left)*c.width/r.width,(py-r.top)*c.height/r.height,id==='7'?'evenodd':'nonzero')
  }
@@ -464,7 +464,7 @@ function drawers(source){
   if(left){
    wallet=document.createElement('button');wallet.className='walletEntry';wallet.hidden=true;
    const title=t('cüzdan','wallet');
-   wallet.setAttribute('aria-label',title);wallet.innerHTML='<span>'+title+'</span>';wallet.style.zIndex=12;area.append(wallet);
+   wallet.setAttribute('aria-label',title);wallet.innerHTML='<span>'+title+'</span>';wallet.style.zIndex=100003;area.append(wallet);
    const clear=()=>{wallet.classList.remove('lit');item.classList.remove('turn')};
    const showLight=()=>{wallet.classList.add('lit');item.classList.add('turn')};
    wallet.onfocus=showLight;wallet.onblur=clear;wallet.onclick=()=>{clear();askPassword()};
@@ -474,8 +474,8 @@ function drawers(source){
   }
   b.onclick=()=>{const open=b.classList.toggle('open');
    if(wallet){wallet.hidden=!open;const [dx,dy,dw,dh]=positions.desk;
-    place(wallet,[dx+dw*(x+.029),dy+dh*.279,dw*.132,dh*.156,12])}
-  if(open)loadInside();b.style.zIndex=open?8:5;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
+    place(wallet,[dx+dw*(x+.029),dy+dh*.279,dw*.132,dh*.156,100003])}
+  if(open)loadInside();b.style.zIndex=open?100002:positions.desk[4]+1;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
   hoverTargets.set(b,{button:b,name,showLight,clear})
  }
 }
@@ -484,34 +484,35 @@ if(!portrait)for(const p of Object.values(layout)){p[0]+=72;p[1]+=42}
 const key=portrait?'ahmet-room-portrait-1':'ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const destinations=[['','—'],['/projeler.html',t('projeler','projects')],['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],['/sanat/yaptiklarim.html',t('yaptıklarım','my work')],['/oda.html',t('harita','map')],['/atlas.html',t('bilgisel','knowledge')],['/',t('ana sayfa','home')]];
+const limitAxis=(n,w,end)=>clamp(n,Math.min(24,w)-w,end-Math.min(w,24));
 function decodeRoom(s){
  try{
   const parsed=JSON.parse(s),legacy=Array.isArray(parsed),list=legacy?parsed:parsed.coords;
   if(list.length!==ids.length||Boolean(parsed.portrait)!==portrait)return;
   const next=copy(layout);
   function check(a){
-   if(!Array.isArray(a)||a.length!==4||!a.every(Number.isFinite))throw Error();
+   if(!Array.isArray(a)||![4,5].includes(a.length)||!a.every(Number.isFinite))throw Error();
    const [x,y,w,h]=a;
-   if(x<0||y<0||w<12||h<12||x+w>stageW+1||y+h>stageH+1)throw Error()
+   if(w<12||h<12||w>stageW*3||h>stageH*3||x+w<1||y+h<1||x>=stageW||y>=stageH||(a.length===5&&(!Number.isInteger(a[4])||a[4]<0||a[4]>100000)))throw Error()
   }
-  ids.forEach((id,i)=>{const a=list[i];if(legacy){a[0]+=72;a[1]+=42}check(a);next[id]=[...a,layout[id][4]]});
+  ids.forEach((id,i)=>{const a=list[i];if(legacy){a[0]+=72;a[1]+=42}check(a);next[id]=a.length===5?a:[...a,layout[id][4]]});
   const extra={};
   for(const [id,o] of Object.entries(parsed.photos||{})){
    if(!/^pic[0-9]+$/.test(id)||!/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(o.src)||!destinations.some(d=>d[0]===o.link))return;
-   check(o.rect);next[id]=[...o.rect,10];extra[id]={src:o.src,link:o.link}
+   check(o.rect);next[id]=o.rect.length===5?o.rect:[...o.rect,10];extra[id]={src:o.src,link:o.link}
   }return {pos:next,extra}
  }catch{}
 }
 function savedRoom(){try{return decodeRoom(localStorage.getItem(key))}catch{}}
 const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom();
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
-const encodeRoom=()=>JSON.stringify({portrait,coords:ids.map(id=>positions[id].slice(0,4)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,4)}]))});
+const encodeRoom=()=>JSON.stringify({portrait,coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})
 }
 function alignDrawer(el){
  const [x,y,w,h]=positions.desk,[a,b,c,d]=el.drawer;
- place(el,[x+a*w,y+b*h,c*w,d*h,el.classList.contains('open')?7:5])
+ place(el,[x+a*w,y+b*h,c*w,d*h,el.classList.contains('open')?100002:positions.desk[4]+1])
 }
 
 function syncPhotos(picker){
@@ -616,7 +617,7 @@ const bar=document.createElement('aside'),box=document.createElement('aside');
 box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
 bar.hidden=true;bar.id='editor';document.body.append(bar);
 bar.innerHTML=toolbar;
- $('#rw').max=stageW;$('#rh').max=stageH;
+ $('#rw').max=stageW*3;$('#rh').max=stageH*3;
 const fave=document.createElement('button');
 fave.textContent=t('beğendiklerim ★','favorites ★');
 fave.onclick=()=>{
@@ -628,6 +629,22 @@ bar.prepend(fave);
 const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
 for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
 let active='6',before,drag,undo=[];
+const layers=document.createElement('span'),rank=document.createElement('span');
+layers.id='layers';picker.after(layers);
+function layerOrder(){
+ return [...area.querySelectorAll('[data-room]')].map(el=>el.dataset.room).filter(id=>positions[id]).sort((a,b)=>positions[a][4]-positions[b][4])
+}
+for(const [delta,title] of [[-1,t('geriye','backward')],[1,t('öne','forward')]]){
+ const btn=document.createElement('button');btn.type='button';btn.textContent=title;
+ btn.onclick=()=>{
+  const order=layerOrder(),i=order.indexOf(active);
+  if(i<0||!order[i+delta])return;
+  remember();order.splice(i,1);order.splice(i+delta,0,active);
+  order.forEach((id,n)=>positions[id][4]=(n+1)*4);redraw()
+ };
+ layers.append(btn)
+}
+layers.insertBefore(rank,layers.lastChild);
 const dest=$('#toRoom'),pickFile=$('#fileRoom');
 for(const [url,title] of destinations)dest.add(new Option(title,url));
 const snapshot=()=>({pos:copy(positions),extra:{...extras},active});
@@ -641,7 +658,12 @@ function redraw(){
 
  for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
  area.querySelectorAll('.drawer').forEach(alignDrawer);
- place(box,[...positions[active].slice(0,4),30]);
+ place(box,[...positions[active].slice(0,4),100010]);
+ const order=layerOrder(),idx=order.indexOf(active);
+ rank.textContent=t('katman ','layer ')+(idx+1)+'/'+order.length;
+ layers.firstChild.disabled=idx<=0;layers.lastChild.disabled=idx>=order.length-1;
+ const [bw,bh]=layout[active]?.slice(2,4)||[180,180];
+ size.max=Math.ceil(300*Math.min(stageW/bw,stageH/bh));size.min=1;
  size.value=100*positions[active][2]/(layout[active]?.[2]||180);picker.value=active;
  $('#undoRoom').disabled=!undo.length
 }
@@ -661,9 +683,9 @@ function finish(){
 picker.onchange=()=>{active=picker.value;redraw()};
 function resizeFrom(base,factor,center){
  const [x,y,w,h,z]=base;
- factor=clamp(factor,Math.max(12/w,12/h),Math.min((center?stageW:stageW-x)/w,(center?stageH:stageH-y)/h));
+ factor=clamp(factor,Math.max(12/w,12/h),Math.min(stageW*3/w,stageH*3/h));
  const W=Math.round(w*factor),H=Math.round(h*factor);
- positions[active]=[clamp(Math.round(x+(center?(w-W)/2:0)),0,stageW-W),clamp(Math.round(y+(center?(h-H)/2:0)),0,stageH-H),W,H,z];redraw()
+ positions[active]=[limitAxis(Math.round(x+(center?(w-W)/2:0)),W,stageW),limitAxis(Math.round(y+(center?(h-H)/2:0)),H,stageH),W,H,z];redraw()
 }
 let sliding;
 size.oninput=()=>{if(!sliding){remember();sliding=positions[active]}resizeFrom(sliding,size.value/100*(layout[active]?.[2]||180)/sliding[2],true)};
@@ -686,7 +708,7 @@ area.addEventListener('pointermove',e=>{
  const [x,y,w,h,z]=drag.base,dx=(e.clientX-drag.px)*drag.unit,dy=(e.clientY-drag.py)*drag.unit;
  if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true}
  if(drag.corner)resizeFrom(drag.base,1+(w*dx+h*dy)/(w*w+h*h),false);
- else{positions[active]=[clamp(Math.round(x+dx),0,stageW-w),clamp(Math.round(y+dy),0,stageH-h),w,h,z];redraw()}
+ else{positions[active]=[limitAxis(Math.round(x+dx),w,stageW),limitAxis(Math.round(y+dy),h,stageH),w,h,z];redraw()}
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(type,()=>drag=null);
 area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -713,12 +735,12 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,select'))return;
  const step=e.shiftKey?10:1,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
  if(!d)return;e.preventDefault();remember();
- const p=positions[active];p[0]=clamp(p[0]+d[0],0,stageW-p[2]);p[1]=clamp(p[1]+d[1],0,stageH-p[3]);redraw()
+ const p=positions[active];p[0]=limitAxis(p[0]+d[0],p[2],stageW);p[1]=limitAxis(p[1]+d[1],p[3],stageH);redraw()
 });
 for(const [sel,idx,max] of [['#rw',2,stageW],['#rh',3,stageH]]){
  $(sel).onchange=e=>{
-  remember();const p=positions[active],v=clamp(Math.round(+e.target.value||p[idx]),12,max);
-  p[idx-2]=clamp(Math.round(p[idx-2]+(p[idx]-v)/2),0,max-v);p[idx]=v;redraw()
+  remember();const p=positions[active],v=clamp(Math.round(+e.target.value||p[idx]),12,max*3);
+  p[idx-2]=limitAxis(Math.round(p[idx-2]+(p[idx]-v)/2),v,max);p[idx]=v;redraw()
  }
 }
 dest.onchange=()=>{remember();extras[active]={...extras[active],link:dest.value};redraw()};
@@ -734,7 +756,7 @@ pickFile.onchange=async()=>{
   const src=c.toDataURL('image/webp',.9);
   remember();active='pic'+Date.now();extras[active]={src,link:''};
   const w=clamp(Math.round(220*c.width/c.height),12,220),h=clamp(Math.round(w*c.height/c.width),12,220);
-  positions[active]=[Math.round((stageW-w)/2),Math.round((stageH-h)/2),w,h,10];redraw();
+  positions[active]=[Math.round((stageW-w)/2),Math.round((stageH-h)/2),w,h,Math.max(...Object.values(positions).map(p=>p[4]))+4];redraw();
   note.textContent=t('fotoğraf eklendi · bağlantı listesinden sayfa seç','photo added · choose a destination')
  }catch{note.textContent=t('fotoğraf açılamadı','could not load photo')}
 };
