@@ -1,3 +1,4 @@
+(()=>{
 document.querySelector('h1').textContent=t('beğendiklerim','favorites');
 document.title=t('beğendiklerim','favorites')+' · kozmonotizen';
 const back=document.getElementById('back');
@@ -237,3 +238,5 @@ for(const [name,ids] of groups){
 refresh();
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 if(admin())setTimeout(refresh,Math.max(1,Number(sessionStorage.getItem(sessionKey))-Date.now()+50));
+
+})();
