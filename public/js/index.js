@@ -1,3 +1,4 @@
+(()=>{
 // Ordered dithering: perturb each channel before palette quantization.
 {
  const tile=document.createElement('canvas');tile.width=tile.height=4;
@@ -10,10 +11,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room45&lang='+t('en','tr');
+$('#lang').href='?v=room46&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room45&lang='+document.documentElement.lang;
+const query='?v=room46&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -41,7 +42,7 @@ sitemap.onclick=()=>{
   else item.onclick=()=>{modal.close();target()};
   $('#directory').append(item)
  }
- const edit=document.createElement('button');edit.textContent=t('odayı düzenle','edit room');edit.id='editRoom';edit.onclick=()=>{modal.close();startEditor()};$('#directory').append(edit)
+
 };
 let editing=false;
 const hoverTargets=new Map();
@@ -51,6 +52,7 @@ function matchSpot(x,y){
 let current;
 area.onpointermove=e=>{
  if(editing||e.pointerType==='touch')return;
+ if(login.open)return;
  const next=hoverTargets.get(matchSpot(e.clientX,e.clientY));
  if(next!==current){current?.clear();next?.showLight();current=next}
 };
@@ -93,7 +95,7 @@ function release(){
 }
 document.addEventListener('touchstart',e=>{
  if(editing)return;
- if(e.touches.length!==1||modal.open||viewer.open){release();return}
+ if(login.open||e.touches.length!==1||modal.open||viewer.open){release();return}
  const t=e.touches[0];
  if(t.clientX<22||t.clientX>innerWidth-22){release();return}
  if(document.activeElement?.matches('button'))document.activeElement.blur();
@@ -121,7 +123,7 @@ document.addEventListener('touchcancel',release);
 window.addEventListener('blur',release);
 function resetStudy(){
  release();
- if(modal.open)modal.close();
+ if(login.open)login.close();if(editing)$('#cancelRoom').click();if(modal.open)modal.close();
  if(viewer.open)viewer.close();
  for(const hit of hoverTargets.values())hit.clear();
 }
@@ -421,12 +423,27 @@ function drawers(source){
   const tray=new Image(),item=new Image();tray.className='tray';item.className=left?'wallet':'prop';
   tray.alt='';item.alt=left?t('cüzdan','wallet'):t('tabanca','revolver');
   for(const photo of [tray,item])photo.referrerPolicy='no-referrer';
-  const loadInside=()=>{if(tray.src)return;tray.src=common+'8/8f/Wooden_Tray.jpg';item.src=common+(left?'c/ca/Brown_wallet.jpg':'b/b8/Colt_Police_Positive_Special.png')};
+  const loadInside=()=>{if(tray.src)return;tray.src=common+'8/8f/Wooden_Tray.jpg';item.src=common+(left?'c/ce/Leather_bi-fold_wallet_by_Eugene_Pik_%282021%29_04.jpg':'b/b8/Colt_Police_Positive_Special.png')};
   inside.append(tray,item);b.append(label,inside,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?2.35*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
   b.onfocus=showLight;b.onblur=clear;
-  b.onclick=()=>{const open=b.classList.toggle('open');if(open)loadInside();b.style.zIndex=open?8:5;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
+  let wallet;
+  if(left){
+   wallet=document.createElement('button');wallet.className='walletEntry';wallet.hidden=true;
+   const title=t('cüzdan','wallet');
+   wallet.setAttribute('aria-label',title);wallet.innerHTML='<span>'+title+'</span>';wallet.style.zIndex=12;area.append(wallet);
+   const clear=()=>{wallet.classList.remove('lit');item.classList.remove('turn')};
+   const showLight=()=>{wallet.classList.add('lit');item.classList.add('turn')};
+   wallet.onfocus=showLight;wallet.onblur=clear;wallet.onclick=()=>{clear();askPassword()};
+   wallet.hit=(x,y)=>{if(wallet.hidden||!b.classList.contains('open'))return false;
+    const r=inside.getBoundingClientRect();return x>=r.left+r.width*.15&&x<=r.right-r.width*.15&&y>=r.top+r.height*.14&&y<=r.bottom-r.height*.14};
+   hoverTargets.set(wallet,{name:title,button:wallet,clear,showLight})
+  }
+  b.onclick=()=>{const open=b.classList.toggle('open');
+   if(wallet){wallet.hidden=!open;const [dx,dy,dw,dh]=positions.desk;
+    place(wallet,[dx+dw*(x+.029),dy+dh*.279,dw*.132,dh*.156,12])}
+  if(open)loadInside();b.style.zIndex=open?8:5;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
   hoverTargets.set(b,{button:b,name,showLight,clear})
  }
 }
@@ -464,28 +481,17 @@ function alignDrawer(el){
  const [x,y,w,h]=positions.desk,[a,b,c,d]=el.drawer;
  place(el,[x+a*w,y+b*h,c*w,d*h,el.classList.contains('open')?7:5])
 }
-const bar=document.createElement('aside'),box=document.createElement('aside');
-box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
-bar.hidden=true;bar.id='editor';document.body.append(bar);
-bar.innerHTML='<select aria-label="'+t('eşya','object')+'"></select><label>'+t('boyut','size')+' <input type="range" min="25" max="225" value="100"></label><button id="undoRoom">'+t('geri al','undo')+'</button><button id="resetRoom">'+t('sıfırla','reset')+'</button><button id="shareRoom">'+t('bağlantıyı kopyala','copy link')+'</button><button id="cancelRoom">'+t('iptal','cancel')+'</button><button id="saveRoom">'+t('kaydet','save')+'</button><output></output>';
-bar.querySelector('label').insertAdjacentHTML('afterend','<label>'+t('en','width')+' <input id="rw" type="number" min="12" max="1344"></label><label>'+t('boy','height')+' <input id="rh" type="number" min="12" max="784"></label><button id="addPhoto">'+t('+ fotoğraf','+ photo')+'</button><input type="file" id="fileRoom" accept="image/jpeg,image/png,image/webp,image/avif" hidden><label id="targetLabel">'+t('bağlantı','link')+' <select id="toRoom"></select></label><button id="removePhoto">'+t('fotoğrafı sil','remove photo')+'</button>');
-const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
-for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
-let active='6',before,drag,undo=[];
-const dest=$('#toRoom'),pickFile=$('#fileRoom');
-for(const [url,title] of destinations)dest.add(new Option(title,url));
-const snapshot=()=>({pos:copy(positions),extra:{...extras},active});
-function restore(s){positions=s.pos;extras=s.extra;active=s.active;redraw()}
-function syncPhotos(){
+
+function syncPhotos(picker){
  for(const b of area.querySelectorAll('.added')){
   if(extras[b.dataset.room])continue;
-  hoverTargets.delete(b);picker.querySelector('[value="'+b.dataset.room+'"]')?.remove();b.remove()
+  hoverTargets.delete(b);picker?.querySelector('[value="'+b.dataset.room+'"]')?.remove();b.remove()
  }
  Object.entries(extras).forEach(([id,o],i)=>{
   let b=area.querySelector('[data-room="'+id+'"]');
   const title=t('fotoğraf ','photo ')+(i+1);
   if(!b){
-   picker.add(new Option(title,id));
+   
    b=document.createElement('button');b.dataset.room=id;b.className='added';
    const img=new Image();img.alt='';img.className='photo';img.src=o.src;
    b.append(document.createElement('span'),img);area.append(b);
@@ -495,13 +501,61 @@ function syncPhotos(){
    b.onfocus=showLight;b.onblur=clear;hoverTargets.set(b,{button:b,clear,showLight})
   }
   const name=destinations.find(d=>d[0]===o.link)?.[1];
-  picker.querySelector('[value="'+id+'"]').textContent=title;
+  if(picker){
+   if(!picker.querySelector('[value="'+id+'"]'))picker.add(new Option(title,id));
+   picker.querySelector('[value="'+id+'"]').textContent=title
+  }
   b.firstChild.textContent=o.link?name:'';b.setAttribute('aria-label',o.link?name:title);
   b.tabIndex=o.link?0:-1;hoverTargets.get(b).name=o.link?name:''
  })
 }
+
+syncPhotos();
+for(const el of area.querySelectorAll('.added'))place(el,positions[el.dataset.room]);
+const login=document.createElement('dialog');
+login.id='walletLogin';login.setAttribute('aria-labelledby','walletTitle');
+login.innerHTML='<form><h2 id="walletTitle">'+t('yönetici girişi','admin login')+'</h2><input type="password" required autocomplete="off" aria-label="'+t('şifre','password')+'" placeholder="'+t('şifre','password')+'"><output role="status"></output><button type="button">'+t('iptal','cancel')+'</button><button type="submit">'+t('giriş','sign in')+'</button></form>';
+document.body.append(login);
+const form=login.querySelector('form'),field=form.querySelector('input'),feedback=form.querySelector('output'),submit=form.querySelector('[type=submit]');
+let openEditor,attempt=0;
+function askPassword(){
+ if(editing||login.open)return;
+ release();current?.clear();current=null;feedback.textContent='';form.reset();submit.disabled=false;login.showModal();field.focus()
+}
+form.querySelector('[type=button]').onclick=()=>login.close();
+login.onclose=()=>{attempt++;form.reset()};
+form.onsubmit=async e=>{
+ e.preventDefault();if(submit.disabled)return;
+ const n=++attempt;
+ const packed=Uint8Array.from(atob('Ulbf91aWN6Yoa9Xhtmgo+G50+pBnpBz10mR9vYiGDD6jnJMDkSHPDeUddGHJxrBZwLVoNRuf/i0q5OTlZX4ymq501UAWpWbg0+GbIYZvt0EUNPripv13tY/+xzfNpLd6P1sr3VmO4gRlajlb0Jg59Ey1Lq/j2tLiwPnfxCXlZFCClf88XRC65Sh3+C52jg/0POsWe5Zyyj4GUKYG8AGPgbS9mdCItAtzp4QdsuU1bYhVgWc4CWR0Mw38jGRnHPvuyKDtpOrb2jug8kRbJQ+ER+5nj/4qXPHLoAP4FfqRpnAajySEPODh2V74fWl3TT0ywxBZ5ybRK5ldIGNyTf2o/gCE2XCFjwSGI0GnUBDi4UJGDSfkVQfFzhn217WZV4u7X8F6Woi/5r3Z9byUwC6ERWpzQlkby7JKMIXD5YOhIamUL9R1+Ot+iBqwgezv6EcKCgiDJ/tkKhxjNC0nS/C0wVf6sET8U+n8myOxW9poJxnzEqdG1q6QpP1mPFXd6vTh99NlhRMBsexxm6MEb/3sBvVQ3j2SYLovyw7i89lvpWN3A3AjQxCXnXY7Rpu44VCXEb2btwCeQAtba/2W10NRwiYm4OwX5aB2wKZ84XQoqcyMsw0kXj80W1WJk8UNOvmU/1/owrVbEzJDGDmnmokliJNXfuIa/txlZ2k0I+rRJgHnc5zx5BPPwJYIGrGfFi9dIlmdn4F/NMXJXIs+qL00m90eUT5JBBEQCiLiC/p80MbzMAQ82pZ3TVFeBXr1Alijjf1K7QdVczLgHNEQKjHDcmjnNhHMKl8GN7BDjgyit+c9kV0vM7qWBuRHrfhZ2eE0LXfEITfyznB0OCYdLLk54th8+J2VYPIsF7IosmWknKQHZuHFWVuM8SXEoyLIepHzfplt3N/LVOeSj+xjSZn9ICf29PJO9hnfUjqMuJ+OKIAAiQFTDjws8Pk989n09WoYLxamZYBDcJbiyn9jODMr5oc0uJIAobq94JO695ud2/y1OcOlXOXddOv2OUkG301ocfTMo8D8boaXfk89c2wySqHyB0KvHfO+HsqPmslvJ4m4hcWICCb4ImWVHe8kC62e6mX8Gl4n1SGw4xxepACcbOeLjBnaAY3n5ob28J2YNRtSURNkDQFUY4vy1leeJsTWSs24ERtB5Jt+52wNeNlWzsoZHHohoRN6pKfwCczWSDnHRYGf+/SMn9kC2tZm0vHXcYI0kbfLYo/DAAWNILwc5l8zI5NIuK94Y2H7G781W1dVglf63HYgqHygi9eX3tYw6g9u1KCho7OzS2o6DCkSoOEXXLzyvXF4KvnD+TNu6jmoI1wWLC9C11tzbU0G+ZPQpt8trOTT6a+PN6iOl7PIHbDRwAHP1CeKHO9Xj03bqu0+K4W/aXXbowegS3NoyS7dEt2PuDih0uxin+5xkTKm0dzGTZJviaNB8FUD9QHycXHnnkUAerv9Vq4csKpGSx5et4LbI0+yiNSSptbf9sylBfK/WimhnXefpnqOD5O4QkJUOtQqRCrNIwdTrw2tZNDFOz30Cf70zkA++oxQyVFQKp4CnxvfLAxYL4O9I7cUxXfIPMEXoQyEruPk1lhEYuWUSwqk7jaU95UviXoToZCq5OJ+UCOnBfqEvVVK5MPOC8umWCVF4wUC1qXEyTiZToHJE2foSbzm5aXqCmfwbwGmnEG4wn6EwZ/l5b9e6p1k5d6cREl60MJ/l1U29w87nR3hKmCCske/P7UqrtZ+lzJISAqLfdBhs4mLHem6btYIQGiJ7LKgsZlEXlPU2+99oUS6bAU3JNIpzfvtX7J5/VjsFkHtUUWhdFlzfRsD2szfPGxuodFNKhhGmJxi+BlkiMGTxB5sJbSn/jufzOUUbrUN7b+xQanvSVpUZZm2sbmnKFjk92NT8CaPhyIUOcpFRMQRCDp+XoKHgrfjH4c2Qoo4vsQQKlQPIokhaTFEk030QLjUIP8TGe2y0s6hAGF7UCzsU9SC8XahO9OYLjyIJsSKQUFzYVFSewOI9kXI6YXpJ/fsgHCbw0gwC4GLvdEOvqABMfReJK1nCM16akHWCqZ/kGZZ7250TQXuTd7eGUyx'),c=>c.charCodeAt(0));
+ const pass=new TextEncoder().encode(field.value);field.value='';submit.disabled=true;feedback.textContent='…';
+ let html;
+ try{
+  const material=await crypto.subtle.importKey('raw',pass,'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:packed.slice(0,16)},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.slice(16,28)},k,packed.slice(28));
+  html=JSON.parse(new TextDecoder().decode(data))[document.documentElement.lang==='en'?1:0]
+ }catch(err){
+  if(login.open&&n===attempt){feedback.textContent=err.name==='OperationError'?t('şifre yanlış','incorrect password'):t('giriş açılamadı','login unavailable');submit.disabled=false;field.focus()}
+  return
+ }finally{pass.fill(0)}
+ if(!login.open||n!==attempt)return;
+ login.close();openEditor??=setupEditor(html);openEditor()
+};
+function setupEditor(toolbar){
+const bar=document.createElement('aside'),box=document.createElement('aside');
+box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
+bar.hidden=true;bar.id='editor';document.body.append(bar);
+bar.innerHTML=toolbar;
+const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
+for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
+let active='6',before,drag,undo=[];
+const dest=$('#toRoom'),pickFile=$('#fileRoom');
+for(const [url,title] of destinations)dest.add(new Option(title,url));
+const snapshot=()=>({pos:copy(positions),extra:{...extras},active});
+function restore(s){positions=s.pos;extras=s.extra;active=s.active;redraw()}
 function redraw(){
- syncPhotos();
+ syncPhotos(picker);
  $('#shareRoom').textContent=Object.keys(extras).length?t('düzeni indir','export room'):t('bağlantıyı kopyala','copy link');
  $('#rw').value=positions[active][2];$('#rh').value=positions[active][3];
  $('#targetLabel').hidden=$('#removePhoto').hidden=!extras[active];
@@ -570,7 +624,7 @@ $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
   const a=document.createElement('a');a.download='oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
- const link=location.origin+location.pathname+'?v=room45#room='+encodeURIComponent(encodeRoom());
+ const link=location.origin+location.pathname+'?v=room46#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{
@@ -604,5 +658,8 @@ pickFile.onchange=async()=>{
   note.textContent=t('fotoğraf eklendi · bağlantı listesinden sayfa seç','photo added · choose a destination')
  }catch{note.textContent=t('fotoğraf açılamadı','could not load photo')}
 };
-redraw();
-if(new URLSearchParams(location.search).has('edit'))startEditor();
+return startEditor
+
+}
+
+})();
