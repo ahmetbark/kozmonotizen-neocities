@@ -11,10 +11,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room52&lang='+t('en','tr');
+$('#lang').href='?v=room53&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room52&lang='+document.documentElement.lang;
+const query='?v=room53&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -94,11 +94,11 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
- if(e.target.closest('#roomAdmin'))return;
+ if(e.target.closest('#roomAdmin,header'))return;
  if(editing)return;
  if(login.open||e.touches.length!==1||modal.open||viewer.open){release();return}
  const t=e.touches[0];
- if(t.clientX<22||t.clientX>innerWidth-22){release();return}
+ if(t.clientX<9||t.clientX>innerWidth-9){release();return}
  if(document.activeElement?.matches('button'))document.activeElement.blur();
  contact={x:t.clientX,y:t.clientY,drag:false};
  finger.classList.add('visible');point(t)
@@ -304,7 +304,22 @@ async function openLandscape(){
 }
 
 // Coordinates use one 1200 × 700 stage, including touch targets.
-const layout={
+const portraitMedia=matchMedia('(orientation:portrait) and (max-width:1024px)');
+const portrait=portraitMedia.matches;
+const compact=portrait||matchMedia('(any-pointer:coarse)').matches||CSS.supports('-webkit-touch-callout','none');
+document.body.classList.toggle('portrait',portrait);
+document.body.classList.toggle('compact',compact);
+function adaptScreen(){
+ if(portraitMedia.matches!==portrait&&!editing&&!login.open&&!modal.open&&!viewer.open)location.reload()
+}
+portraitMedia.addEventListener('change',adaptScreen);
+for(const el of [modal,viewer])el.addEventListener('close',adaptScreen);
+const layout=portrait?{
+ desk:[6,647,528,271,2],case:[40,232,163,349,1],
+ 1:[335,561,150,131,4],2:[51,9,145,201,1],4:[278,9,218,245,0],
+ 5:[76,581,89,112,4],6:[233,657,74,33,5],7:[302,222,162,341,6],
+ 8:[59,267,105,53,3],10:[85,403,99,52,3],9:[65,514,83,59,3]
+}:{
  desk:[228,280,744,387,2],case:[2,47,219,620,1],
  1:[715,182,190,166,4],2:[515,26,170,235,1],4:[946,9,223,287,0],
  5:[331,183,124,157,4],6:[562,292,76,48,5],7:[989,247,198,420,6],
@@ -327,7 +342,7 @@ Object.assign(photos,{"6":"https://cdn.shopify.com/s/files/1/0799/5428/0729/file
 photos[7]='https://www.jerrysartarama.com/media/catalog/product/cache/ecb49a32eeb5603594b082bd5fe65733/m/i/mirage-all-media-adjustable-studio-easel-w-canvas-horizontal-62304.jpg';
 const pc=[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]];
 function loadPhoto(path){
- const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img)
+ const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img).catch(()=>{if(img.naturalWidth)return img;throw Error(path)})
 }
 async function mount(parent,src){
  await Promise.resolve();
@@ -339,7 +354,7 @@ async function mount(parent,src){
  let img;
  try{img=await loadPhoto(localPhotos[id]||photos[id]||src)}
  catch(error){if(!photos[id])throw error;img=await loadPhoto(photos[id])}
- const scale=Math.min(4,Math.max(3,Math.ceil(devicePixelRatio*area.clientWidth/1200)));
+ const scale=compact?2:Math.min(4,Math.max(3,Math.ceil(devicePixelRatio*area.clientWidth/1200)));
  const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
  const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.imageSmoothingQuality='high';
  const mask=new Path2D();
@@ -398,6 +413,22 @@ async function mount(parent,src){
   }
   ctx.putImageData(data,0,0)
  }
+ if(compact&&img.src.startsWith(location.origin+'/')){
+  const bitmap=ctx.getImageData(0,0,c.width,c.height),pixels=bitmap.data;
+  const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const tones=[[14,56,99,143,186,232,255],[9,43,84,128,173,214,246],[23,46,77,117,156,199,226]];
+  for(let i=0;i<pixels.length;i+=4){
+   if(!pixels[i+3])continue;
+   const n=i/4,dx=Math.floor((n%c.width)/scale),dy=Math.floor(n/c.width/scale);
+   const offset=(bayer[(dy%4)*4+dx%4]-7.5)*3.1;
+   const lum=pixels[i]*.213+pixels[i+1]*.715+pixels[i+2]*.072;
+   for(let a=0;a<3;a++){
+    const value=pixels[i+a]*1.18-lum*.18+offset;
+    pixels[i+a]=tones[a][Math.max(0,Math.min(6,Math.floor(value*7/256)))]
+   }
+  }
+  ctx.putImageData(bitmap,0,0)
+ }
  parent.append(c);
  if(id==='desk')drawers(c);
  if(node.tagName==='BUTTON')node.hit=(px,py)=>{
@@ -448,15 +479,15 @@ function drawers(source){
   hoverTargets.set(b,{button:b,name,showLight,clear})
  }
 }
-const stageW=1344,stageH=784;
-for(const p of Object.values(layout)){p[0]+=72;p[1]+=42}
-const key='ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
+const stageW=portrait?540:1344,stageH=portrait?960:784;
+if(!portrait)for(const p of Object.values(layout)){p[0]+=72;p[1]+=42}
+const key=portrait?'ahmet-room-portrait-1':'ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const destinations=[['','—'],['/projeler.html',t('projeler','projects')],['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],['/sanat/yaptiklarim.html',t('yaptıklarım','my work')],['/oda.html',t('harita','map')],['/atlas.html',t('bilgisel','knowledge')],['/',t('ana sayfa','home')]];
 function decodeRoom(s){
  try{
   const parsed=JSON.parse(s),legacy=Array.isArray(parsed),list=legacy?parsed:parsed.coords;
-  if(list.length!==ids.length)return;
+  if(list.length!==ids.length||Boolean(parsed.portrait)!==portrait)return;
   const next=copy(layout);
   function check(a){
    if(!Array.isArray(a)||a.length!==4||!a.every(Number.isFinite))throw Error();
@@ -474,7 +505,7 @@ function decodeRoom(s){
 function savedRoom(){try{return decodeRoom(localStorage.getItem(key))}catch{}}
 const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom();
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
-const encodeRoom=()=>JSON.stringify({coords:ids.map(id=>positions[id].slice(0,4)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,4)}]))});
+const encodeRoom=()=>JSON.stringify({portrait,coords:ids.map(id=>positions[id].slice(0,4)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,4)}]))});
 function place(el,[x,y,w,h,z]){
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})
 }
@@ -561,6 +592,7 @@ const bar=document.createElement('aside'),box=document.createElement('aside');
 box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
 bar.hidden=true;bar.id='editor';document.body.append(bar);
 bar.innerHTML=toolbar;
+ $('#rw').max=stageW;$('#rh').max=stageH;
 const fave=document.createElement('button');
 fave.textContent=t('beğendiklerim ★','favorites ★');
 fave.onclick=()=>{
@@ -596,11 +628,11 @@ function startEditor(){
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
  document.body.classList.add('editing');bar.hidden=box.hidden=false;
- note.textContent=t('sürükle · köşeden boyutlandır · bu tarayıcıya kaydet','drag · resize from corner · saves in this browser');
+ note.textContent=(portrait?t('mobil · ','mobile · '):t('masaüstü · ','desktop · '))+t('sürükle · köşeden boyutlandır · bu tarayıcıya kaydet','drag · resize from corner · saves in this browser');
  redraw()
 }
 function finish(){
- editing=false;drag=null;bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw()
+ editing=false;drag=null;bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();adaptScreen()
 }
 picker.onchange=()=>{active=picker.value;redraw()};
 function resizeFrom(base,factor,center){
@@ -644,9 +676,9 @@ $('#saveRoom').onclick=()=>{
 };
 $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
-  const a=document.createElement('a');a.download='oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
+  const a=document.createElement('a');a.download=portrait?'oda-mobil.json':'oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
- const link=location.origin+location.pathname+'?v=room52#room='+encodeURIComponent(encodeRoom());
+ const link=location.origin+location.pathname+'?v=room53#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{

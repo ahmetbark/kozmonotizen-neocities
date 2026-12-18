@@ -143,3 +143,23 @@ body.editing main{width:min(96vw,calc(166dvh - 210px));transform:translateY(-61p
 #editor input[type=number]{width:62px;background:#2b140f;color:inherit;border:1px solid #936953;font:inherit}
 #editor:not([hidden]){max-height:42dvh;overflow:auto;touch-action:pan-y;gap:3px 12px}
 @media(max-width:720px){body.editing main{width:min(94vw,calc(134dvh - 165px));transform:translateY(-15dvh)}}
+
+/* Portrait keeps room coordinates independent of browser chrome. */
+body.portrait{height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+body.portrait main{width:min(99vw,calc(56.25dvh - 26px));transform:translateY(-17px);position:static}
+body.portrait section{aspect-ratio:9/16;touch-action:none}
+body.portrait header{position:fixed;inset:auto 0 -24px;height:28px;padding:0;pointer-events:none}
+body.portrait :is(#sitemap,#lang){pointer-events:auto;position:absolute;bottom:0;top:auto;line-height:1.2;font-size:21px}
+body.portrait #lang{left:2%}
+body.portrait #sitemap{right:2%}
+body.portrait.editing main{width:min(94vw,calc(56.25dvh - 115px));transform:translateY(-95px)}
+body.portrait #editor:not([hidden]){font-size:15px;gap:3px 8px;max-height:190px}
+body.compact section canvas{filter:none}
+body.compact .drawer .inside{filter:contrast(1.1)}
+body.compact .added img.photo{filter:contrast(1.18) saturate(1.13)}
+body.compact .desk canvas,body.compact .drawer canvas{filter:contrast(1.12) saturate(1.22)}
+body.portrait .drawer span{font-size:13px}
+body.portrait #roomAdmin:not([hidden]){top:auto;bottom:1%;right:50%;transform:translateX(50%)}
+body.portrait.editing #roomAdmin:not([hidden]){top:0;bottom:auto;right:0;transform:none}
+body.portrait #finger{z-index:80}
+@media(max-height:600px){body.portrait.editing main{width:min(96vw,33dvh);transform:translateY(-19dvh)}}
