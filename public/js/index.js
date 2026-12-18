@@ -668,17 +668,26 @@ function redraw(){
  $('#undoRoom').disabled=!undo.length
 }
 function remember(){undo.push(snapshot());if(undo.length>80)undo.shift()}
+const fold=document.createElement('button');
+fold.type='button';fold.id='foldTools';fold.hidden=true;document.body.append(fold);
+function toolsOpen(open){
+ bar.hidden=!open;
+ fold.textContent=open?t('gizle','hide'):t('araçlar','tools');
+ fold.setAttribute('aria-expanded',String(open));
+ fold.setAttribute('aria-controls','editor')
+}
+fold.onclick=()=>toolsOpen(bar.hidden);
 function startEditor(){
  if(editing)return;
  editing=true;release();current=null;before=snapshot();undo=[];
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
- document.body.classList.add('editing');bar.hidden=box.hidden=false;
- note.textContent=(portrait?t('mobil · ','mobile · '):t('masaüstü · ','desktop · '))+t('sürükle · köşeden boyutlandır · herkese kaydet','drag · resize from corner · saves in this browser');
+ document.body.classList.add('editing');fold.hidden=box.hidden=false;toolsOpen(true);
+ note.textContent=(portrait?t('mobil · ','mobile · '):t('masaüstü · ','desktop · '))+t('sürükle · iki parmakla boyutlandır','drag · pinch to resize');
  redraw()
 }
 function finish(){
- editing=false;drag=null;bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();adaptScreen()
+ editing=false;stopGesture();fold.hidden=bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();adaptScreen()
 }
 picker.onchange=()=>{active=picker.value;redraw()};
 function resizeFrom(base,factor,center){
@@ -690,9 +699,33 @@ function resizeFrom(base,factor,center){
 let sliding;
 size.oninput=()=>{if(!sliding){remember();sliding=positions[active]}resizeFrom(sliding,size.value/100*(layout[active]?.[2]||180)/sliding[2],true)};
 size.onchange=()=>sliding=null;
+const fingers=new Map();
+let pinch=null,prior=null;
+function stopGesture(){
+ fingers.clear();pinch=null;drag=null;prior=null;
+ document.body.classList.remove('room-drag')
+}
+function distance(){
+ const [a,b]=fingers.values();
+ return Math.hypot(a.x-b.x,a.y-b.y)
+}
 area.addEventListener('pointerdown',e=>{
- if(!editing||!e.isPrimary||e.button!==0)return;
+ if(!editing||e.button!==0)return;
  const r=area.getBoundingClientRect(),x=(e.clientX-r.left)*stageW/r.width,y=(e.clientY-r.top)*stageH/r.height;
+ const touch=e.pointerType==='touch';
+ if(touch){
+  if(fingers.size>=2)return;
+  e.preventDefault();area.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers.size===2){
+   const [a,b]=fingers.values(),mx=((a.x+b.x)/2-r.left)*stageW/r.width,my=((a.y+b.y)/2-r.top)*stageH/r.height;
+   const [l,t,w,h]=positions[prior]||positions[active];
+   if(prior&&!drag?.changed&&mx>=l&&mx<=l+w&&my>=t&&my<=t+h)active=prior;
+   pinch={base:positions[active].slice(),distance:Math.max(4,distance()),changed:!!drag?.changed};
+   drag=null;redraw();return
+  }
+  prior=active
+ }else if(!e.isPrimary||fingers.size)return;
  const corner=e.target===box.firstChild;
  if(!corner){
   const target=matchSpot(e.clientX,e.clientY);
@@ -704,13 +737,28 @@ area.addEventListener('pointerdown',e=>{
  drag={base:positions[active],px:e.clientX,py:e.clientY,unit:stageW/r.width,corner,id:e.pointerId}
 });
 area.addEventListener('pointermove',e=>{
- if(!editing||!drag||drag.id!==e.pointerId)return;
+ if(!editing)return;
+ if(fingers.has(e.pointerId)){
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){
+   const d=distance();
+   if(!pinch.changed){if(Math.abs(d-pinch.distance)<2)return;remember();pinch.changed=true}
+   document.body.classList.add('room-drag');
+   resizeFrom(pinch.base,d/pinch.distance,true);return
+  }
+ }
+ if(!drag||drag.id!==e.pointerId)return;
  const [x,y,w,h,z]=drag.base,dx=(e.clientX-drag.px)*drag.unit,dy=(e.clientY-drag.py)*drag.unit;
- if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true}
+ if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true;document.body.classList.add('room-drag')}
  if(drag.corner)resizeFrom(drag.base,1+(w*dx+h*dy)/(w*w+h*h),false);
  else{positions[active]=[limitAxis(Math.round(x+dx),w,stageW),limitAxis(Math.round(y+dy),h,stageH),w,h,z];redraw()}
 });
-for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(type,()=>drag=null);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(type,e=>{
+ if(!fingers.delete(e.pointerId)&&drag?.id!==e.pointerId)return;
+ if(!fingers.size)stopGesture();
+ else{pinch=null;drag=null;prior=active}
+});
+window.addEventListener('blur',stopGesture);
 area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediatePropagation()}},true);
 $('#undoRoom').onclick=()=>{if(undo.length)restore(undo.pop())};
 $('#resetRoom').onclick=()=>{remember();restore({pos:copy(layout),extra:{},active:'6'})};

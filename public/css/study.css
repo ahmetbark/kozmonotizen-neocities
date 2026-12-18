@@ -107,7 +107,7 @@ section .n8 span{left:64%}
 section .n9 span{left:60%}
 
 
-body.editing main{width:min(96vw,calc(166dvh - 210px));transform:translateY(-61px)}
+
 .editing header,.editing section span{display:none}
 .editing section{touch-action:none;cursor:move!important;user-select:none}
 .editing section button{visibility:visible}
@@ -122,7 +122,7 @@ body.editing main{width:min(96vw,calc(166dvh - 210px));transform:translateY(-61p
 #editor label{display:flex;align-items:center;gap:5px}#editor input{accent-color:#bd7455;width:min(150px,30vw)}
 #editor output{width:100%;font-size:14px;color:#d8b893;text-align:center}
 #editor #saveRoom{background:#ead2ac;color:#2e0d0f;padding:5px 12px}
-@media(max-width:720px){#editor:not([hidden]){gap:3px 9px;font-size:15px}body.editing main{width:min(94vw,calc(155dvh - 200px));transform:translateY(-56px)}}
+@media(max-width:720px){#editor:not([hidden]){gap:3px 9px;font-size:15px}}
 
 .drawer .inside{position:absolute;top:0;width:100%;height:235%;overflow:hidden;transform:scaleY(0);transform-origin:top;transition:transform .16s ease-out;background:#321911;filter:url(#roomTones);box-shadow:inset 0 6px 8px #1007}
 .drawer.open .inside{transform:scaleY(1)}
@@ -142,7 +142,7 @@ body.editing main{width:min(96vw,calc(166dvh - 210px));transform:translateY(-61p
 #editor [hidden]{display:none!important}
 #editor input[type=number]{width:62px;background:#2b140f;color:inherit;border:1px solid #936953;font:inherit}
 #editor:not([hidden]){max-height:42dvh;overflow:auto;touch-action:pan-y;gap:3px 12px}
-@media(max-width:720px){body.editing main{width:min(94vw,calc(134dvh - 165px));transform:translateY(-15dvh)}}
+
 
 /* Portrait keeps room coordinates independent of browser chrome. */
 body.portrait{height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
@@ -152,7 +152,7 @@ body.portrait header{position:fixed;inset:auto 0 -24px;height:28px;padding:0;poi
 body.portrait :is(#sitemap,#lang){pointer-events:auto;position:absolute;bottom:0;top:auto;line-height:1.2;font-size:21px}
 body.portrait #lang{left:2%}
 body.portrait #sitemap{right:2%}
-body.portrait.editing main{width:min(94vw,calc(56.25dvh - 115px));transform:translateY(-95px)}
+
 body.portrait #editor:not([hidden]){font-size:15px;gap:3px 8px;max-height:190px}
 body.compact section canvas{filter:none}
 body.compact .drawer .inside{filter:contrast(1.1)}
@@ -162,10 +162,14 @@ body.portrait .drawer span{font-size:13px}
 body.portrait #roomAdmin:not([hidden]){top:auto;bottom:1%;right:50%;transform:translateX(50%)}
 body.portrait.editing #roomAdmin:not([hidden]){top:0;bottom:auto;right:0;transform:none}
 body.portrait #finger{z-index:80}
-@media(max-height:600px){body.portrait.editing main{width:min(96vw,33dvh);transform:translateY(-19dvh)}}
+
 
 #finger{width:80px;height:70px;z-index:90}
 #editor #layers{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 #layers span{color:#e2bc86;font-variant-numeric:tabular-nums}
 #editor:not([hidden]){max-height:35dvh;overflow:auto}
 body.editing section{overflow:visible}
+
+#foldTools:not([hidden]){position:fixed;top:max(5px,env(safe-area-inset-top));left:6px;z-index:130;background:#170c0bdf;color:#ffe5c4;font:17px Georgia,serif;padding:7px 10px;border:0;cursor:pointer}
+body.room-drag :is(#editor,#foldTools){visibility:hidden;pointer-events:none}
+body.editing #editor :is(input,select){font-size:16px}
