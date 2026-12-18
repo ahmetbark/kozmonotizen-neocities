@@ -11,10 +11,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room47&lang='+t('en','tr');
+$('#lang').href='?v=room48&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room47&lang='+document.documentElement.lang;
+const query='?v=room48&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -540,13 +540,25 @@ form.onsubmit=async e=>{
   return
  }finally{pass.fill(0)}
  if(!login.open||n!==attempt)return;
- login.close();openEditor??=setupEditor(html);openEditor()
+ login.close();
+ try{sessionStorage.setItem('room.gallery.until',String(Date.now()+1800000))}catch{}
+ openEditor??=setupEditor(html);openEditor()
 };
 function setupEditor(toolbar){
 const bar=document.createElement('aside'),box=document.createElement('aside');
 box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
 bar.hidden=true;bar.id='editor';document.body.append(bar);
 bar.innerHTML=toolbar;
+const fave=document.createElement('button');
+fave.textContent=t('beğendiklerim ★','favorites ★');
+fave.onclick=()=>{
+ if(undo.length&&!confirm(t('kaydedilmemiş oda değişiklikleri silinsin mi?','discard unsaved room edits?')))return;
+ location.assign('/sanat/begendiklerim.html'+query)
+};
+bar.prepend(fave);
+const signout=document.createElement('button');signout.textContent=t('çıkış','sign out');
+signout.onclick=()=>{sessionStorage.removeItem('room.gallery.until');$('#cancelRoom').click()};
+bar.append(signout);
 const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
 for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
 let active='6',before,drag,undo=[];
@@ -624,7 +636,7 @@ $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
   const a=document.createElement('a');a.download='oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
- const link=location.origin+location.pathname+'?v=room47#room='+encodeURIComponent(encodeRoom());
+ const link=location.origin+location.pathname+'?v=room48#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
 };
 document.addEventListener('keydown',e=>{
