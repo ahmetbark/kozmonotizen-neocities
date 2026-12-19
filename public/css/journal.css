@@ -29,13 +29,13 @@ body[data-kind=atlas] #scene.journal{transform:none}
  font-weight:400;font-style:normal
 }
 #scene.journal .leaf{
- --rule:3.63cqw;
- min-width:0;margin:12.7cqw 3cqw 10cqw 10.7cqw;padding:0;
+ --rule:3.55cqw;height:49.7cqw;
+ min-width:0;margin:13.9cqw 3cqw 10cqw 10.7cqw;padding:0;
  background:none;border:0;box-shadow:none;color:#2b180e;
  font-size:3.18cqw;scrollbar-width:thin;scrollbar-color:#71472677 transparent;
  overflow-wrap:anywhere
 }
-#scene.journal #right{margin:12.35cqw 9cqw 10cqw 3cqw}
+#scene.journal #right{margin:13.8cqw 9cqw 10cqw 3cqw}
 #scene.journal .leaf:after{display:none}
 #scene.journal article{margin:var(--rule) 0 0;color:inherit}
 #scene.journal h2{font-size:1.14em;margin:0;overflow-wrap:anywhere}
@@ -54,6 +54,6 @@ body[data-kind=atlas] #scene.journal{transform:none}
  #scene.journal .leaf{font-size:max(16px,3.38cqw)}
 }
 @media(max-height:355px){
- #scene.journal .leaf{--rule:7.26cqw;font-size:18px}
+ #scene.journal .leaf{--rule:7.1cqw;font-size:18px}
  #scene.journal textarea{height:calc(4 * var(--rule))}
 }
