@@ -283,5 +283,4 @@ body:not(.editing) section button.lit:not(.pageOff)>span{
  font-size:clamp(13px,1.45vw,23px);
  text-shadow:0 1px 3px #000,0 0 6px #000,0 0 10px #000;
 }
-body:not(.editing) section button.lit{z-index:110000!important}
 #finger span{display:none}
