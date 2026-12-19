@@ -82,3 +82,24 @@ async function save(changes){
 }
 return {save,read:section=>rpc('read',{section}),get active(){return !!html},get toolbar(){return html},get salt(){return packed.slice(0,16)},login,logout}
 })();
+/* Display only. Keep stored posts, form values, URLs and accessible names intact. */
+;(()=>{
+ const letters={ç:'c',Ç:'C',ğ:'g',Ğ:'G',ı:'i',İ:'I',ö:'o',Ö:'O',ş:'s',Ş:'S',ü:'u',Ü:'U'};
+ function display(node){
+  if(!node.parentElement||node.parentElement.closest('script,style,textarea,[contenteditable],code,pre'))return;
+  const value=node.data.replace(/[çÇğĞıİöÖşŞüÜ]/g,c=>letters[c]);
+  if(value!==node.data)node.data=value;
+ }
+ function scan(root){
+  if(root.nodeType===3)return display(root);
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())display(walker.currentNode)
+ }
+ scan(document.body);
+ new MutationObserver(records=>{
+  for(const r of records){
+   if(r.type==='characterData')display(r.target);
+   else r.addedNodes.forEach(scan);
+  }
+ }).observe(document.body,{childList:true,subtree:true,characterData:true})
+})();

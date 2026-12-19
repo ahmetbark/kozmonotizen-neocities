@@ -1,13 +1,6 @@
-body[data-kind=atlas] #surround {
- background:radial-gradient(ellipse at 40% 38%,#ac653422,#230b08a8),url(/images/room/parquet.jpg) center/cover;
-}
-body[data-kind=atlas] #surround .wood {
- inset:6% 4%;width:auto;height:auto;border-radius:1.8vw;
- background:radial-gradient(ellipse at 35% 26%,#87463799,#32100fda),url(/images/room/parquet.jpg) center/cover;
- background-blend-mode:multiply;filter:none;
- border:3px double #a97b46;outline:1px solid #b78c5688;outline-offset:-12px;
- box-shadow:inset 0 0 25px #100605be,0 3px 7px #180609;
-}
+body[data-kind=atlas] #surround{background:#482819}
+body[data-kind=atlas] #surround .wood{background:url(/images/room/parquet.jpg) center/cover;filter:brightness(.68) saturate(.84)}
+body[data-kind=atlas] #surround:after{display:none}
 body[data-kind=atlas] #surround .tea {
  position:absolute;inset:28% 6% auto auto;width:min(21vw,36svh);aspect-ratio:1;
  border-radius:50%;background:url(/images/room/tea.jpg) 55.4% 25.2% / 118.7% auto;
