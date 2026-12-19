@@ -72,10 +72,30 @@ function reset(){
  targets=[0,1,2].map(n=>spawn(n,0));$('section').hidden=true;
  $('#hint').textContent=t('hedefleri vur · R veya mermi sayaciyla doldur','shoot targets · R or tap ammo to reload')
 }
+function pixel(text){
+ const row=document.createElement('span');row.className='pixel';row.ariaLabel=text;
+ for(const c of text.toUpperCase()){
+ const glyph=c===' '?document.createElement('i'):art['stcfn0'+c.charCodeAt(0)].cloneNode();
+ glyph.setAttribute('aria-hidden','true');row.append(glyph)
+ }
+ return row
+}
+const menu=[$('#again'),$('#exit')];
+for(const item of menu){
+ item.ariaLabel=item.textContent;
+ item.replaceChildren(pixel(item.textContent));
+ for(const key of ['m_skull1','m_skull2']){
+ const cursor=art[key].cloneNode();cursor.className='cursor';cursor.alt='';item.append(cursor)
+ }
+ item.onpointerenter=()=>item.focus({preventScroll:true})
+}
+$('section').onkeydown=e=>{
+ if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();menu[Number(document.activeElement===menu[0])].focus()}
+};
 function finish(){
  ended=true;high=Math.max(high,score);try{localStorage.rangeBest=high}catch{}
  $('section').hidden=false;$('strong').replaceChildren(...[...String(score)].map(n=>art['sttnum'+n].cloneNode()));$('strong').ariaLabel=String(score);
- $('#stats').textContent=hits+' / '+shots+t(' isabet',' hits')+' · '+Math.round(100*hits/shots)+'%';
+ $('#stats').replaceChildren(pixel(t('isabet','hits')),pixel(hits+'/'+shots),pixel(t('oran','accuracy')),pixel(Math.round(100*hits/shots)+'%'));
  $('#again').focus()
 }
 $('#again').onclick=reset;

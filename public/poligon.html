@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>poligon · ahmet</title>
+<link rel="license" href="/range-credits.txt"><title>poligon · ahmet</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090505;color:#ffe3a3;font:bold clamp(13px,2vw,24px) monospace;overflow:hidden;user-select:none}
@@ -26,13 +26,27 @@ header{font-size:.78em;background:none}
 .credit{font-size:.65em;color:#b6a790}
 strong{height:10vh;display:flex;justify-content:center;gap:2px}
 strong img{height:100%;image-rendering:pixelated}
-section{background:#090201dd}
+section{background:#080101dc;gap:0;justify-items:center;--u:min(.34vh,.18vw)}
+section img{image-rendering:pixelated;pointer-events:none}
+.pixel{display:flex;align-items:center;gap:var(--u);filter:grayscale(1) brightness(4.6) sepia(.55) drop-shadow(0 2px black)}
+.pixel img{height:calc(8 * var(--u))}
+.pixel i{width:calc(4 * var(--u))}
+#stats{display:grid;grid-template-columns:auto auto;justify-items:start;align-items:center;gap:calc(5 * var(--u)) calc(15 * var(--u));margin:calc(11 * var(--u)) 0 calc(13 * var(--u))}
+#stats .pixel:nth-child(even){justify-self:end}
+#stats .pixel img{height:calc(7 * var(--u))}
+section :is(a,button){position:relative;justify-self:start;margin-left:calc(22 * var(--u));padding:calc(6 * var(--u)) 0;outline:none}
+section :is(a,button):focus .pixel{filter:brightness(1.3) drop-shadow(0 2px black)}
+.cursor{position:absolute;height:calc(15 * var(--u));right:calc(100% + 5 * var(--u));top:50%;transform:translateY(-50%);display:none}
+:focus>.cursor{display:block}
+:focus>.cursor:last-child{animation:blink .6s steps(1) infinite}
+@keyframes blink{50%{visibility:hidden}}
+main:has(section:not([hidden])) :is(header,#reload,#hint){visibility:hidden}
 </style>
 <main>
 <canvas width="480" height="270"></canvas>
 <header><a id="back">←</a><button id="sound"></button></header>
 <button id="reload" aria-keyshortcuts="R"></button>
 <div id="hint"></div>
-<section hidden><strong></strong><span id="stats"></span><button id="again"></button><a id="exit"></a><a class="credit" href="/range-credits.txt" target="_blank">Freedoom ↗</a></section>
+<section hidden><strong></strong><span id="stats"></span><button id="again"></button><a id="exit"></a></section>
 </main>
-<script src="/js/range-assets.js"></script><script src="/js/range-hud.js"></script><script src="/js/range.js?v=110"></script></html>
+<script src="/js/range-assets.js"></script><script src="/js/range-hud.js?v=111"></script><script src="/js/range.js?v=111"></script></html>
