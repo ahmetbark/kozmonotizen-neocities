@@ -18,11 +18,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check journal photo sources
+      - name: Bundle journal photos
         run: |
-          for url in https://i.pinimg.com/736x/5b/da/f4/5bdaf4b09d1cc7dfb25e0fb4128487ab.jpg https://i.pinimg.com/736x/ef/dd/5e/efdd5e31450d9026266a9de659c85d09.jpg https://i.pinimg.com/736x/27/83/a5/2783a594b3e3b612fe47b70a30957b6e.jpg; do
-            curl -fsSL --max-time 12 "$url" -o /tmp/pin.jpg && file /tmp/pin.jpg || echo "unavailable $url"
-          done
+          set -eu
+          cd public/images/room
+          curl -fsSL --retry 3 --max-time 25 'https://i.pinimg.com/736x/5b/da/f4/5bdaf4b09d1cc7dfb25e0fb4128487ab.jpg' -o lined.jpg
+          file lined.jpg | grep '612x456'
+          curl -fsSL --retry 3 --max-time 25 'https://i.pinimg.com/736x/ef/dd/5e/efdd5e31450d9026266a9de659c85d09.jpg' -o tea.jpg
+          file tea.jpg | grep '736x981'
+          curl -fsSL --retry 3 --max-time 25 'https://i.pinimg.com/736x/27/83/a5/2783a594b3e3b612fe47b70a30957b6e.jpg' -o open-book.jpg
+          file open-book.jpg | grep '507x338'
       - name: Include the public domain Vermeer reproduction
         run: |
           set -eu

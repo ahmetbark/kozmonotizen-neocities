@@ -161,7 +161,7 @@ const layout=portrait?{
  5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1007,247,162,420,6],
  8:[26,119,140,72,3],10:[48,358,139,74,3],9:[42,556,110,93,3]
 };
-const localPhotos={"5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-83.png","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/emerson.jpg","case":"room/shelves-41.avif"};
+const localPhotos={"5":"room/globe-39.avif","6":"room/open-book.jpg","7":"room/easel-83.png","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/emerson.jpg","case":"room/shelves-41.avif"};
 const photos={
  "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
  "6": "https://www.griersonstudio.com.au/cdn/shop/products/Horween-English-Tan_Inside_Pioneer-Journal_Frame-of-Mind_06823e3a-3629-4240-95b8-9dbe62ea4bb5.jpg?v=1611649565&width=1946",
@@ -233,7 +233,7 @@ async function mount(parent,src){
   mask.moveTo(w*.835,h*.93);mask.ellipse(w*.54,h*.93,w*.295,h*.053,0,0,Math.PI*2);
   mask.moveTo(w*.81,h*.93);mask.ellipse(w*.54,h*.93,w*.27,h*.039,0,0,Math.PI*2,true);
   ctx.clip(mask);ctx.drawImage(img,35*img.width/300,3*img.height/300,231*img.width/300,294*img.height/300,0,0,w,h)
- }else if(id==='6')cut([35,3,264,296],[[[45,4],[258,5],[263,11],[260,286],[254,295],[45,294],[42,287],[42,9]]].concat(Array.from({length:22},(_,i)=>[[35,13+i*13],[42,13+i*13],[42,15+i*13],[35,15+i*13]])));
+ }else if(id==='6')cut([14,162,486,275],[[[14,268],[57,199],[69,198],[89,180],[143,181],[212,169],[238,173],[251,185],[261,168],[281,163],[357,173],[422,180],[441,197],[457,198],[485,268],[305,273],[248,268],[221,271]]],507);
  else if(id==='7'){
   ctx.drawImage(img,154,60,279,725,0,0,w,h);
  }
@@ -351,6 +351,11 @@ function decodeRoom(s){
    if(w<12||h<12||w>stageW*3||h>stageH*3||x+w<1||y+h<1||x>=stageW||y>=stageH||(a.length===5&&(!Number.isInteger(a[4])||a[4]<0||a[4]>100000)))throw Error()
   }
   ids.forEach((id,i)=>{const a=list[i];if(legacy){a[0]+=72;a[1]+=42}check(a);next[id]=a.length===5?a:[...a,layout[id][4]]});
+  if(!parsed.journalVersion){
+   const p=next[6],w=Math.round(p[2]*1.25),h=Math.round(w*.24);
+   p[0]=limitAxis(p[0]+Math.round((p[2]-w)/2),w,stageW);
+   p[1]+=Math.round((p[3]-h)/2);p[2]=w;p[3]=h
+  }
   if(parsed.easelVersion!==2){
    const p=next[7],w=Math.max(12,Math.round(p[3]*279/725));
    p[0]=limitAxis(p[0]+Math.round((p[2]-w)/2),w,stageW);p[2]=w
@@ -374,7 +379,7 @@ const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room')
 let pages={tabanca:t('tabanca','revolver'),...initial?.pages};
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
 let removed=initial?.removed||new Set();
-const encodeRoom=()=>JSON.stringify({portrait,pages,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
+const encodeRoom=()=>JSON.stringify({portrait,pages,journalVersion:1,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
  if(el.dataset.room||el.drawer)el.classList.toggle('roomRemoved',removed.has(el.drawer?'desk':el.dataset.room));
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})

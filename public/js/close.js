@@ -37,6 +37,10 @@ function object(url,crop,mask){
 }
 const shelf=['letterboxd','spotify','goodreads'].includes(kind),room=$('#surround');
 document.body.classList.add(shelf?'case-view':'desk-view');
+if(kind==='atlas'){
+ const desk=make('div'),tea=make('div');
+ desk.className='wood ready';tea.className='propB tea';room.append(desk,tea)
+}else{
 const back=make('canvas');back.className='wood';room.prepend(back);
 const source=new Image();
 source.onload=()=>{
@@ -63,7 +67,8 @@ source.onload=()=>{
  back.classList.add('ready')
 };
 source.src=shelf?'/images/room/shelves-41.avif':'https://a.1stdibscdn.com/traditional-vintage-hekman-oak-tooled-leather-top-executive-office-desk-60-for-sale/f_53432/f_283283121650520827559/f_28328312_1650520829694_bg_processed.jpg';
-const props={letterboxd:['1797681103357'],spotify:[null,'1797695579514'],goodreads:['1797685495227'],atlas:['1797681492784','1797588924289'],oda:['1797681492784','1797588924289'],projeler:['1797681492784','1797588924289']};
+}
+const props={letterboxd:['1797681103357'],spotify:[null,'1797695579514'],goodreads:['1797685495227'],atlas:[],oda:['1797681492784','1797588924289'],projeler:['1797681492784','1797588924289']};
 roomAdmin.read('desktop').then(({desktop})=>{
  const photos=desktop.photos;
  props[kind].forEach((id,i)=>{

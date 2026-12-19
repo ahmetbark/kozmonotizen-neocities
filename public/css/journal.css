@@ -1,0 +1,48 @@
+body[data-kind=atlas] #surround {
+ background:radial-gradient(ellipse at 40% 38%,#ac653422,#230b08a8),url(/images/room/parquet.jpg) center/cover;
+}
+body[data-kind=atlas] #surround .wood {
+ inset:6% 4%;width:auto;height:auto;border-radius:1.8vw;
+ background:radial-gradient(ellipse at 35% 26%,#87463799,#32100fda),url(/images/room/parquet.jpg) center/cover;
+ background-blend-mode:multiply;filter:none;
+ border:3px double #a97b46;outline:1px solid #b78c5688;outline-offset:-12px;
+ box-shadow:inset 0 0 25px #100605be,0 3px 7px #180609;
+}
+body[data-kind=atlas] #surround .tea {
+ position:absolute;inset:28% 6% auto auto;width:min(21vw,36svh);aspect-ratio:1;
+ border-radius:50%;background:url(/images/room/tea.jpg) 55.4% 25.2% / 118.7% auto;
+ box-shadow:1px 3px 4px #1b0909b0,9px 16px 20px #14030796;
+ filter:sepia(.26) brightness(.86);transform:none
+}
+body[data-kind=atlas] #scene.journal {
+ left:-10vw;width:min(74vw,109svh);height:auto;aspect-ratio:612/456;
+ grid-template-columns:50.8% 49.2%;grid-template-rows:100%;
+ padding:0;border:0;background:none;box-shadow:none;
+ filter:drop-shadow(2px 4px 2px #160706bb) drop-shadow(8px 14px 10px #10040788);
+}
+#scene.journal:before {
+ content:'';position:absolute;inset:0;z-index:-1;
+ background:url(/images/room/lined.jpg) center/100% 100%;
+ clip-path:polygon(4.3% 9%,5% 7%,7% 6.6%,45% 6.7%,46% 8.3%,54% 8.3%,55% 6.6%,93% 6.1%,95% 6.5%,96% 9%,95.5% 73%,96% 91%,94% 93%,53% 94%,50% 93.5%,8% 94%,5% 93%,4.6% 89%,5% 48%);
+ filter:sepia(.22) brightness(.96)
+}
+#scene.journal .leaf {
+ margin:19% 7% 20% 20%;padding:0;background:none;border:0;box-shadow:none;
+ font-size:clamp(15px,2.25cqw,24px);line-height:max(22px,3.63cqw);color:#33241d
+}
+#scene.journal #right{margin:19% 19% 20% 6%}
+#scene.journal .leaf:after{display:none}
+#scene.journal article{line-height:inherit}
+#scene.journal h2{font-size:1.35em;margin:0 0 .45em;overflow-wrap:anywhere}
+@media(max-aspect-ratio:1/1){
+ body[data-kind=atlas] #scene.journal{left:0;width:100vw;top:5svh}
+ body[data-kind=atlas] #surround .tea{top:9%;right:9%;width:min(23vw,18svh)}
+}
+@media(max-width:640px){
+ body[data-kind=atlas] #scene.journal{width:min(94vw,59svh);aspect-ratio:273/408;grid-template-columns:100%;top:6svh}
+ #scene.journal:before{background-size:224% 112%;background-position:8% center;clip-path:inset(1% 0 1% 1% round 3%)}
+ #scene.journal:has(.reading):before{background-position:92% center}
+ #scene.journal .leaf,#scene.journal #right{margin:12% 9%;line-height:1.55}
+ #scene.journal:not(:has(.reading)) #right{display:none}
+ #scene.journal textarea{height:19svh}
+}
