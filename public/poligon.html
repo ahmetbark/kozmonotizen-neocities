@@ -20,12 +20,19 @@ section{position:absolute;inset:0;display:grid;place-content:center;text-align:c
 strong{font-size:3em;color:#fff1b6;text-shadow:4px 4px #942817}
 section button{color:#ffac62}
 @media(orientation:portrait){main{display:none}body:before{content:"telefonu yan cevir / rotate phone";display:grid;place-items:center;height:100dvh}}
+#reload{position:absolute;bottom:0;left:0;width:20%;height:14.08%;z-index:1}
+#hint{bottom:32%;font-size:.8em}
+header{font-size:.78em;background:none}
+.credit{font-size:.65em;color:#b6a790}
+strong{height:10vh;display:flex;justify-content:center;gap:2px}
+strong img{height:100%;image-rendering:pixelated}
+section{background:#090201dd}
 </style>
 <main>
 <canvas width="480" height="270"></canvas>
-<header><a id="back">←</a><span id="points"></span><span id="timer">00:30</span><span id="best"></span><button id="sound"></button></header>
-<footer><span id="combo"></span><a href="/range-credits.txt" target="_blank" rel="noopener">Freedoom ↗</a></footer>
+<header><a id="back">←</a><button id="sound"></button></header>
+<button id="reload" aria-keyshortcuts="R"></button>
 <div id="hint"></div>
-<section hidden><strong></strong><span id="stats"></span><button id="again"></button><a id="exit"></a></section>
+<section hidden><strong></strong><span id="stats"></span><button id="again"></button><a id="exit"></a><a class="credit" href="/range-credits.txt" target="_blank">Freedoom ↗</a></section>
 </main>
-<script src="/js/range-assets.js"></script><script src="/js/range.js"></script></html>
+<script src="/js/range-assets.js"></script><script src="/js/range-hud.js"></script><script src="/js/range.js?v=110"></script></html>

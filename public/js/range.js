@@ -8,7 +8,7 @@ const canvas=$('canvas'),g=canvas.getContext('2d'),art={},sounds=Array.from({len
 let muted=false,index=0;
 function soundLabel(){$('#sound').textContent=muted?t('SES −','SFX −'):t('SES +','SFX +')}
 $('#sound').onclick=()=>{muted=!muted;soundLabel()};soundLabel();
-await Promise.all(Object.entries(media).filter(([k])=>k!=='dspistol').map(([k,url])=>{const i=art[k]=new Image();i.src=url;return i.decode()}));
+await Promise.all(Object.entries(media).filter(([k])=>!k.startsWith('ds')).map(([k,url])=>{const i=art[k]=new Image();i.src=url;return i.decode()}));
 g.imageSmoothingEnabled=false;
 const draw=(k,x,y,w,h)=>g.drawImage(art[k],Math.round(x),Math.round(y),w,h);
 draw('sky3',0,-14,480,240);
@@ -29,47 +29,78 @@ for(let side=0;side<2;side++){
 const bg=document.createElement('canvas');bg.width=480;bg.height=270;bg.getContext('2d').drawImage(canvas,0,0);
 let score,hits,shots,streak,start,ended,targets,fx,last,aim=240,high=0;
 try{high=Number(localStorage.rangeBest)||0}catch{}
-function hud(){
- $('#points').textContent=t('PUAN ','SCORE ')+String(score).padStart(5,'0');
- $('#best').textContent=t('REKOR ','BEST ')+high;
- $('#combo').textContent=t('SERI ','STREAK ')+streak+'   ×'+Math.min(5,1+Math.floor(streak/3))
+const capacity=6,reloadMs=1450;
+let ammo,until;
+const insert=new Audio(media.dsdbload),closeSound=new Audio(media.dsdbcls);
+function clickSound(a){if(!muted){a.volume=.45;a.currentTime=0;a.play().catch(()=>{})}}
+function reload(){
+ if(ended||until||ammo===capacity)return;
+ until=performance.now()+reloadMs;clickSound(insert)
+}
+$('#reload').ariaLabel=t('mermi doldur (R)','reload (R)');
+$('#reload').onclick=reload;
+document.addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)reload()});
+const brass=document.createElement('canvas');brass.width=480;brass.height=38;
+const b=brass.getContext('2d');b.imageSmoothingEnabled=false;
+const panels=[[0,96],[96,112],[208,64],[272,96],[368,112]];
+for(const [x,w] of panels)b.drawImage(art.stbar,0,0,46,22,x,0,w,38);
+b.filter='grayscale(1) brightness(3.4) sepia(.4)';
+function label(str,x){
+ const chars=[...str].map(c=>art['stcfn0'+c.charCodeAt(0)]);
+ let left=x-Math.floor(chars.reduce((n,i)=>n+i.width+1,0)/2);
+ for(const i of chars){b.drawImage(i,left,27);left+=i.width+1}
+}
+label(t('MERMI','AMMO'),48);label(t('PUAN','SCORE'),152);label(t('SURE','TIME'),320);label(t('REKOR','BEST'),424);
+function digits(n,x,y,w=15,h=19){
+ const str=String(n);
+ for(let i=0;i<str.length;i++)draw('sttnum'+str[i],x+(i-str.length/2)*w,y,w,h)
+}
+function hud(elapsed,now){
+ g.drawImage(brass,0,232);
+ draw('stfst00',227,235,26,32);
+ digits(ammo,48,237);digits(score,152,237);digits(Math.ceil(30-elapsed),320,237);digits(high,424,237);
+ if(until){
+ g.fillStyle='#ffbf54';g.fillRect(6,267,84*(1-(until-now)/reloadMs),2)
+ }
 }
 function spawn(slot,now){
  const size=36+Math.random()*16;
  return {slot,size,origin:now,phase:Math.random()*6,speed:1.1+Math.random()*.7,y0:65+Math.random()*80,x:0,y:0}
 }
 function reset(){
- score=hits=shots=streak=start=0;ended=false;last=-1000;fx=[];
+ ammo=capacity;until=0;score=hits=shots=streak=start=0;ended=false;last=-1000;fx=[];
  targets=[0,1,2].map(n=>spawn(n,0));$('section').hidden=true;
- $('#hint').textContent=t('ucan hedefleri vur · 30 sn','shoot the flying targets · 30s');hud()
+ $('#hint').textContent=t('hedefleri vur · R veya mermi sayaciyla doldur','shoot targets · R or tap ammo to reload')
 }
 function finish(){
  ended=true;high=Math.max(high,score);try{localStorage.rangeBest=high}catch{}
- hud();$('section').hidden=false;$('strong').textContent=score;
+ $('section').hidden=false;$('strong').replaceChildren(...[...String(score)].map(n=>art['sttnum'+n].cloneNode()));$('strong').ariaLabel=String(score);
  $('#stats').textContent=hits+' / '+shots+t(' isabet',' hits')+' · '+Math.round(100*hits/shots)+'%';
  $('#again').focus()
 }
 $('#again').onclick=reset;
+function yBlocked(e){const r=canvas.getBoundingClientRect();return e.clientY-r.top>=r.height*232/270}
 function pointer(e){const r=canvas.getBoundingClientRect();aim=(e.clientX-r.left)*480/r.width;return (e.clientY-r.top)*270/r.height}
 canvas.onpointermove=pointer;
 canvas.onpointerdown=e=>{
  const now=performance.now();
- if(e.button!==0||ended||now-last<125||start&&now-start>=30000)return;
+ if(e.button!==0||ended||until||!ammo||yBlocked(e)||now-last<280||start&&now-start>=30000)return;
  const y=pointer(e);
  if(!start){start=now;$('#hint').textContent=''}
- shots++;last=now;
+ shots++;ammo--;last=now;
  if(!muted){const a=sounds[index++%sounds.length];a.volume=.32;a.currentTime=0;a.play().catch(()=>{})}
  const obj=targets.find(o=>o.origin<=now&&Math.hypot(aim-o.x,y-o.y)<=o.size*.55);
  if(obj){
  const gain=100*Math.min(5,1+Math.floor(streak/3));score+=gain;hits++;streak++;
  fx.push({x:obj.x,y:obj.y,now,gain});targets[obj.slot]=spawn(obj.slot,now+350)
  }else streak=0;
- hud()
+ if(!ammo)reload()
 };
 function frame(now){
  requestAnimationFrame(frame);if(ended)return;
  const elapsed=start?(now-start)/1000:0;
- $('#timer').textContent='00:'+String(Math.ceil(Math.max(0,30-elapsed))).padStart(2,'0');
+ if(until&&now>=until){until=0;ammo=capacity;clickSound(closeSound)}
+ $('#hint').textContent=until?t('dolduruluyor','reloading'):start?'':$('#hint').textContent;
  if(elapsed>=30){finish();return}
  g.drawImage(bg,0,0);
  for(const o of targets){
@@ -81,10 +112,10 @@ function frame(now){
  fx=fx.filter(f=>now-f.now<460);
  for(const f of fx){const v=(now-f.now)/460,s=32+v*78;
  if(v<.42)draw('bal1c0',f.x-s/2,f.y-s/2,s,s);
- g.font='bold 12px monospace';g.fillStyle='#ffef9b';g.fillText('+'+f.gain,f.x-14,f.y-16-v*29)}
- const age=now-last,x=240+(aim-240)*.24,y=193+Math.sin(now/360)*2-Math.max(0,1-age/150)*9;
+ digits(f.gain,f.x,f.y-26-v*29,10,13)}
+ const age=now-last,x=240+(aim-240)*.24,y=164+(until?85*Math.sin(Math.PI*(until-now)/reloadMs):0)+Math.sin(now/360)*2-Math.max(0,1-age/150)*9;
  if(age<76){g.fillStyle='#ff9a3229';g.fillRect(0,0,480,270);draw('pisfa0',x-21,y-32,42,55)}
- draw(age<110?'pisgb0':'pisga0',x-36,y,72,91)
+ draw(age<110?'pisgb0':'pisga0',x-36,y,72,91);hud(elapsed,now)
 }
 reset();requestAnimationFrame(frame)
 })();
