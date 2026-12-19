@@ -7,7 +7,11 @@ html body .melody i{position:absolute;bottom:28%;left:9%;opacity:0;font:normal 2
 .melody i:nth-child(4){left:93%;animation-delay:2.4s;--dx:-.4em}
 @keyframes recordNotes{0%{transform:translateY(0) scale(.6)}16%,54%{opacity:1}100%{transform:translate(var(--dx),-3.7em) rotate(18deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){html body .melody i{animation:none;opacity:1}}
-#recordPlayer{position:fixed;z-index:300;right:2vw;top:21vh;width:min(335px,90vw);background:#190e0e;color:#ffedcd;padding:6px;box-shadow:0 7px 18px #17020888}
+body:has(#recordPlayer:not([hidden])){overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom;scrollbar-width:thin;scrollbar-color:#866045 #190e0e}
+body:has(#recordPlayer:not([hidden])) main{touch-action:pan-y pinch-zoom}
+#recordPlayer{position:absolute;inset:100dvh 0 auto;box-sizing:border-box;display:grid;justify-items:center;background:#190e0e;color:#ffedcd;padding:14px 10px max(8px,env(safe-area-inset-bottom));touch-action:pan-y}
+#recordPlayer[hidden]{display:none}
+#recordPlayer>div,#recordPlayer footer{width:min(100%,480px)}
 #recordPlayer iframe{display:block;border:0;width:100%;height:80px}
 #recordPlayer footer{position:static;display:flex;align-items:center;gap:12px;padding:0 7px;font-size:15px}
 #recordPlayer footer a{margin-right:auto;color:inherit}

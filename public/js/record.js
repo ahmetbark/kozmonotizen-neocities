@@ -20,7 +20,7 @@
   target.setAttribute('aria-pressed',String(on))
  }
  function stop(){
-  wanted=false;playing(false);control?.pause();player.hidden=true
+  wanted=false;playing(false);control?.pause();player.hidden=true;document.body.scrollTop=0
  }
  function launch(){
   if(!wanted||!ready)return;
@@ -38,6 +38,9 @@
   if(started)uri=choose();
   playing(false);player.hidden=false;wanted=true;launch()
  };
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&wanted&&!document.querySelector('dialog[open]'))stop()
+ });
  next.onclick=()=>window.playRecord(target);close.onclick=stop;
  window.addEventListener('pagehide',stop);
  window.addEventListener('edit-record-stop',stop);
