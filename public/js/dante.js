@@ -1,7 +1,7 @@
 // Purring cat, Mysid, public domain. https://commons.wikimedia.org/wiki/File:Purring_cat.oga
 (async()=>{
  const box=document.getElementById('dante');
- box.style.cssText='position:fixed;left:50%;top:calc(94dvh - min(39.2vw,39.2dvh));transform:translate(-50%,-50%);width:min(88vw,88dvh);margin:0;text-align:center;color:#f4dbba';
+ box.style.cssText='position:fixed;left:50%;top:calc(48dvh + min(22vw,22dvh));transform:translate(-50%,-50%);width:min(88vw,88dvh);margin:0;text-align:center;color:#f4dbba';
  box.innerHTML=`<div style="position:relative;aspect-ratio:238/137;isolation:isolate">
  <div style="position:absolute;inset:0;pointer-events:none;filter:drop-shadow(4px 6px 5px #19080788)">
  <canvas width="1190" height="3370" style="position:absolute;left:0;top:-364.6%;clip-path:inset(0 1% .32% 3.35%);width:100%;height:auto;max-height:none;filter:url(#roomTones)"></canvas>
