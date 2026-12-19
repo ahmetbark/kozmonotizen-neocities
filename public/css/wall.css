@@ -1,0 +1,13 @@
+/* White Stucco, Poly Haven (CC0) https://polyhaven.com/a/white_stucco */
+:root {
+ --relief:url("https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_stucco/white_stucco_disp_2k.jpg");
+ --paint:radial-gradient(ellipse at 26% 23%,#ae3040,#861626 55%,#53111e);
+}
+html.study-wall body,html.dante body,html.study-wall body.night:not(.editing),
+html body[data-kind="projeler"]::before,html body[data-kind="oda"]::before {
+ background:var(--relief) center / clamp(1080px,95vw,2048px) repeat,var(--paint);
+ background-blend-mode:overlay,normal;
+}
+body.night:not(.editing),body[data-kind].dark{
+ --paint:radial-gradient(ellipse at 26% 38%,#502137,#22142c 68%,#120e20)
+}
