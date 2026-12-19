@@ -11,10 +11,10 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room76&lang='+t('en','tr');
+$('#lang').href='?v=room77&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room76&lang='+document.documentElement.lang;
+const query='?v=room77&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
@@ -32,8 +32,9 @@ const places=[
 ];
 let meta={};
 const builtins=new Map([['/',t('ana sayfa','home')],...places.filter(p=>p[1].startsWith('/')).map(([name,url])=>[url.split('?')[0],name])]);
+const drawerPages=new Map([['tabanca',t('tabanca','revolver')],['page-cuzdan',t('cüzdan','wallet')]]);
 const archived=id=>meta['off:'+id]===true;
-const pageName=id=>meta['title:'+id]||builtins.get(id)||pages[id];
+const pageName=id=>meta['title:'+id]||builtins.get(id)||pages[id]||drawerPages.get(id);
 const sitemap=$('#sitemap');
 sitemap.textContent='sitemap';
 sitemap.onclick=()=>{
@@ -302,12 +303,12 @@ function drawers(source){
   let wallet;
   {
    wallet=document.createElement('button');wallet.className='walletEntry';wallet.hidden=true;
-   if(!left){wallet.classList.add('revolverEntry');wallet.disabled=!pages.tabanca}
+   if(!left){wallet.classList.add('revolverEntry');wallet.disabled=!pages.tabanca||archived("tabanca")}
    const title=left?t('cüzdan','wallet'):(pages.tabanca||'');
-   wallet.setAttribute('aria-label',title);wallet.innerHTML='<span>'+title+'</span>';wallet.style.zIndex=100003;area.append(wallet);
+   wallet.setAttribute('aria-label',title);wallet.append(document.createElement('span'));wallet.firstChild.textContent=title;wallet.style.zIndex=100003;area.append(wallet);
    const clear=()=>{wallet.classList.remove('lit');item.classList.remove('turn')};
    const showLight=()=>{wallet.classList.add('lit');item.classList.add('turn')};
-   wallet.onfocus=showLight;wallet.onblur=clear;wallet.onclick=()=>{clear();if(left)askPassword();else if(pages.tabanca)location.assign(pageUrl("tabanca"))};
+   wallet.onfocus=showLight;wallet.onblur=clear;wallet.onclick=()=>{clear();if(left)askPassword();else if(pages.tabanca&&!archived('tabanca'))location.assign(pageUrl("tabanca"))};
    wallet.hit=(x,y)=>{if(wallet.disabled||wallet.hidden||!b.classList.contains('open'))return false;
     const r=inside.getBoundingClientRect();return x>=r.left+r.width*.15&&x<=r.right-r.width*.15&&y>=r.top+r.height*.14&&y<=r.bottom-r.height*.14};
    hoverTargets.set(wallet,{name:title,button:wallet,clear,showLight})
@@ -416,6 +417,7 @@ function updateDirectory(){
  for(const a of dir.querySelectorAll("[data-core]")){a.textContent=pageName(a.dataset.core);a.style.display=archived(a.dataset.core)?"none":""}
  dir.querySelectorAll('[data-page]').forEach(a=>a.remove());
  for(const [id,title] of Object.entries(pages)){
+  if(archived(id))continue;
   const a=pageAnchor(id,title);a.dataset.page=id;dir.append(a)
  }
 }
@@ -435,7 +437,7 @@ function applyPages(){
  updateDirectory();syncPhotos();
  for(const b of area.querySelectorAll('.revolverEntry')){
   const title=pages.tabanca||'';
-  b.disabled=!title;b.setAttribute('aria-label',title);b.firstChild.textContent=title;
+  b.disabled=!title||archived("tabanca");b.setAttribute('aria-label',title);b.firstChild.textContent=title;
   hoverTargets.get(b).name=title
  }
  window.dispatchEvent(new Event('catalog-updated'))
@@ -496,12 +498,14 @@ function editPage(id){
 function renderPages(){
  const list=$('#pageList');if(!list||list.dataset.edit||!modal.open||!roomAdmin.active)return;
  list.replaceChildren(pageButton(t('+ yeni sayfa','+ new page'),createPage));
- for(const id of [...builtins.keys(),...Object.keys(pages)]){
+ for(const id of [...builtins.keys(),...drawerPages.keys(),...Object.keys(pages).filter(key=>!drawerPages.has(key))]){
   const title=pageName(id),core=builtins.has(id),row=document.createElement('div');
   const a=pageAnchor(id,title);if(core)a.href=id+query;
   row.append(a,pageButton(t('düzenle','edit'),()=>editPage(id)));
-  if(id!=='/')row.append(pageButton(core?(archived(id)?t('geri al','restore'):t('kaldır','remove')):t('sil','delete'),()=>{
-   if(core){
+  if(id==='page-cuzdan')row.append(pageButton(t('oda düzeni','room layout'),()=>{modal.close();launchRoom()}));
+  const protectedPage=core||drawerPages.has(id);
+  if(id!=='/'&&(core||pages[id]))row.append(pageButton(protectedPage?(archived(id)?t('geri al','restore'):t('kaldır','remove')):t('sil','delete'),()=>{
+   if(protectedPage){
     if(archived(id)||confirm(t('“'+title+'” yayından kaldırılsın mı? içerik korunacak.','unpublish “'+title+'”? content will be kept.')))return savePages({['off:'+id]:archived(id)?null:true})
    }else if(confirm(t('“'+title+'” ve metni silinsin mi?','delete “'+title+'” and its text?')))return changePage(id,null)
   }));
@@ -673,7 +677,7 @@ const dest=$('#toRoom'),pickFile=$('#fileRoom');
 function pageOptions(){
  dest.replaceChildren();
  for(const [url,title] of destinations)if(!archived(url))dest.add(new Option(title,url));
- for(const [id,title] of Object.entries(pages))dest.add(new Option(title,id));
+ for(const [id,title] of Object.entries(pages))if(!archived(id))dest.add(new Option(title,id));
  dest.add(new Option(t('+ yeni sayfa','+ new page'),'new'))
 }
 pageOptions();
