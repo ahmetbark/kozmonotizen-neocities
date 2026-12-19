@@ -3,7 +3,41 @@
 
 <link rel="stylesheet" href="/css/art.css?v=nav81"><link rel="stylesheet" href="/css/typography.css?v=pirata01">
 <style>body{background:#090706}#pageName{text-align:center;font-size:1.35em;overflow-wrap:anywhere;margin:0}main[hidden]{display:none}</style>
-<main><header><a id="return" href="/?v=forge91">←</a><a id="lang" href="?lang=en">eng</a></header><div id="pageName"></div><div id="placeholder" style="min-height:80svh;display:grid;place-content:center;justify-items:center"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="forge" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncG type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncB type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/></feComponentTransfer></filter></defs></svg><img src="/images/smith.webp?v=loop91" alt="" style="width:min(88vw,70svh,640px);height:auto;max-height:none;filter:url(#forge);mask-image:radial-gradient(ellipse closest-side,#000 62%,transparent 100%)"><h1 lang="en" style="margin:0;text-align:center">work in progress</h1></div><div id="content"></div></main>
+<script>if(new URLSearchParams(location.search).get('id')==='page-dante'){
+ document.documentElement.classList.add('dante');
+ const style=document.createElement('style');
+ style.textContent=`
+ html,body{margin:0;height:100dvh;overflow:hidden}
+ body{background:radial-gradient(ellipse at 25% 28%,#762933,#55131f 53%,#370d17);color:#fae6cc}
+ main header{position:fixed;inset:3dvh 3vw auto;width:auto;display:flex;justify-content:space-between;z-index:4;font-size:clamp(18px,3vw,32px);text-shadow:1px 2px 4px #180707}
+ #pageName{position:fixed;top:4dvh;left:50%;transform:translateX(-50%);z-index:3;text-shadow:1px 2px 3px #190707}
+ #dante p,#dante>button{position:fixed;top:calc(50% + 42dvh);margin:0;white-space:nowrap;text-shadow:1px 2px 4px #160606}
+ #dante p{left:50%;transform:translateX(-50%);pointer-events:none}
+ #dante>button{left:50%;transform:translateX(-50%);top:calc(50% + 45dvh);padding:0;font-size:18px}
+ /* CRT display treatment, independent of room geometry */
+body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+ background:repeating-linear-gradient(0deg,rgba(6,0,8,.17) 0 1px,transparent 1px 3px),
+ repeating-linear-gradient(90deg,#ff201009 0 1px,#20ff4006 1px 2px,#307aff0a 2px 3px),
+ radial-gradient(ellipse at center,transparent 53%,rgba(9,0,6,.29) 100%)}
+
+@media(prefers-reduced-motion:no-preference){
+ body:not(.editing)::after{animation:crtPulse 8.7s steps(1,end) infinite}
+ body:not(.editing)::before{content:"";position:fixed;inset:0;z-index:199;pointer-events:none;
+ background:linear-gradient(transparent 36%,rgba(255,229,202,.029) 49%,rgba(25,0,7,.032) 55%,transparent 65%) no-repeat;
+ background-size:100% 40%;animation:crtRoll 12s linear infinite}
+
+}
+
+@keyframes crtPulse{
+ 0%,31.5%,74.7%,100%{opacity:1;transform:none}
+ 31%,74%{opacity:.89;transform:translateY(.4px)}
+ 31.25%,74.35%{opacity:.96;transform:translateY(-.3px)}
+}
+@keyframes crtRoll{from{background-position:0 -42%}to{background-position:0 142%}}
+
+
+ `;document.head.append(style)
+}</script><main><header><a id="return" href="/?v=forge91">←</a><a id="lang" href="?lang=en">eng</a></header><div id="pageName"></div><div id="placeholder" style="min-height:80svh;display:grid;place-content:center;justify-items:center"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="forge" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncG type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncB type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/></feComponentTransfer></filter></defs></svg><img src="/images/smith.webp?v=loop91" alt="" style="width:min(88vw,70svh,640px);height:auto;max-height:none;filter:url(#forge);mask-image:radial-gradient(ellipse closest-side,#000 62%,transparent 100%)"><h1 lang="en" style="margin:0;text-align:center">work in progress</h1></div><div id="content"></div></main>
 <script src="/js/language.js?v=admin68"></script><script>const home=document.getElementById("return");home.textContent=t("← odaya dön","← back to the study");home.href+="&lang="+document.documentElement.lang</script>
 <script>
 (()=>{
@@ -12,4 +46,4 @@
  const change=document.getElementById('lang');
  change.href+='&id='+encodeURIComponent(id||'');
  const name=document.getElementById('pageName'),placeholder=document.getElementById('placeholder');
-})();</script><script src="/js/page-view.js?v=72" data-id="/sayfa.html"></script></html>
+})();</script><script src="/js/page-view.js?v=73" data-id="/sayfa.html"></script></html>
