@@ -11,7 +11,7 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room73&lang='+t('en','tr');
+$('#lang').href='?v=room74&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
 const query='?v=room70&lang='+document.documentElement.lang;

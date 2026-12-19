@@ -1,14 +1,14 @@
 // Purring cat, Mysid, public domain. https://commons.wikimedia.org/wiki/File:Purring_cat.oga
 (async()=>{
  const box=document.getElementById('dante');
- box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,88dvh);margin:0;text-align:center;color:#f4dbba';
+ box.style.cssText='position:fixed;left:50%;top:calc(94dvh - min(39.2vw,39.2dvh));transform:translate(-50%,-50%);width:min(88vw,88dvh);margin:0;text-align:center;color:#f4dbba';
  box.innerHTML=`<div style="position:relative;aspect-ratio:238/137;isolation:isolate">
  <div style="position:absolute;inset:0;pointer-events:none;filter:drop-shadow(4px 6px 5px #19080788)">
- <canvas width="1190" height="3370" style="position:absolute;left:0;top:-364.6%;width:100%;height:auto;max-height:none;filter:url(#roomTones)"></canvas>
- <img alt="dante" draggable="false" style="position:absolute;left:3.78%;top:-12%;width:92.44%;height:120.44%;max-height:none;filter:url(#roomTones) drop-shadow(2px 3px 1px #19080780)">
+ <canvas width="1190" height="3370" style="position:absolute;left:0;top:-364.6%;clip-path:inset(0 1% .32% 3.35%);width:100%;height:auto;max-height:none;filter:url(#roomTones)"></canvas>
+ <img alt="dante" draggable="false" style="position:absolute;left:3.78%;top:-57%;width:92.44%;height:120.44%;max-height:none;filter:url(#roomTones) drop-shadow(2px 3px 1px #19080780)">
  </div>
- <button disabled type="button" style="position:absolute;inset:25% 14% 24% 12%;padding:0;background:none;border:0;touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none"></button>
- </div><p style="font-size:1.15rem"></p><button type="button" style="font:inherit;background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer"></button>`;
+ <button disabled type="button" style="position:absolute;inset:-20% 14% 69% 12%;padding:0;background:none;border:0;touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none"></button>
+ </div><p style="font-size:1.15rem"></p>`;
  box.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="roomTones" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="thresholds" x="0" y="0" width="4" height="4" preserveAspectRatio="none" result="matrix"/><feTile in="matrix" result="grid"/><feColorMatrix in="SourceGraphic" type="saturate" values="1.18" result="photo"/><feComposite in="photo" in2="grid" operator="arithmetic" k2="1" k3=".20" k4="-.1"/><feComponentTransfer><feFuncR type="discrete" tableValues=".055 .22 .39 .56 .73 .91 1"/><feFuncG type="discrete" tableValues=".035 .17 .33 .50 .68 .84 .965"/><feFuncB type="discrete" tableValues=".09 .18 .30 .46 .61 .78 .885"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="in"/></filter></defs></svg>`);
  // Ordered dithering: perturb each channel before palette quantization.
 {
@@ -22,7 +22,7 @@
 }
 
 
- const [cat,mute]=box.querySelectorAll('button'),hint=box.querySelector('p');
+ const cat=box.querySelector('button'),hint=box.querySelector('p');
  const shelf=new Image(),ctx=box.querySelector('canvas').getContext('2d');
  shelf.onload=()=>{
   const S=shelf.width/300;
@@ -36,8 +36,7 @@
  sound.loop=false;
  let timer,last=-Infinity,down=null,x=0,y=0;
  function stop(){clearTimeout(timer);sound.pause()}
- function label(){mute.textContent=sound.muted?t('sesi aç','unmute'):t('sesi kapat','mute')}
- label();mute.onclick=()=>{sound.muted=!sound.muted;if(sound.muted)stop();label()};
+
  window.addEventListener('pagehide',stop);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  function pet(px,py){
@@ -45,7 +44,7 @@
   if(now-last<380)return;
   last=now;x=px;y=py;
   if(!sound.muted){
-   if(sound.paused)sound.play().catch(()=>{mute.textContent=t('ses çalınamadı','audio unavailable')});
+   if(sound.paused)sound.play().catch(()=>{});
    clearTimeout(timer);timer=setTimeout(stop,1200)
   }
   const rect=cat.parentElement.getBoundingClientRect();
@@ -71,6 +70,6 @@
  try{
   const img=box.querySelector('img');
   img.src=(await roomAdmin.read('desktop')).desktop.photos.pic1797591061393.src;
-  await img.decode();cat.disabled=false;hint.textContent=t('dante’yi sevmek için üzerine dokun veya sürükle','tap or drag to pet dante')
+  await img.decode();cat.disabled=false;
  }catch{hint.textContent=t('dante yüklenemedi','could not load dante')}
 })();

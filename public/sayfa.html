@@ -11,10 +11,20 @@
  body{background:radial-gradient(ellipse at 25% 28%,#762933,#55131f 53%,#370d17);color:#fae6cc}
  main header{position:fixed;inset:3dvh 3vw auto;width:auto;display:flex;justify-content:space-between;z-index:4;font-size:clamp(18px,3vw,32px);text-shadow:1px 2px 4px #180707}
  #pageName{position:fixed;top:4dvh;left:50%;transform:translateX(-50%);z-index:3;text-shadow:1px 2px 3px #190707}
- #dante p,#dante>button{position:fixed;top:calc(50% + 42dvh);margin:0;white-space:nowrap;text-shadow:1px 2px 4px #160606}
- #dante p{left:50%;transform:translateX(-50%);pointer-events:none}
- #dante>button{left:50%;transform:translateX(-50%);top:calc(50% + 45dvh);padding:0;font-size:18px}
- /* CRT display treatment, independent of room geometry */
+ /* Rectangular Parquet, Poly Haven (CC0) https://polyhaven.com/a/rectangular_parquet */
+main::before{
+ content:"";position:fixed;pointer-events:none;z-index:0;
+ top:74dvh;left:50%;width:102vw;height:100dvh;
+ transform-origin:50% 0;transform:translateX(-50%) perspective(145dvh) rotateX(60deg);
+ background:linear-gradient(to bottom,#230b08b8,#31161144 14%,#21060960 47%,#14070b88),
+ url('/images/room/parquet.jpg') center top / clamp(340px,45vw,850px) auto repeat;
+ box-shadow:inset 0 5px 10px #180505c9,0 -3px 0 #2d0d0b,0 -5px 0 #56281e;
+ filter:brightness(.72) saturate(.85)
+}
+
+ #dante{z-index:1}
+ #dante p:empty{display:none}
+  /* CRT display treatment, independent of room geometry */
 body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
  background:repeating-linear-gradient(0deg,rgba(6,0,8,.17) 0 1px,transparent 1px 3px),
  repeating-linear-gradient(90deg,#ff201009 0 1px,#20ff4006 1px 2px,#307aff0a 2px 3px),
@@ -46,4 +56,4 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
  const change=document.getElementById('lang');
  change.href+='&id='+encodeURIComponent(id||'');
  const name=document.getElementById('pageName'),placeholder=document.getElementById('placeholder');
-})();</script><script src="/js/page-view.js?v=73" data-id="/sayfa.html"></script></html>
+})();</script><script src="/js/page-view.js?v=74" data-id="/sayfa.html"></script></html>
