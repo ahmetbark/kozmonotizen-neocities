@@ -1,10 +1,8 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>kozmonotizen</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="/css/art.css?v=nav81"><link rel="stylesheet" href="/css/typography.css?v=pirata01">
-<style>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>oda · ahmet</title><link rel="stylesheet" href="/css/typography.css?v=hand72">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
 body.journey{background:#090706;isolation:isolate}
-body.journey::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("https://i.pinimg.com/736x/7a/0a/58/7a0a587468309245542312976a131f59.jpg") center/cover;filter:sepia(.6) contrast(1.25) brightness(.44);opacity:.55}
+
 #content .credit a{color:inherit;font:inherit}
 
 #map img{max-height:none;object-fit:initial}
@@ -27,5 +25,13 @@ body.journey::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events
 #content #reset{display:block;margin:12px auto;color:#dfcfb5}
 @media(max-width:640px){.scroll-map{aspect-ratio:1.06}#map .leaflet-tooltip{font-size:14px}#map .leaflet-control-zoom{display:none}.journey h1{margin-top:10px}}
 </style>
-<main><header><a id="return" href="/?v=forge91">←</a><a id="lang" href="?lang=en">eng</a></header><div style="min-height:80svh;display:grid;place-content:center;justify-items:center"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="forge" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncG type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncB type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/></feComponentTransfer></filter></defs></svg><img src="/images/smith.webp?v=loop91" alt="" style="width:min(88vw,70svh,640px);height:auto;max-height:none;filter:url(#forge);mask-image:radial-gradient(ellipse closest-side,#000 62%,transparent 100%)"><h1 lang="en" style="margin:0;text-align:center">work in progress</h1></div><div id="content"></div></main>
-<script src="/js/language.js?v=admin52"></script><script>const home=document.getElementById("return");home.textContent=t("← odaya dön","← back to the study");home.href+="&lang="+document.documentElement.lang</script><template id="paused-map"><script src="/js/coasts.js?v=frame88"></script><script src="/js/oda.js?v=frame88"></script></template><script src="/js/page-view.js?v=69" data-id="/oda.html"></script></html>
+<link rel="stylesheet" href="/css/close.css?v=84"></head>
+<body data-kind="oda" class="journey"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="roomTones" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="thresholds" x="0" y="0" width="4" height="4" preserveAspectRatio="none" result="matrix"/><feTile in="matrix" result="grid"/><feColorMatrix in="SourceGraphic" type="saturate" values="1.18" result="photo"/><feComposite in="photo" in2="grid" operator="arithmetic" k2="1" k3=".20" k4="-.1"/><feComponentTransfer><feFuncR type="discrete" tableValues=".055 .22 .39 .56 .73 .91 1"/><feFuncG type="discrete" tableValues=".035 .17 .33 .50 .68 .84 .965"/><feFuncB type="discrete" tableValues=".09 .18 .30 .46 .61 .78 .885"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="in"/></filter></defs></svg>
+<div id="surround" aria-hidden="true"></div>
+<header><a id="return" href="/">← odaya dön</a><h1>oda</h1><a id="lang" href="?lang=en">eng</a></header>
+<main><div id="content"></div></main>
+<script src="/js/language.js?v=admin55"></script>
+
+<script src="/js/close.js?v=84"></script>
+<script src="/js/coasts.js?v=frame88"></script><script src="/js/oda.js?v=frame88"></script>
+<script src="/js/page-view.js?v=84" data-id="/oda.html"></script></body></html>

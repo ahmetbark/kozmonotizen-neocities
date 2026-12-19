@@ -20,15 +20,27 @@ function show(title,html){
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
+let moving=false;
+function approach(b,url){
+ if(editing||moving)return;
+ if(!/^\/(letterboxd|goodreads|spotify|projeler|atlas|oda)\.html/.test(url)||matchMedia('(prefers-reduced-motion: reduce)').matches||!area.animate)return location.assign(url);
+ moving=true;
+ const r=b.getBoundingClientRect(),a=area.getBoundingClientRect();
+ const dx=r.left+r.width/2,dy=r.top+r.height/2;
+ area.style.transformOrigin=(dx-a.left)+'px '+(dy-a.top)+'px';
+ const zoom=area.animate([{transform:'none',opacity:1},{transform:'translate('+(innerWidth/2-dx)+'px,'+(innerHeight/2-dy)+'px) scale('+Math.min(6,innerWidth/Math.max(1,r.width)) +')',opacity:.16}],{duration:420,easing:'cubic-bezier(.55,.08,.3,1)',fill:'forwards'});
+ window.addEventListener('pageshow',()=>{moving=false;zoom.cancel()},{once:true});
+ zoom.onfinish=()=>location.assign(url)
+}
 const places=[
  [t('projeler','projects'),'/projeler.html'+query,1,'room/terminal.webp',false],
  [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query,2,'studio/gagarin.webp',false],
  [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang,5,'',true],
  [t('bilgisel','knowledge'),'/atlas.html'+query,6,'',false],
  [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'',false],
- ['goodreads','https://www.goodreads.com/user/show/171101400-kozmonotizen',8,'',false],
- ['letterboxd','https://letterboxd.com/kozmonotizen/',9,'',false],
- ['spotify','https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y',10,'',false],
+ ['goodreads','/goodreads.html'+query,8,'',false],
+ ['letterboxd','/letterboxd.html'+query,9,'',false],
+ ['spotify','/spotify.html'+query,10,'',false],
 ];
 let meta={};
 const builtins=new Map([['/',t('ana sayfa','home')],...places.filter(p=>p[1].startsWith('/')).map(([name,url])=>[url.split('?')[0],name])]);
@@ -83,7 +95,7 @@ places.forEach(([name,target,i,src,cut])=>{
  hoverTargets.set(b,{showLight,clear,name,button:b});
 
  b.onfocus=showLight;b.onblur=clear;
- b.onclick=()=>{clear();if(!archived(target.split("?")[0]))location.assign(target)}
+ b.onclick=()=>{clear();if(!archived(target.split("?")[0]))approach(b,target)}
  }
 });
 const finger=$('#finger');
@@ -159,7 +171,7 @@ const layout=portrait?{
  5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1007,247,162,420,6],
  8:[26,119,140,72,3],10:[48,358,139,74,3],9:[42,556,110,93,3]
 };
-const localPhotos={"5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-83.png","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
+const localPhotos={"5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-83.png","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/emerson.jpg","case":"room/shelves-41.avif"};
 const photos={
  "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
  "6": "https://www.griersonstudio.com.au/cdn/shop/products/Horween-English-Tan_Inside_Pioneer-Journal_Frame-of-Mind_06823e3a-3629-4240-95b8-9dbe62ea4bb5.jpg?v=1611649565&width=1946",
@@ -235,7 +247,11 @@ async function mount(parent,src){
 
  else if(id==='8')cut([14,80,285,221],[[[15,84],[284,84],[278,219],[21,219]]]);
  else if(id==='9')cut([43,54,258,242],[[[44,63],[51,55],[255,55],[257,63],[255,223],[238,235],[221,241],[81,241],[52,225],[47,220]]]);
- else if(id==='10')cut([1,1,299,211]);
+ else if(id==='10'){
+  cut([20,238,1180,960],[[[20,670],[55,580],[170,510],[262,489],[262,440],[344,442],[341,492],[386,485],[413,403],[471,355],[607,335],[515,242],[522,238],[626,336],[757,359],[820,423],[851,486],[863,482],[865,443],[939,443],[939,493],[1040,519],[1147,589],[1180,685],[1149,808],[1040,905],[904,944],[605,960],[230,936],[109,879],[43,789]],[[393,486],[435,418],[495,393],[634,376],[726,478],[711,486]],[[652,379],[777,402],[809,486],[753,482]]],1200);
+  ctx.fillStyle='#10251d';ctx.fillRect(w*.284,h*.52,w*.42,h*.37);
+  ctx.fillStyle='#8ae497';for(let n=0;n<14;n++){const a=.07+.13*Math.abs(Math.sin(n*4));ctx.fillRect(w*(.31+.026*n),h*(.81-a),w*.017,h*a)}
+ }
  // Remove neutral studio backdrops remaining inside the cut lines.
  if(['desk','case','5','9','8'].includes(id)&&img.src.startsWith(location.origin+'/')){
   const data=ctx.getImageData(0,0,c.width,c.height),p=data.data;
@@ -324,7 +340,7 @@ const stageW=portrait?540:1344,stageH=portrait?960:784;
 if(!portrait)for(const p of Object.values(layout)){p[0]+=72;p[1]+=42}
 const key=portrait?'ahmet-room-portrait-1':'ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const destinations=[['','—'],['/projeler.html',t('projeler','projects')],['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],['/sanat/yaptiklarim.html',t('yaptıklarım','my work')],['/oda.html',t('harita','map')],['/atlas.html',t('bilgisel','knowledge')],['/',t('ana sayfa','home')]];
+const destinations=[['','—'],...places.filter(p=>[8,9,10].includes(p[2])).map(([title,url])=>[url.split('?')[0],title]),['/projeler.html',t('projeler','projects')],['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],['/sanat/yaptiklarim.html',t('yaptıklarım','my work')],['/oda.html',t('harita','map')],['/atlas.html',t('bilgisel','knowledge')],['/',t('ana sayfa','home')]];
 const limitAxis=(n,w,end)=>clamp(n,Math.min(24,w)-w,end-Math.min(w,24));
 const pagePattern=/^(?:tabanca|page-[a-z0-9-]{1,65})$/;
 function decodeRoom(s){
@@ -441,7 +457,7 @@ function syncPhotos(picker){
     steam.className='cupSteam';steam.setAttribute('aria-hidden','true');b.append(steam)
    }
    b.hit=(x,y)=>{const r=b.getBoundingClientRect();return !!(editing||id===lampId||extras[id]?.link)&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
-   b.onclick=()=>{if(id===lampId)return toggleLighting();if(!editing&&extras[id]?.link&&!archived(extras[id].link))location.assign(pagePattern.test(extras[id].link)?'/sayfa.html'+query+'&id='+extras[id].link:extras[id].link+query)};
+   b.onclick=()=>{if(id===lampId)return toggleLighting();if(!editing&&extras[id]?.link&&!archived(extras[id].link))approach(b,pagePattern.test(extras[id].link)?'/sayfa.html'+query+'&id='+extras[id].link:extras[id].link+query)};
    const clear=()=>b.classList.remove('lit'),showLight=()=>b.classList.add('lit');
    b.onfocus=showLight;b.onblur=clear;hoverTargets.set(b,{button:b,clear,showLight})
   }

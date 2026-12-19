@@ -12,7 +12,7 @@
   const data=(await roomAdmin.read('pages')).pages||{};
   const title=custom?(/^(tabanca|page-[a-z0-9-]+)$/.test(id)?(data[id]||(id==='page-cuzdan'&&roomAdmin.active?t('cüzdan','wallet'):null)):null):data['title:'+id];
   if(data['off:'+id]&&!roomAdmin.active){location.replace('/?lang='+document.documentElement.lang);return}
-  const body=data['text:'+id]||'';
+  const body=id==='/atlas.html'?'':data['text:'+id]||'';
   text.textContent=body;text.hidden=!body;
   if(title)document.title=title+' · ahmet';
   if(custom){
