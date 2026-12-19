@@ -220,3 +220,50 @@ section .pageOff span{display:none}
 html,body{width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden;overflow:clip;overscroll-behavior:none}
 body{position:fixed;inset:0}
 section::before{height:77dvh}
+
+/* Study lighting. All local spill is positioned relative to the source photograph. */
+#nightSwitch{position:fixed;left:50%;bottom:2%;transform:translateX(-50%);font-size:22px;z-index:90}
+.editing #nightSwitch,#nightSwitch[hidden]{display:none}
+section::after{content:"";position:absolute;inset:-200%;pointer-events:none;z-index:100008;opacity:0;
+ background:#07102dc4;mix-blend-mode:multiply;
+ mask-image:var(--light-mask);mask-composite:intersect;mask-repeat:no-repeat;
+ mask-origin:border-box}
+body.night:not(.editing) section::after{opacity:1}
+body.night:not(.editing){background:radial-gradient(ellipse at 26% 38%,#411d31,#1a1022 68%,#100c19)}
+body.night:not(.editing) section::before{filter:brightness(.38) saturate(.72)}
+section :is([data-room="pic1797681492784"],[data-room="pic1797683715382"],[data-room="pic1797593956456"],.n9,.n1){overflow:visible}
+section [data-room="pic1797681492784"]::before,section [data-room="pic1797681492784"]::after,
+section [data-room="pic1797683715382"]::after,section :is([data-room="pic1797593956456"],.n9,.n1)::after{
+ content:"";position:absolute;pointer-events:none;opacity:0}
+body:not(.night) [data-room="pic1797681492784"]::before{
+ opacity:1;left:-109%;width:320%;top:18%;height:110%;transform-origin:50% 0;transform:skewX(17deg);
+ background:linear-gradient(#fff2ac85,#ffca6244 55%,#ffad4230 82%,transparent);
+ clip-path:polygon(36% 3%,63% 0,100% 98%,0 100%);filter:blur(3px);z-index:-1;
+ mask-image:radial-gradient(ellipse 51% 104% at 50% 0,#000 18%,transparent 100%)}
+body:not(.night) [data-room="pic1797681492784"]::after{
+ opacity:1;inset:-12% -180% -32% -93%;
+ background:radial-gradient(ellipse 22% 12% at 39% 22%,#fff7cb98,transparent),
+ radial-gradient(ellipse 50% 14% at 52% 74%,#ffcf745e,transparent),
+ radial-gradient(ellipse at 44% 46%,#ffbc462b,transparent 66%)}
+body.night:not(.editing) [data-room="pic1797681492784"] .photo{filter:url(#roomTones) brightness(.57)}
+body.night:not(.editing) section :is([data-room="pic1797593956456"],.n9,.n1)::after{
+ opacity:1;left:24%;top:24%;width:52%;height:30%;border-radius:16% / 24%;
+ background:repeating-linear-gradient(0deg,#17418e38 0 1px,transparent 1px 3px),radial-gradient(ellipse at 46% 40%,#bbf5ff,#549ff6 63%,#284c94);
+ box-shadow:0 0 1.5vmin #63bdffcc,0 0 4vmin #317fff99,0 2vmin 9vmin 2vmin #246fff66}
+body.night:not(.editing) section .n9::after{
+ left:7%;top:7%;width:86%;height:75%;border-radius:12%;
+ background:repeating-linear-gradient(0deg,#113b544f 0 1px,transparent 1px 3px),radial-gradient(ellipse,#def7f2,#79bac7 72%,#395b78);
+ box-shadow:0 0 2vmin #9beafa9c,0 1vmin 6vmin 1vmin #55cdeb59}
+body.night:not(.editing) section .n1::after{left:41%;top:15%;width:42%;height:41%;transform:skewY(-6deg)}
+body.night:not(.editing) section [data-room="pic1797683715382"]::after{
+ opacity:1;inset:-100%;
+ background:radial-gradient(ellipse 8% 12% at 50.5% 40.6%,#fff2beef,#ff9a2866 42%,transparent),
+ radial-gradient(ellipse 8% 11% at 55.8% 47.5%,#ffefbcf7,#ff8b2b66 40%,transparent),
+ radial-gradient(ellipse 8% 11% at 44.7% 51.4%,#ffefbcf7,#ff8b2b66 40%,transparent),
+ radial-gradient(ellipse at 50% 47%,#ff962a61,transparent 65%)}
+body.night:not(.editing) section :is(.n1,.n9,[data-room="pic1797593956456"]).lit .photo{transform:none}
+@media(prefers-reduced-motion:no-preference){
+ section::after,section [data-room]::after{transition:opacity .38s ease}
+}
+
+section [data-room="pic1797681492784"].lit .photo{transform:none}
