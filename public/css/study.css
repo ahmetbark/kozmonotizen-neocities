@@ -276,3 +276,12 @@ body.night section [data-room="pic1797685495227"]::after{
  radial-gradient(ellipse 30% 24% at 48.4% 41%,#ffab384f,transparent),
  radial-gradient(ellipse 26% 5% at 48.4% 69%,#ffae414d,transparent);
  mix-blend-mode:screen}
+
+body:not(.editing) section button.lit:not(.pageOff)>span{
+ display:block;position:absolute;top:50%;left:50%;bottom:auto;
+ transform:translate(-50%,-50%);line-height:1.15;
+ font-size:clamp(13px,1.45vw,23px);
+ text-shadow:0 1px 3px #000,0 0 6px #000,0 0 10px #000;
+}
+body:not(.editing) section button.lit{z-index:110000!important}
+#finger span{display:none}

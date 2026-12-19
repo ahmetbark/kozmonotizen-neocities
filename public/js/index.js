@@ -351,6 +351,10 @@ function decodeRoom(s){
    if(w<12||h<12||w>stageW*3||h>stageH*3||x+w<1||y+h<1||x>=stageW||y>=stageH||(a.length===5&&(!Number.isInteger(a[4])||a[4]<0||a[4]>100000)))throw Error()
   }
   ids.forEach((id,i)=>{const a=list[i];if(legacy){a[0]+=72;a[1]+=42}check(a);next[id]=a.length===5?a:[...a,layout[id][4]]});
+  if(!parsed.booksVersion){
+   const p=next[8],w=Math.max(12,Math.round(p[2]*.93)),h=Math.round(p[3]*1.12);
+   p[0]+=Math.round((p[2]-w)/2);p[1]+=p[3]-h;p[2]=w;p[3]=h
+  }
   if(!parsed.journalVersion){
    const p=next[6],w=Math.round(p[2]*1.25),h=Math.round(w*.24);
    p[0]=limitAxis(p[0]+Math.round((p[2]-w)/2),w,stageW);
@@ -379,7 +383,7 @@ const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room')
 let pages={tabanca:t('tabanca','revolver'),...initial?.pages};
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
 let removed=initial?.removed||new Set();
-const encodeRoom=()=>JSON.stringify({portrait,pages,journalVersion:1,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
+const encodeRoom=()=>JSON.stringify({portrait,pages,booksVersion:1,journalVersion:1,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
  if(el.dataset.room||el.drawer)el.classList.toggle('roomRemoved',removed.has(el.drawer?'desk':el.dataset.room));
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})

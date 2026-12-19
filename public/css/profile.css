@@ -29,3 +29,7 @@ body[data-kind=oda] h1{visibility:hidden}
 #scene.book .profile-window{background:#f1e6ce}
 body[data-kind=spotify] .profile-window img{min-height:100%;object-fit:cover;object-position:50% 0}
 #scene.book .profile-window img{filter:sepia(.13)}
+
+@media(min-width:641px){
+ body[data-kind=goodreads] #scene.book .profile-window a{width:82%;margin:auto}
+}
