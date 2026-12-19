@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>offline jpeg preview</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<label>JPEG base64 <textarea></textarea></label><button>preview</button><a download="profile.jpg" hidden>save jpeg</a><br><img width="500" alt="">
+<script>document.querySelector('button').onclick=()=>{const bytes=Uint8Array.from(atob(document.querySelector('textarea').value),c=>c.charCodeAt(0));if(bytes[0]!==255||bytes[1]!==216)return;const a=document.querySelector('a');a.href=document.querySelector('img').src=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));a.hidden=false}</script>
