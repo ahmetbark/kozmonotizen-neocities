@@ -216,3 +216,7 @@ dialog:has(#pageList){width:min(90vw,540px);max-height:78dvh;overflow:auto;touch
 #roomIntro{position:fixed;top:6px;left:50%;transform:translateX(-50%);margin:0;max-width:76vw;max-height:18dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;color:#ffe6bd;z-index:15;background:#140b09c9;padding:5px 10px}
 body.editing #roomIntro{display:none}
 section .pageOff span{display:none}
+
+html,body{width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden;overflow:clip;overscroll-behavior:none}
+body{position:fixed;inset:0}
+section::before{height:77dvh}

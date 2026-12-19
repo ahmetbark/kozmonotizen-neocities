@@ -22,18 +22,20 @@ const archive={
 ['1984','victor djorbenadze & vazha orbeladze','tiflis tören sarayı','palace of rituals, tbilisi','tbilisi','https://i.pinimg.com/736x/6d/37/96/6d3796b5ba24a7dfc83c44bd6a4aad7a.jpg']
 ]
 };
-const notes={
- kuandem:t('29 ocak 2013’te yayımlanan albüm 10 parçadan oluşuyor. toplam süresi 1 saat 24 dakika.','released on january 29, 2013, the album contains 10 tracks and runs for 1 hour and 24 minutes.'),
- sifirbir:t('suç draması. dizi, adana’nın hürriyet mahallesinde yaşayan bir grup arkadaşın hikâyesini anlatır.','crime drama. the series follows a group of friends living in the hürriyet neighborhood of adana.'),
- toys:t('sovyet animasyonu. vertov bu sessiz kısa filmde kesme animasyon tekniğiyle dönemin toplumsal sınıflarını hicveder.','soviet animation. in this silent short, vertov uses cutout animation to satirize the social classes of his time.'),
- king:t('jungcu psikoloji. yazarlar erkeklik üzerine geliştirdikleri modeli dört arketip üzerinden anlatır. türkçeye canberk şeref çevirdi.','jungian psychology. the authors explore masculinity through four archetypes. the turkish edition was translated by canberk şeref.'),
- buz:t('brütalizm. bulgaristan’da balkan dağları’nın bir zirvesinde yer alan anıt, disk biçiminde bir toplantı salonu ile yıldızlı bir kuleden oluşur.','brutalism. built on a summit in the balkan mountains of bulgaria, the monument combines a disc-shaped assembly hall with a tower bearing a star.'),
- hill:t('çağdaş seramik heykel. takamori, seramik yüzeye sır altı boyalarla tarlaları, ağaçları ve kıvrılan yolu resmetti. eser smithsonian amerikan sanat müzesi koleksiyonundadır.','contemporary ceramic sculpture. takamori painted fields, trees and a winding road on stoneware using underglazes. the work is in the collection of the smithsonian american art museum.'),
- tbilisi:t('sovyet modernizmi. tiflis’te sivil nikâh törenleri için inşa edilen yapı, gürcü kilise mimarisinden ve alman dışavurumculuğundan izler taşır.','soviet modernism. built for civil wedding ceremonies in tbilisi, the palace draws on georgian church architecture and german expressionism.'),
- space:t('sovyet kozmizmi. eserin özgün adı «у цели». dairesel bir kapağın önünde üç figür yer alıyor. soldaki figürün elindeki fener, kapağın ardındaki alanı aydınlatıyor.','soviet cosmism. the original title is «у цели». three figures stand in front of a circular hatch. the figure on the left directs a beam of light through the opening.'),
- depero:t('italyan fütürizmi. dişli çark, borular ve bayraklar metalik gri tonlarla resmedilmiş. alttaki xiii, faşist italya’nın kullandığı takvimin on üçüncü yılını gösterir.','italian futurism. the gear, pipes and flags are rendered in metallic grays. the numeral xiii at the bottom marks the thirteenth year of the calendar used in fascist italy.'),
- wedge:t('süprematizm. rus iç savaşı sırasında basılan bu litografide kırmızı üçgen kızıl ordu’yu, beyaz daire ise beyaz ordu’yu temsil eder.','suprematism. in this lithographic poster printed during the russian civil war, the red triangle represents the red army and the white circle represents the white army.')
+const pair=(tr,en)=>({tr,en});
+const bilingual={
+ kuandem:pair('29 ocak 2013’te yayımlanan albüm 10 parçadan oluşuyor. toplam süresi 1 saat 24 dakika.','released on january 29, 2013, the album contains 10 tracks and runs for 1 hour and 24 minutes.'),
+ sifirbir:pair('suç draması. dizi, adana’nın hürriyet mahallesinde yaşayan bir grup arkadaşın hikâyesini anlatır.','crime drama. the series follows a group of friends living in the hürriyet neighborhood of adana.'),
+ toys:pair('sovyet animasyonu. vertov bu sessiz kısa filmde kesme animasyon tekniğiyle dönemin toplumsal sınıflarını hicveder.','soviet animation. in this silent short, vertov uses cutout animation to satirize the social classes of his time.'),
+ king:pair('jungcu psikoloji. yazarlar erkeklik üzerine geliştirdikleri modeli dört arketip üzerinden anlatır. türkçeye canberk şeref çevirdi.','jungian psychology. the authors explore masculinity through four archetypes. the turkish edition was translated by canberk şeref.'),
+ buz:pair('brütalizm. bulgaristan’da balkan dağları’nın bir zirvesinde yer alan anıt, disk biçiminde bir toplantı salonu ile yıldızlı bir kuleden oluşur.','brutalism. built on a summit in the balkan mountains of bulgaria, the monument combines a disc-shaped assembly hall with a tower bearing a star.'),
+ hill:pair('çağdaş seramik heykel. takamori, seramik yüzeye sır altı boyalarla tarlaları, ağaçları ve kıvrılan yolu resmetti. eser smithsonian amerikan sanat müzesi koleksiyonundadır.','contemporary ceramic sculpture. takamori painted fields, trees and a winding road on stoneware using underglazes. the work is in the collection of the smithsonian american art museum.'),
+ tbilisi:pair('sovyet modernizmi. tiflis’te sivil nikâh törenleri için inşa edilen yapı, gürcü kilise mimarisinden ve alman dışavurumculuğundan izler taşır.','soviet modernism. built for civil wedding ceremonies in tbilisi, the palace draws on georgian church architecture and german expressionism.'),
+ space:pair('sovyet kozmizmi. eserin özgün adı «у цели». dairesel bir kapağın önünde üç figür yer alıyor. soldaki figürün elindeki fener, kapağın ardındaki alanı aydınlatıyor.','soviet cosmism. the original title is «у цели». three figures stand in front of a circular hatch. the figure on the left directs a beam of light through the opening.'),
+ depero:pair('italyan fütürizmi. dişli çark, borular ve bayraklar metalik gri tonlarla resmedilmiş. alttaki xiii, faşist italya’nın kullandığı takvimin on üçüncü yılını gösterir.','italian futurism. the gear, pipes and flags are rendered in metallic grays. the numeral xiii at the bottom marks the thirteenth year of the calendar used in fascist italy.'),
+ wedge:pair('süprematizm. rus iç savaşı sırasında basılan bu litografide kırmızı üçgen kızıl ordu’yu, beyaz daire ise beyaz ordu’yu temsil eder.','suprematism. in this lithographic poster printed during the russian civil war, the red triangle represents the red army and the white circle represents the white army.')
 };
+const notes=Object.fromEntries(Object.entries(bilingual).map(([id,o])=>[id,t(o.tr,o.en)]));
 const panel=document.createElement('dialog');
 panel.id='inspect';
 panel.setAttribute('aria-labelledby','piece-title');
@@ -65,7 +67,7 @@ find('.reset').onclick=home;
 find('.dismiss').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel)panel.close()};
 panel.onclose=()=>{
- drag=null;current?.setAttribute('aria-expanded','false');
+ drag=null;current?.setAttribute('aria-expanded','false');find('audio')?.pause();
  current?.focus({preventScroll:true})
 };
 stage.onpointerdown=e=>{
@@ -96,7 +98,8 @@ function inspect(link,img,id,title,author){
  find('#piece-title').textContent=find('strong').textContent=title;
  find('.author').textContent=find('em').textContent=author;
  openDetails(id);find('a').href=img.src;
- const kind=id==='king'?'book':['sifirbir','toys'].includes(id)?'film':['buz','hill','tbilisi'].includes(id)?'photo':'canvas';
+ const cat=entries[id].kind;
+ const kind=cat==='kitap'?'book':['dizi','film'].includes(cat)?'film':['heykel','mimari','fotograf'].includes(cat)?'photo':'canvas';
  obj.dataset.kind=kind;depth={book:.14,film:.085,photo:.014,canvas:.05}[kind];
  find('.spine').textContent=depth>.08?title:'';
  ratio=img.naturalWidth/img.naturalHeight||1;
@@ -169,7 +172,11 @@ function replaceStars(id){
 function openDetails(id){
  const details=find('.details'),p=find('p');
  details.querySelector('.score')?.remove();details.querySelector('.tools')?.remove();
- p.hidden=false;p.textContent=review(id)[lang]??notes[id];p.before(stars(id));details.scrollTop=0;
+ const r=entries[id];p.hidden=false;p.textContent=review(id)[lang]||r?.[lang]||review(id).tr||r?.tr||r?.en||'';p.before(stars(id));details.scrollTop=0;
+ details.querySelectorAll('.logExtra').forEach(n=>n.remove());
+ const extra=document.createElement('div');extra.className='logExtra';p.after(extra);
+ if(r?.link){const a=document.createElement('a');a.href=r.link;a.rel='noopener';a.target='_blank';a.textContent=t('kaynak ↗','source ↗');extra.append(a)}
+ if(r?.audio){const audio=document.createElement('audio');audio.controls=true;extra.append(audio);log.source(r.audio).then(url=>audio.src=url).catch(()=>audio.remove())}
  if(!admin())return;
  const tools=document.createElement('div');tools.className='tools';p.after(tools);
  const edit=action(t('açıklamayı düzenle','edit description'),()=>{
@@ -187,30 +194,10 @@ function openDetails(id){
 }
 function refresh(){
  toolbar.hidden=true;migrate();
- for(const id of Object.keys(notes))replaceStars(id);
- arrange();if(panel.open)openDetails(current.closest('figure').dataset.work)
+ for(const id of Object.keys(entries))replaceStars(id);
+ arrange();if(panel.open&&current)openDetails(current.closest('figure').dataset.work)
 }
 const monthName=new Intl.DateTimeFormat(t('tr-TR','en-US'),{month:'long',timeZone:'UTC'});
-for(const month of Object.keys(archive).sort().reverse()){
- const heading=document.createElement('h2');
- heading.textContent=monthName.format(new Date(month+'-01T00:00:00Z')).toLocaleLowerCase(document.documentElement.lang)+' - '+month.slice(0,4);
- gallery.append(heading);
- for(const [year,artist,tr,eng,id,source] of archive[month]){
- const url=source||"/images/"+id+".jpg";
- const title=t(tr,eng),fig=document.createElement('figure');
- fig.innerHTML='<a href="'+url+'"><img alt="'+title+(artist?' — '+artist:'')+'"></a><figcaption><div>'+title+'</div></figcaption>';
- const link=fig.querySelector('a');
- link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-expanded','false');link.setAttribute('aria-controls','inspect');
- link.onclick=e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
- e.preventDefault();
- inspect(link,img,id,title,[artist,year].filter(Boolean).join(' · '))
- };
- const img=fig.querySelector('img');
- img.src=url;fig.dataset.work=id;gallery.append(fig);fig.append(stars(id))
-}
-}
-
 const orderButtons=document.querySelectorAll('#order button');
 orderButtons[0].textContent=t('kronolojik','chronological');
 orderButtons.forEach((button,i)=>button.onclick=()=>{
@@ -219,18 +206,10 @@ orderButtons.forEach((button,i)=>button.onclick=()=>{
  orderButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
 });
 const kinds=document.getElementById('kinds');
-const groups=[
- [t('tümü','all'),null],
- [t('resim','painting'),['space','depero']],
- [t('heykel','sculpture'),['hill']],
- [t('mimari','architecture'),['buz','tbilisi']],
- [t('tasarım','design'),['wedge']],
- [t('film','film'),['toys']],
- [t('dizi','tv series'),['sifirbir']],
- [t('kitap','books'),['king']],
- [t('müzik','music'),['kuandem']]
-];
-for(const [name,ids] of groups){
+const groups=[['resim',t('resim','painting')],['heykel',t('heykel','sculpture')],['mimari',t('mimari','architecture')],['tasarim',t('tasarım','design')],['film',t('film','film')],['dizi',t('dizi','tv series')],['kitap',t('kitap','books')],['muzik',t('müzik','music')],['fotograf',t('fotoğraf','photography')],['diger',t('diğer','other')]];
+const tags={space:'resim',depero:'resim',hill:'heykel',buz:'mimari',tbilisi:'mimari',wedge:'tasarim',toys:'film',sifirbir:'dizi',king:'kitap',kuandem:'muzik'};
+const entries={};
+for(const [ids,name] of [[null,t('tümü','all')],...groups]){
  const b=document.createElement('button');
  b.textContent=name;b.setAttribute('aria-pressed',String(!ids));
  b.onclick=()=>{
@@ -239,7 +218,7 @@ for(const [name,ids] of groups){
  };
  kinds.append(b)
 }
-const original=[...gallery.children],filter=document.createElement('select');
+let original=[];const filter=document.createElement('select');
 let selected=null;
 filter.setAttribute('aria-label',t('yıldız filtresi','filter by rating'));
 filter.add(new Option(t('tüm puanlar','all ratings'),''));
@@ -253,14 +232,38 @@ function arrange(){
  let heading,count=0;
  for(const node of nodes){
  if(node.tagName==='H2'){heading=node;heading.style.display='none';continue}
- const show=(!selected||selected.includes(node.dataset.work))&&(filter.value===''||score(node)===Number(filter.value));
+ const show=(!selected||selected===node.dataset.kind)&&(filter.value===''||score(node)===Number(filter.value));
  node.style.display=show?'':'none';
  if(show){count++;if(heading)heading.style.display=''}
  }
  gallery.replaceChildren(...nodes);empty.hidden=!!count
 }
-loadReviews();
-refresh();
+function seed(){
+ return Object.entries(archive).flatMap(([month,items])=>items.map(([year,artist,title,english,id,image])=>({id,year,artist,title,english,kind:tags[id],date:month+'-01',image:image||'/images/'+id+'.jpg',...bilingual[id]})))
+}
+function render(rows,reset){
+ if(reset){kinds.firstChild.click();filter.value='';orderButtons[0].click()}
+ gallery.replaceChildren();let last='';
+ for(const r of rows){
+  const {id,kind}=r;entries[id]=r;
+  const month=r.date.slice(0,7);
+  if(last!==month){
+   last=month;const h=document.createElement('h2');
+   h.textContent=monthName.format(new Date(month+'-01T00:00:00Z')).toLocaleLowerCase(document.documentElement.lang)+' - '+month.slice(0,4);
+   gallery.append(h)
+  }
+  const title=log.label(r),fig=document.createElement('figure'),link=document.createElement('a'),img=new Image(),caption=document.createElement('figcaption'),titleNode=document.createElement('div');
+  fig.dataset.work=id;fig.dataset.kind=kind;titleNode.textContent=title;caption.append(titleNode);
+  link.href='#';link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-controls','inspect');link.setAttribute('aria-expanded','false');
+  img.alt=[title,r.artist].filter(Boolean).join(' — ');img.onload=()=>link.href=img.src;log.picture(img,r.image);
+  link.append(img);link.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(img.src)inspect(link,img,id,title,[r.artist,r.year,r.tech,r.date].filter(Boolean).join(' · '))};
+  fig.append(link,caption,stars(id));log.controls(fig,r);gallery.append(fig)
+ }
+ original=[...gallery.children];arrange()
+}
+const log=galleryLog({section:'gallery-fav',categories:groups,seed,render,review:{get:review,set:(id,value)=>reviews[id]=value}});
+loadReviews().then(()=>log.load());
+
 window.addEventListener('pageshow',e=>{if(e.persisted)loadReviews()});
 window.addEventListener('room-admin-change',refresh);
 

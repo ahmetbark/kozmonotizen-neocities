@@ -65,11 +65,9 @@ panel.onkeydown=e=>{
  x+=e.key==='ArrowUp'?15:e.key==='ArrowDown'?-15:0;
  turn()
 };
-const audio=document.createElement('audio'),pick=document.createElement('button'),file=document.createElement('input');
-audio.controls=true;audio.preload='metadata';file.type='file';file.accept='audio/*';file.hidden=true;
-pick.className='pick';pick.textContent=t('ses dosyası seç','choose audio file');
-find('.details').insertBefore(audio,find('.reset'));find('.details').append(pick,file);
-pick.onclick=()=>file.click();
+const audio=document.createElement('audio');
+audio.controls=true;audio.preload='metadata';audio.hidden=true;
+find('.details').insertBefore(audio,find('.reset'));
 audio.onplaying=()=>obj.classList.add('playing');
 audio.onpause=audio.onwaiting=audio.onended=()=>obj.classList.remove('playing');
 audio.onerror=()=>{if(audio.hasAttribute('src')) find('p').textContent=t('ses açılamadı','audio unavailable')};
@@ -77,36 +75,19 @@ function stopAudio(){
  audio.pause();obj.classList.remove('playing');audio.removeAttribute('src');audio.load();
 }
 panel.addEventListener('close',stopAudio);
-const localTracks=new Map();
-file.onchange=()=>{
- const track=file.files[0];file.value='';
- if(!track||!panel.open)return;
- const slot=current.dataset.slot;
- stopAudio();
- if(localTracks.has(slot))URL.revokeObjectURL(localTracks.get(slot).url);
- const entry={title:track.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(track)};
- localTracks.set(slot,entry);
- current.setAttribute('aria-label',entry.title);
- setTrack(entry,true);
-};
-function setTrack(track,local){
- audio.hidden=!track;
- find('p').textContent=local?t('yalnızca bu sekmede','only in this tab'):track?'':t('seçtiğin dosya yalnızca bu sekmede çalar','selected files play only in this tab');
- if(track?.demo){
- find('p').innerHTML=t('örnek parça','sample track')+' · <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
- }
- if(track){pick.textContent=t('yerel dosya seç','choose local file');find('#piece-title').textContent=track.title;audio.src=track.url}
-}
-function inspect(link,img,category,title,author){
+function inspect(link,img,category,title,author,r){
  current=link;link.setAttribute('aria-expanded','true');
  find('#piece-title').textContent=find('strong').textContent=title;
  find('.author').textContent=find('em').textContent=author;
- find('p').textContent=t('geçici görsel. bu çalışma bana ait değil.','placeholder image. this is not my work.');find('.details > a').href=img.src;
  const music=category==='muzik';
- pick.hidden=!music;pick.textContent=t('ses dosyası seç','choose audio file');find('.details > a').hidden=music;audio.hidden=true;
- if(music){
- const local=localTracks.get(link.dataset.slot);
- setTrack(local||published[Number(link.dataset.slot)-1],!!local);
+ find('.details > a').href=img.src;find('.details > a').hidden=music;audio.hidden=true;
+ find('p').textContent=t(r.tr||r.en,r.en||r.tr)||'';
+ find('.logExtra')?.remove();
+ const extra=document.createElement('div');extra.className='logExtra';find('p').after(extra);
+ if(r.link){const a=document.createElement('a');a.href=r.link;a.target='_blank';a.rel='noopener';a.textContent=t('kaynak ↗','source ↗');extra.append(a)}
+ if(music&&r.audio){
+  if(r.demo&&r.audio.startsWith('https://incompetech.com/'))extra.insertAdjacentHTML('beforeend','<div>Kevin MacLeod · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>');
+  log.source(r.audio).then(url=>{if(current===link&&panel.open){audio.src=url;audio.hidden=false}}).catch(()=>extra.append(t('ses açılamadı','audio unavailable')))
  }
  const kind=music?'record':category==='boya'?'canvas':'photo';
  obj.dataset.kind=kind;depth={record:.003,book:.14,film:.085,photo:.014,canvas:.05}[kind];
@@ -125,31 +106,35 @@ const works=['01','02','03','04'].flatMap(num=>types.map(([kind,label])=>({kind,
 works.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 const demos=['Darkest Child','Dreams Become Real','Long Note One','Lightless Dawn'].map(title=>({title,demo:true,url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/'+encodeURIComponent(title)+'.mp3'}));
 let published=demos.slice();
-function render(){
+function seed(){
+ return works.map(({kind,num,label})=>{
+  const track=kind==='muzik'?published[Number(num)-1]:null;
+  return {id:kind+'-'+num,kind,num,title:track?.title||label+' / '+num,artist:track?.demo?'Kevin MacLeod':'',demo:track?.demo||false,audio:track?.url||'',image:track?'':previews[kind][Number(num)-1],tr:track?(track.demo?'örnek parça':''):'geçici görsel. bu çalışma bana ait değil.',en:track?(track.demo?'sample track':''):'placeholder image. this is not my work.'}
+ })
+}
+function render(rows=log.rows()){
  const key=types.find(([k])=>location.hash==='#'+k)?.[0]||'all';
  gallery.dataset.kind=key;gallery.replaceChildren();
  document.getElementById('lang').href='?v=nav81&lang='+t('en','tr')+(key==='all'?'':'#'+key);
  for(const b of [all,...nav.children])b.setAttribute('aria-pressed',String(b.dataset.key===key));
- for(const {kind,label,num} of works){
- if(key!=='all'&&kind!==key)continue;
- const f=document.createElement('figure');
- f.dataset.type=kind;f.dataset.slot=num;
- const img=document.createElement('img');
- img.src=kind==='muzik'?'/images/red-vinyl.webp':previews[kind][Number(num)-1];img.alt=label+' / '+num;
- img.onerror=()=>{img.onerror=null;img.src=kind==='fotograf'?img.src.split('?')[0]:img.src.replace('web-large','web-additional')};
- f.append(img);
- f.setAttribute('aria-label',(kind==='muzik'&&(localTracks.get(num)||published[Number(num)-1])?.title)||label+' '+num);
- f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-haspopup','dialog');
- f.setAttribute('aria-expanded','false');
- f.onclick=()=>inspect(f,img,kind,img.alt,'');
- f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};
- gallery.append(f)
+ for(const r of rows){
+  const {kind,id}=r;if(key!=='all'&&kind!==key)continue;
+  const f=document.createElement('figure'),img=new Image(),title=log.label(r);
+  f.dataset.type=kind;f.dataset.slot=id;
+  img.alt=title;log.picture(img,kind==='muzik'?'/images/red-vinyl.webp':r.image);
+  if(!r.created)img.onerror=()=>{img.onerror=null;img.src=kind==='fotograf'?img.src.split('?')[0]:img.src.replace('web-large','web-additional')};
+  f.append(img);f.setAttribute('aria-label',title);
+  f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-haspopup','dialog');f.setAttribute('aria-expanded','false');
+  f.onclick=()=>inspect(f,img,kind,title,[r.artist,r.year,r.tech,r.date].filter(Boolean).join(' · '),r);
+  f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};
+  log.controls(f,r);gallery.append(f)
  }
 }
+const log=galleryLog({section:'gallery-work',categories:types,seed,render});
 all.dataset.key='all';
 all.onclick=()=>{if(location.hash){history.replaceState(null,'',location.pathname+location.search);render()}};
 for(const [key,label] of types){const b=document.createElement('button');b.textContent=label;b.dataset.key=key;b.setAttribute('aria-controls','gallery');b.onclick=()=>{history.replaceState(null,"","#"+key);render()};nav.append(b)}
-window.addEventListener('hashchange',render);render();
+window.addEventListener('hashchange',()=>render());log.load();
 fetch('https://api.github.com/repos/ahmetbark/kozmonotizen-neocities/contents/music?ref=main')
 .then(r=>r.ok?r.json():[]).then(files=>{
  published=files.filter(f=>f.type==='file'&&/\.(mp3|wav|m4a|oga|ogg|flac|aac|opus|webm)$/i.test(f.name)&&f.download_url)
@@ -158,6 +143,6 @@ fetch('https://api.github.com/repos/ahmetbark/kozmonotizen-neocities/contents/mu
  published=published.concat(demos.slice(published.length));
  for(let i=4;i<published.length;i++)works.push({kind:'muzik',label:types[2][1],num:String(i+1).padStart(2,'0')});
  if(published.length){
- if(panel.open)panel.addEventListener('close',render,{once:true});else render();
+ if(panel.open)panel.addEventListener('close',()=>render(),{once:true});else if(gallery.children.length)render();
  }
 }).catch(()=>{});

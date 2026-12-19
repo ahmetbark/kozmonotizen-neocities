@@ -1,0 +1,18 @@
+
+.logBar,.logActions,.logExtra{text-align:center;margin:9px auto}
+.logBar[hidden],.logEdit [hidden]{display:none!important}
+.logBar button,.logActions button,.logEdit button{background:none;border:0;color:#dcb88c;font:18px Georgia,serif;padding:7px 10px}
+.logActions{position:relative;z-index:2;margin:3px auto}
+.logActions button{font-size:16px}
+.logBar button:hover,.logActions button:hover,.logEdit button:hover{text-decoration:underline}
+dialog.logEdit{width:min(94vw,530px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px;border:1px solid #684832;background:#140e0b;color:#ecd9bc;font:17px Georgia,serif}
+.logEdit::backdrop{background:#000d}
+.logEdit h2{font:22px Georgia,serif;margin:0 0 12px}
+.logEdit label{display:block;text-align:left;margin-bottom:11px}
+.logEdit input,.logEdit select,.logEdit textarea{display:block;box-sizing:border-box;width:100%;padding:7px;margin-top:4px;font:16px Georgia,serif;background:#090604;border:1px solid #604536;color:#f0debf;cursor:auto!important;color-scheme:dark}
+.logEdit textarea{min-height:85px;resize:vertical}
+.logEdit output{display:block;color:#ffba93}
+.logLine{display:flex;align-items:center;gap:5px;margin:9px 0}
+.logLine span{flex:1;overflow-wrap:anywhere;text-align:left}
+.logExtra audio{display:block;max-width:100%;margin:auto}
+.portfolio #gallery figure:has(.logActions)::after{bottom:44px;pointer-events:none}
