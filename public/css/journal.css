@@ -32,13 +32,13 @@ body[data-kind=atlas] #scene.journal{transform:none}
  --rule:3.55cqw;height:49.7cqw;
  min-width:0;margin:13.9cqw 3cqw 10cqw 10.7cqw;padding:0;
  background:none;border:0;box-shadow:none;color:#2b180e;
- font-size:3.18cqw;scrollbar-width:thin;scrollbar-color:#71472677 transparent;
+ font-size:2.65cqw;scrollbar-width:thin;scrollbar-color:#71472677 transparent;
  overflow-wrap:anywhere
 }
 #scene.journal #right{margin:13.8cqw 9cqw 10cqw 3cqw}
 #scene.journal .leaf:after{display:none}
 #scene.journal article{margin:var(--rule) 0 0;color:inherit}
-#scene.journal h2{font-size:1.14em;margin:0;overflow-wrap:anywhere}
+#scene.journal h2{font-size:1.12em;margin:0;overflow-wrap:anywhere}
 #scene.journal small{display:block;font-size:.8em;color:#61412a}
 #scene.journal button{font-size:1em;text-align:left;color:inherit;padding:0}
 #scene.journal nav button{margin-top:var(--rule);border:0}
@@ -51,9 +51,9 @@ body[data-kind=atlas] #scene.journal{transform:none}
  body[data-kind=atlas] #scene.journal{width:min(82vw,123dvh);left:-8vw;height:auto;grid-template-columns:50.8% 49.2%!important}
  body[data-kind=atlas] #surround .tea{right:2%;width:16vw}
  #scene.journal .leaf.reading:first-child{display:block}
- #scene.journal .leaf{font-size:max(16px,3.38cqw)}
+ #scene.journal .leaf{font-size:max(14px,2.9cqw)}
 }
 @media(max-height:355px){
- #scene.journal .leaf{--rule:7.1cqw;font-size:18px}
+ #scene.journal .leaf{--rule:7.1cqw;font-size:16px}
  #scene.journal textarea{height:calc(4 * var(--rule))}
 }

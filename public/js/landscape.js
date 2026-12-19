@@ -43,3 +43,31 @@
  window.addEventListener('pageshow',update);
  update()
 })();
+;(()=>{
+ const back=document.querySelector('header a#back,header a#return');
+ if(back){
+  back.setAttribute('aria-label',t('odaya dön','back to the study'));
+  back.textContent='←';
+  const all=document.querySelector('main>h1 button[aria-controls=gallery]');
+  if(all){
+   all.textContent=t('tümü','all');
+   document.querySelector('main nav').prepend(all);
+  }
+  const style=document.createElement('style');
+  style.textContent=`
+   header>h1,main>h1[hidden],#pageName{display:none!important}
+   html body header a:is(#return,#back){
+    font-family:Arial,sans-serif!important;font-size:clamp(32px,5svh,46px)!important;
+    font-weight:900!important;line-height:1;letter-spacing:0;
+    -webkit-text-stroke:1.4px currentColor;text-decoration:none!important;
+    min-width:44px;min-height:44px;display:inline-grid;place-items:center
+   }`;
+  document.head.append(style);
+ }
+ window.addEventListener('wheel',e=>{
+  if(e.ctrlKey&&e.cancelable)e.preventDefault()
+ },{capture:true,passive:false});
+ window.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&['+','=','-','Add','Subtract'].includes(e.key))e.preventDefault()
+ },true);
+})();
