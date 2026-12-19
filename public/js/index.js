@@ -59,6 +59,7 @@ area.onpointermove=e=>{
 };
 area.onpointerleave=()=>{current?.clear();current=null};
 area.onclick=e=>{if(!editing&&e.target===area)matchSpot(e.clientX,e.clientY)?.click()};
+const roomAssets=[];
 places.forEach(([name,target,i,src,cut])=>{
  const spot=document.createElement('button');
  spot.className='n'+i;
@@ -66,7 +67,7 @@ places.forEach(([name,target,i,src,cut])=>{
  spot.setAttribute('aria-label',name);spot.append(document.createElement('span'));spot.firstChild.textContent=name;
  const frame=document.createElement('div');frame.className='photo';
  spot.append(frame);
- mount(frame,src,cut);
+ roomAssets.push(mount(frame,src,cut));
  area.append(spot);
  function clear(){spot.classList.remove('lit')}
  for(const b of [spot]){
@@ -270,9 +271,9 @@ async function mount(parent,src){
  }
 }
 function decor(cls,src){
- const el=document.createElement('div');el.className=cls;area.append(el);mount(el,src)
+ const el=document.createElement('div');el.className=cls;area.append(el);roomAssets.push(mount(el,src))
 }
-mount($('.desk'),'');
+roomAssets.push(mount($('.desk'),''));
 decor('case','');
 function drawers(source){
  // Photographs cropped and dithered. Credits and licenses: /drawer-credits.txt
@@ -342,8 +343,11 @@ function decodeRoom(s){
   }return {pos:next,extra,removed:new Set(Array.isArray(parsed.removed)?parsed.removed.filter(id=>ids.includes(id)):[])}
  }catch{}
 }
-function savedRoom(){try{return decodeRoom(localStorage.getItem(key))}catch{}}
-const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom();
+const cacheKey=key+'-published';
+function savedRoom(k=key){try{return decodeRoom(localStorage.getItem(k))}catch{}}
+function cacheRoom(data){try{localStorage.setItem(cacheKey,data)}catch{try{localStorage.removeItem(cacheKey)}catch{}}}
+const cached=savedRoom(cacheKey);
+const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||cached||savedRoom();
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
 let removed=initial?.removed||new Set();
 const encodeRoom=()=>JSON.stringify({portrait,easelVersion:1,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
@@ -389,11 +393,17 @@ function syncPhotos(picker){
 }
 
 const sectionKey=portrait?'portrait':'desktop';
-let legacy=savedRoom(),loaded=false;
+let legacy=savedRoom(),loaded=false,revision=0;
+const decoded=()=>Promise.allSettled([...area.querySelectorAll('.added img')].map(img=>img.decode()));
+const baseReady=Promise.allSettled(roomAssets);
+function reveal(){area.style.removeProperty('visibility');area.removeAttribute('inert')}
+const fallback=setTimeout(reveal,5000);
 async function loadShared(){
  if(location.hash.includes('room=')||editing)return;
  try{
+ const version=++revision;
  const remote=(await roomAdmin.read(sectionKey))[sectionKey];
+ if(version!==revision)return;
  loaded=true;
  if(editing)return;
  if(!remote){
@@ -401,19 +411,28 @@ async function loadShared(){
  return
  }
  legacy=null;
- const s=decodeRoom(JSON.stringify(remote));if(!s)return;
+ const data=JSON.stringify(remote),s=decodeRoom(data);if(!s)return;
+ cacheRoom(data);
+ if(JSON.stringify(s.pos)===JSON.stringify(positions)&&JSON.stringify(s.extra)===JSON.stringify(extras)&&JSON.stringify([...s.removed])===JSON.stringify([...removed]))return;
+ const incoming=Object.values(s.extra).map(o=>{const img=new Image();img.src=o.src;return img});
+ await Promise.allSettled(incoming.map(img=>img.decode()));
+ if(editing||version!==revision)return;
  positions=s.pos;extras=s.extra;removed=s.removed;
  area.querySelectorAll('.added').forEach(b=>{hoverTargets.delete(b);b.remove()});
  syncPhotos();
  for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
- area.querySelectorAll('.drawer').forEach(alignDrawer)
+ area.querySelectorAll('.drawer').forEach(alignDrawer);
+ await decoded()
  }catch(e){console.warn('room sync',e)}
 }
-loadShared();
+const sharedReady=loadShared();
 window.addEventListener('room-admin-change',()=>{if(loaded&&legacy&&roomAdmin.active)loadShared()});
 window.addEventListener('pageshow',e=>{if(e.persisted)loadShared()});
 syncPhotos();
 for(const el of area.querySelectorAll('.added'))place(el,positions[el.dataset.room]);
+Promise.allSettled([baseReady,decoded(),initial?null:sharedReady]).then(()=>{
+ clearTimeout(fallback);reveal()
+});
 const login=document.createElement('dialog');
 login.id='walletLogin';login.setAttribute('aria-labelledby','walletTitle');
 login.innerHTML='<form><h2 id="walletTitle">'+t('yönetici girişi','admin login')+'</h2><input type="password" required autocomplete="off" aria-label="'+t('şifre','password')+'" placeholder="'+t('şifre','password')+'"><output role="status"></output><button type="button">'+t('iptal','cancel')+'</button><button type="submit">'+t('giriş','sign in')+'</button></form>';
@@ -629,7 +648,7 @@ $('#cancelRoom').onclick=()=>{restore(before);finish()};
 $('#saveRoom').onclick=async()=>{
  const data=encodeRoom();
  try{await roomAdmin.save({[sectionKey]:JSON.parse(data)})}catch{toolsOpen(true);note.textContent=t('kaydedilemedi · tekrar dene','save failed · retry');return}
- try{localStorage.setItem(key,data)}catch{}
+ ++revision;cacheRoom(data);try{localStorage.removeItem(key)}catch{}
  if(location.hash.startsWith('#room='))history.replaceState(null,'',location.pathname+location.search);
  finish()
 };
