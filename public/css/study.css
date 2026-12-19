@@ -186,3 +186,16 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
  31.25%,74.35%{opacity:.96;transform:translateY(-.3px)}
 }
 @keyframes crtRoll{from{background-position:0 -42%}to{background-position:0 142%}}
+
+/* Rectangular Parquet, Poly Haven (CC0) https://polyhaven.com/a/rectangular_parquet */
+section::before{
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ top:71%;left:50%;width:102vw;height:100dvh;
+ transform-origin:50% 0;transform:translateX(-50%) perspective(145dvh) rotateX(60deg);
+ background:linear-gradient(to bottom,#230b08b8,#31161144 14%,#21060960 47%,#14070b88),
+ url('/images/room/parquet.jpg') center top / clamp(340px,45vw,850px) auto repeat;
+ box-shadow:inset 0 5px 10px #180505c9,0 -3px 0 #2d0d0b,0 -5px 0 #56281e;
+ filter:brightness(.72) saturate(.85)
+}
+body.portrait section::before{top:82%;background-size:auto,86vw auto}
+.inside .prop.turn{transform:rotate(-2deg)}

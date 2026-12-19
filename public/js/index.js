@@ -295,13 +295,13 @@ function drawers(source){
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
   b.onfocus=showLight;b.onblur=clear;
   let wallet;
-  if(left){
+  {
    wallet=document.createElement('button');wallet.className='walletEntry';wallet.hidden=true;
-   const title=t('cüzdan','wallet');
+   const title=left?t('cüzdan','wallet'):t('tabanca','revolver');
    wallet.setAttribute('aria-label',title);wallet.innerHTML='<span>'+title+'</span>';wallet.style.zIndex=100003;area.append(wallet);
    const clear=()=>{wallet.classList.remove('lit');item.classList.remove('turn')};
    const showLight=()=>{wallet.classList.add('lit');item.classList.add('turn')};
-   wallet.onfocus=showLight;wallet.onblur=clear;wallet.onclick=()=>{clear();askPassword()};
+   wallet.onfocus=showLight;wallet.onblur=clear;wallet.onclick=()=>{clear();if(left)askPassword();else location.assign("/sayfa.html"+query+"&id=tabanca")};
    wallet.hit=(x,y)=>{if(wallet.hidden||!b.classList.contains('open'))return false;
     const r=inside.getBoundingClientRect();return x>=r.left+r.width*.15&&x<=r.right-r.width*.15&&y>=r.top+r.height*.14&&y<=r.bottom-r.height*.14};
    hoverTargets.set(wallet,{name:title,button:wallet,clear,showLight})
@@ -319,6 +319,7 @@ const key=portrait?'ahmet-room-portrait-1':'ahmet-room-43',ids=Object.keys(layou
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const destinations=[['','—'],['/projeler.html',t('projeler','projects')],['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],['/sanat/yaptiklarim.html',t('yaptıklarım','my work')],['/oda.html',t('harita','map')],['/atlas.html',t('bilgisel','knowledge')],['/',t('ana sayfa','home')]];
 const limitAxis=(n,w,end)=>clamp(n,Math.min(24,w)-w,end-Math.min(w,24));
+const pagePattern=/^page-[a-z0-9-]{1,65}$/;
 function decodeRoom(s){
  try{
   const parsed=JSON.parse(s),legacy=Array.isArray(parsed),list=legacy?parsed:parsed.coords;
@@ -336,21 +337,26 @@ function decodeRoom(s){
    const p=next[7],w=Math.max(12,Math.round(p[3]*194/618));
    p[0]=limitAxis(p[0]+Math.round((p[2]-w)/2),w,stageW);p[2]=w
   }
-  const extra={};
+  const extra={},pages={};
+  for(const [slug,title] of Object.entries(parsed.pages||{}))if(pagePattern.test(slug)&&typeof title==='string')pages[slug]=title.slice(0,80);
   for(const [id,o] of Object.entries(parsed.photos||{})){
-   if(!/^pic[0-9]+$/.test(id)||!/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(o.src)||!destinations.some(d=>d[0]===o.link))return;
+   if(!/^pic[0-9]+$/.test(id)||!/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(o.src)||(!destinations.some(d=>d[0]===o.link)&&!Object.hasOwn(pages,o.link)))return;
    check(o.rect);next[id]=o.rect.length===5?o.rect:[...o.rect,10];extra[id]={src:o.src,link:o.link}
-  }return {pos:next,extra,removed:new Set(Array.isArray(parsed.removed)?parsed.removed.filter(id=>ids.includes(id)):[])}
+  }return {pos:next,extra,pages,removed:new Set(Array.isArray(parsed.removed)?parsed.removed.filter(id=>ids.includes(id)):[])}
  }catch{}
 }
 const cacheKey=key+'-published';
 function savedRoom(k=key){try{return decodeRoom(localStorage.getItem(k))}catch{}}
 function cacheRoom(data){try{localStorage.setItem(cacheKey,data)}catch{try{localStorage.removeItem(cacheKey)}catch{}}}
 const cached=savedRoom(cacheKey);
-const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||cached||savedRoom();
+const pendingKey=key+'-pending';
+let pending=null,sending=null,saveTimer,dirty=false;
+try{const data=localStorage.getItem(pendingKey);if(data&&decodeRoom(data))pending=data}catch{}
+const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room'))||savedRoom(pendingKey)||cached||savedRoom();
+let pages=initial?.pages||{};
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
 let removed=initial?.removed||new Set();
-const encodeRoom=()=>JSON.stringify({portrait,easelVersion:1,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
+const encodeRoom=()=>JSON.stringify({portrait,pages,easelVersion:1,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
  if(el.dataset.room||el.drawer)el.classList.toggle('roomRemoved',removed.has(el.drawer?'desk':el.dataset.room));
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})
@@ -378,11 +384,11 @@ function syncPhotos(picker){
     steam.className='cupSteam';steam.setAttribute('aria-hidden','true');b.append(steam)
    }
    b.hit=(x,y)=>{const r=b.getBoundingClientRect();return !!(editing||extras[id]?.link)&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
-   b.onclick=()=>{if(!editing&&extras[id]?.link)location.assign(extras[id].link+query)};
+   b.onclick=()=>{if(!editing&&extras[id]?.link)location.assign(pagePattern.test(extras[id].link)?'/sayfa.html'+query+'&id='+extras[id].link:extras[id].link+query)};
    const clear=()=>b.classList.remove('lit'),showLight=()=>b.classList.add('lit');
    b.onfocus=showLight;b.onblur=clear;hoverTargets.set(b,{button:b,clear,showLight})
   }
-  const name=destinations.find(d=>d[0]===o.link)?.[1];
+  const name=pages[o.link]||destinations.find(d=>d[0]===o.link)?.[1];
   if(picker){
    if(!picker.querySelector('[value="'+id+'"]'))picker.add(new Option(title,id));
    picker.querySelector('[value="'+id+'"]').textContent=title
@@ -398,7 +404,41 @@ const decoded=()=>Promise.allSettled([...area.querySelectorAll('.added img')].ma
 const baseReady=Promise.allSettled(roomAssets);
 function reveal(){area.style.removeProperty('visibility');area.removeAttribute('inert')}
 const fallback=setTimeout(reveal,5000);
+function queueSave(){
+ if(!dirty||!roomAdmin.active)return;
+ dirty=false;pending=encodeRoom();++revision;
+ try{localStorage.setItem(pendingKey,pending)}catch{}
+ clearTimeout(saveTimer);saveTimer=setTimeout(flush,400)
+}
+async function flush(){
+ clearTimeout(saveTimer);
+ if(sending)return sending;
+ if(!pending||!roomAdmin.active)return !pending;
+ sending=(async()=>{
+  while(pending&&roomAdmin.active){
+   const data=pending;
+   try{await roomAdmin.save({[sectionKey]:JSON.parse(data)})}
+   catch{
+    const status=document.querySelector('#quickSave');
+    if(status)status.textContent=t('tekrar dene','retry');
+    saveTimer=setTimeout(flush,5000);return false
+   }
+   cacheRoom(data);
+   if(pending===data){
+    pending=null;
+    try{localStorage.removeItem(pendingKey);localStorage.removeItem(key)}catch{}
+   }
+  }
+  const status=document.querySelector('#quickSave');if(status)status.textContent=t('kaydet','save');
+  return !pending
+ })();
+ try{return await sending}finally{sending=null}
+}
+window.addEventListener('online',()=>flush());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){queueSave();flush()}});
+window.addEventListener('pagehide',()=>{queueSave();flush()});
 async function loadShared(){
+ if(pending){if(roomAdmin.active)await flush();return}
  if(location.hash.includes('room=')||editing)return;
  try{
  const version=++revision;
@@ -413,11 +453,11 @@ async function loadShared(){
  legacy=null;
  const data=JSON.stringify(remote),s=decodeRoom(data);if(!s)return;
  cacheRoom(data);
- if(JSON.stringify(s.pos)===JSON.stringify(positions)&&JSON.stringify(s.extra)===JSON.stringify(extras)&&JSON.stringify([...s.removed])===JSON.stringify([...removed]))return;
+ if(JSON.stringify(s.pages)===JSON.stringify(pages)&&JSON.stringify(s.pos)===JSON.stringify(positions)&&JSON.stringify(s.extra)===JSON.stringify(extras)&&JSON.stringify([...s.removed])===JSON.stringify([...removed]))return;
  const incoming=Object.values(s.extra).map(o=>{const img=new Image();img.src=o.src;return img});
  await Promise.allSettled(incoming.map(img=>img.decode()));
  if(editing||version!==revision)return;
- positions=s.pos;extras=s.extra;removed=s.removed;
+ positions=s.pos;extras=s.extra;removed=s.removed;pages=s.pages;
  area.querySelectorAll('.added').forEach(b=>{hoverTargets.delete(b);b.remove()});
  syncPhotos();
  for(const el of area.querySelectorAll('[data-room]'))place(el,positions[el.dataset.room]);
@@ -444,6 +484,7 @@ function launchRoom(){
  openEditor??=setupEditor(roomAdmin.toolbar);openEditor()
 }
 function adminChange(){
+ if(roomAdmin.active&&pending)flush();
  if(!roomAdmin.active){if(editing)$('#cancelRoom').click();return}
  if(location.hash==='#editor'){history.replaceState(null,'',location.pathname+location.search);launchRoom()}
 }
@@ -486,14 +527,14 @@ bar.querySelector('#resetRoom')?.remove();
 const fave=document.createElement('button');
 fave.textContent=t('beğendiklerim ★','favorites ★');
 fave.onclick=()=>{
- if(undo.length&&!confirm(t('kaydedilmemiş oda değişiklikleri silinsin mi?','discard unsaved room edits?')))return;
+ queueSave();flush();
  location.assign('/sanat/begendiklerim.html'+query)
 };
 bar.prepend(fave);
 
 const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
 for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
-let active='6',before,drag,undo=[];
+let active='6',drag,undo=[];
 const layers=document.createElement('span'),rank=document.createElement('span');
 layers.id='layers';picker.after(layers);
 function layerOrder(){
@@ -511,9 +552,15 @@ for(const [delta,title] of [[-1,t('geriye','backward')],[1,t('öne','forward')]]
 }
 layers.insertBefore(rank,layers.lastChild);
 const dest=$('#toRoom'),pickFile=$('#fileRoom');
-for(const [url,title] of destinations)dest.add(new Option(title,url));
+function pageOptions(){
+ dest.replaceChildren();
+ for(const [url,title] of destinations)dest.add(new Option(title,url));
+ for(const [id,title] of Object.entries(pages))dest.add(new Option(title,id));
+ dest.add(new Option(t('+ yeni sayfa','+ new page'),'new'))
+}
+pageOptions();
 const snapshot=()=>({pos:copy(positions),extra:{...extras},removed:new Set(removed),active});
-function restore(s){positions=s.pos;extras=s.extra;removed=s.removed;active=s.active;redraw()}
+function restore(s){dirty=true;positions=s.pos;extras=s.extra;removed=s.removed;active=s.active;redraw()}
 function redraw(){
  syncPhotos(picker);
  $('#shareRoom').textContent=Object.keys(extras).length?t('düzeni indir','export room'):t('bağlantıyı kopyala','copy link');
@@ -537,9 +584,10 @@ function redraw(){
  const [bw,bh]=layout[active]?.slice(2,4)||[180,180];
  size.max=Math.ceil(300*Math.min(stageW/bw,stageH/bh));size.min=1;
  size.value=100*positions[active][2]/(layout[active]?.[2]||180);picker.value=active;
- $('#undoRoom').disabled=!undo.length;dockTools()
+ $('#undoRoom').disabled=!undo.length;dockTools();
+ if(dirty){clearTimeout(saveTimer);saveTimer=setTimeout(queueSave,140)}
 }
-function remember(){undo.push(snapshot());if(undo.length>80)undo.shift()}
+function remember(){dirty=true;undo.push(snapshot());if(undo.length>80)undo.shift()}
 const fold=document.createElement('button');
 fold.type='button';fold.id='foldTools';fold.hidden=true;document.body.append(fold);
 const quick=document.createElement('button');
@@ -561,7 +609,7 @@ function toolsOpen(open){
 fold.onclick=()=>toolsOpen(bar.hidden);
 function startEditor(){
  if(editing)return;
- editing=true;release();current=null;before=snapshot();undo=[];
+ pageOptions();editing=true;release();current=null;undo=[];
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
  document.body.classList.add('editing');fold.hidden=box.hidden=false;toolsOpen(false);
@@ -584,6 +632,7 @@ size.onchange=()=>sliding=null;
 const fingers=new Map();
 let pinch=null,prior=null;
 function stopGesture(){
+ if(dirty)queueSave();
  fingers.clear();pinch=null;drag=null;prior=null;
  document.body.classList.remove('room-drag')
 }
@@ -644,11 +693,11 @@ window.addEventListener('blur',stopGesture);
 area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediatePropagation()}},true);
 $('#undoRoom').onclick=()=>{if(undo.length)restore(undo.pop())};
 
-$('#cancelRoom').onclick=()=>{restore(before);finish()};
+$('#cancelRoom').textContent=t('kapat','close');
+$('#cancelRoom').onclick=()=>{queueSave();flush();finish()};
 $('#saveRoom').onclick=async()=>{
- const data=encodeRoom();
- try{await roomAdmin.save({[sectionKey]:JSON.parse(data)})}catch{toolsOpen(true);note.textContent=t('kaydedilemedi · tekrar dene','save failed · retry');return}
- ++revision;cacheRoom(data);try{localStorage.removeItem(key)}catch{}
+ dirty=true;queueSave();
+ if(!await flush()){toolsOpen(true);note.textContent=t('kaydedilemedi · tekrar dene','save failed · retry');return}
  if(location.hash.startsWith('#room='))history.replaceState(null,'',location.pathname+location.search);
  finish()
 };
@@ -673,7 +722,18 @@ for(const [sel,idx,max] of [['#rw',2,stageW],['#rh',3,stageH]]){
   p[idx-2]=limitAxis(Math.round(p[idx-2]+(p[idx]-v)/2),v,max);p[idx]=v;redraw()
  }
 }
-dest.onchange=()=>{remember();extras[active]={...extras[active],link:dest.value};redraw()};
+dest.onchange=()=>{
+ if(!extras[active])return;
+ let link=dest.value;
+ if(link==='new'){
+  const label=t('sayfa ','page ')+(Object.keys(pages).length+1);
+  const title=prompt(t('sayfa adı','page name'),label);
+  if(title===null){redraw();return}
+  link='page-'+crypto.randomUUID();
+  pages[link]=title.trim().slice(0,80)||label;pageOptions()
+ }
+ remember();extras[active]={...extras[active],link};redraw()
+};
 $('#removePhoto').onclick=()=>{
  remember();
  if(extras[active]){delete positions[active];delete extras[active];active=ids.find(id=>!removed.has(id))||'6'}

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ahmet</title><link rel="stylesheet" href="/css/typography.css?v=hand72">
+<style>body{margin:0;background:#090606;color:#edd7b6}a{position:fixed;top:1em;left:1em;color:inherit;text-decoration:none;font-size:22px}a:hover{text-decoration:underline}</style></head>
+<body><a href="/">← odaya dön</a><main></main>
+<script>
+const q=new URLSearchParams(location.search),en=q.get('lang')==='en',id=q.get('id'),back=document.querySelector('a');
+document.documentElement.lang=en?'en':'tr';
+back.href='/?lang='+document.documentElement.lang;
+if(en)back.textContent='← back to the study';
+if(id==='tabanca'||/^page-[a-z0-9-]{1,65}$/.test(id))document.querySelector('main').dataset.page=id;
+</script></body></html>
