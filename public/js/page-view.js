@@ -20,7 +20,7 @@
     let box=document.getElementById('dante');
     if(!box&&title){
      box=document.createElement('section');box.id='dante';text.after(box);
-     const script=document.createElement('script');script.src='/js/dante.js?v=80';document.body.append(script)
+     const script=document.createElement('script');script.src='/js/dante.js?v=81';document.body.append(script)
     }
     if(box)box.hidden=!title
    }
