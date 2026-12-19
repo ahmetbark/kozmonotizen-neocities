@@ -11,16 +11,4 @@
  const change=document.getElementById('lang');
  change.href+='&id='+encodeURIComponent(id||'');
  const name=document.getElementById('pageName'),placeholder=document.getElementById('placeholder');
- async function refresh(){
-  try{
-   const data=(await roomAdmin.read('pages')).pages;
-   if(!data)return;
-   const title=Object.hasOwn(data,id)?data[id]:null;
-   name.textContent=title||t('sayfa bulunamadı','page not found');
-   document.title=name.textContent+' · ahmet';placeholder.hidden=!title;
-   placeholder.style.display=title?'grid':'none'
-  }catch{}
- }
- refresh();window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
-})();
-</script></html>
+})();</script><script src="/js/page-view.js?v=69" data-id="/sayfa.html"></script></html>
