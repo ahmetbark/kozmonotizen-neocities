@@ -411,7 +411,7 @@ function syncPhotos(picker){
    const img=new Image();img.alt='';img.className='photo';img.src=o.src;
    b.append(document.createElement('span'),img);area.append(b);
    if(id==='pic1797591061393'||o.link==='page-dante'){
-    if(id==='pic1797591061393')img.style.filter='url(#roomTones) saturate(.33) brightness(1.68) contrast(.78) sepia(.21) hue-rotate(9deg) drop-shadow(2px 3px 1px #19080780)';
+    if(id==='pic1797591061393')img.style.filter='url(#roomTones) saturate(.32) brightness(1.58) contrast(.94) sepia(.32) hue-rotate(11deg) drop-shadow(0 1px 1px #270e05ad) drop-shadow(1px 3px 2px #19070466)';
     b.style.overflow='visible';
     const sleep=document.createElement('i');
     sleep.setAttribute('aria-hidden','true');
