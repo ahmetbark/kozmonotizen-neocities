@@ -144,3 +144,30 @@ body.journey #content .credit,body.journey #content #reset{text-shadow:0 1px 4px
  body[data-kind=projeler] .propB{bottom:31%}
  .case-view #scene.book #under{top:calc(100% + 4svh)}
 }
+
+body.journey>header{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:start;gap:0;flex-wrap:nowrap!important}
+body.journey>header h1{margin:0;text-align:center}
+body.journey>header #lang{justify-self:end}
+body.journey main{width:min(94vw,107svh);justify-items:stretch}
+body.journey main #content{width:100%;max-width:none}
+body.journey #map .leaflet-tooltip{font-size:clamp(13px,2.35svh,19px)}
+body[data-kind=letterboxd] #surround .propA{width:min(48vw,80svh);bottom:calc(18% - min(24vw,40svh));left:-3%}
+body[data-kind=spotify] #surround .propB{bottom:calc(17% - min(11vw,17svh))}
+body[data-kind=goodreads] .leaf{scrollbar-color:#916a3e77 transparent}
+.leaf .turn span{text-shadow:none}
+.case-view #scene.shelf #under{top:calc(100% + 3svh)}
+@media(max-aspect-ratio:1/1){
+ body.case-view:not([data-kind=goodreads]) #surround{width:115vw;height:116vw}
+ body.case-view:not([data-kind=goodreads]) main{height:41vw}
+ body.case-view:not([data-kind=goodreads]) #scene.tv{width:91vw;left:2vw}
+ body.case-view:not([data-kind=goodreads]) #scene.radio{width:96vw}
+ body.case-view #surround .propA,body.case-view #surround .propB{opacity:.55}
+ body[data-kind=goodreads] #surround .propA{bottom:12%;left:-5%}
+ body[data-kind=spotify] #surround .propB{bottom:12%}
+ body.journey>header{font-size:16px}
+ body.journey>header h1{font-size:18px}
+ body.journey main{margin-top:12svh}
+ body.journey #map .leaflet-tooltip{font-size:13px}
+ body[data-kind=projeler] .wood{top:calc(75svh - 27vw);height:48vw}
+ body[data-kind=projeler] #surround .propA,body[data-kind=projeler] #surround .propB{bottom:26svh}
+}
