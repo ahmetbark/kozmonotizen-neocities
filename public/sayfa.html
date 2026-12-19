@@ -1,12 +1,26 @@
-<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ahmet</title><link rel="stylesheet" href="/css/typography.css?v=hand72">
-<style>body{margin:0;background:#090606;color:#edd7b6}a{position:fixed;top:1em;left:1em;color:inherit;text-decoration:none;font-size:22px}a:hover{text-decoration:underline}</style></head>
-<body><a href="/">← odaya dön</a><main></main>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ahmet</title>
+
+<link rel="stylesheet" href="/css/art.css?v=nav81"><link rel="stylesheet" href="/css/typography.css?v=pirata01">
+<style>body{background:#090706}#pageName{text-align:center;font-size:1.35em;overflow-wrap:anywhere;margin:0}main[hidden]{display:none}</style>
+<main><header><a id="return" href="/?v=forge91">←</a><a id="lang" href="?lang=en">eng</a></header><div id="pageName"></div><div id="placeholder" style="min-height:80svh;display:grid;place-content:center;justify-items:center"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="forge" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncG type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/><feFuncB type="discrete" tableValues="0 .11 .25 .42 .60 .80 1"/></feComponentTransfer></filter></defs></svg><img src="/images/smith.webp?v=loop91" alt="" style="width:min(88vw,70svh,640px);height:auto;max-height:none;filter:url(#forge);mask-image:radial-gradient(ellipse closest-side,#000 62%,transparent 100%)"><h1 lang="en" style="margin:0;text-align:center">work in progress</h1></div><div id="content"></div></main>
+<script src="/js/language.js?v=admin68"></script><script>const home=document.getElementById("return");home.textContent=t("← odaya dön","← back to the study");home.href+="&lang="+document.documentElement.lang</script>
 <script>
-const q=new URLSearchParams(location.search),en=q.get('lang')==='en',id=q.get('id'),back=document.querySelector('a');
-document.documentElement.lang=en?'en':'tr';
-back.href='/?lang='+document.documentElement.lang;
-if(en)back.textContent='← back to the study';
-if(id==='tabanca'||/^page-[a-z0-9-]{1,65}$/.test(id))document.querySelector('main').dataset.page=id;
-</script></body></html>
+(()=>{
+ const id=new URLSearchParams(location.search).get('id');
+ const change=document.getElementById('lang');
+ change.href+='&id='+encodeURIComponent(id||'');
+ const name=document.getElementById('pageName'),placeholder=document.getElementById('placeholder');
+ async function refresh(){
+  try{
+   const data=(await roomAdmin.read('pages')).pages;
+   if(!data)return;
+   const title=Object.hasOwn(data,id)?data[id]:null;
+   name.textContent=title||t('sayfa bulunamadı','page not found');
+   document.title=name.textContent+' · ahmet';placeholder.hidden=!title;
+   placeholder.style.display=title?'grid':'none'
+  }catch{}
+ }
+ refresh();window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+})();
+</script></html>

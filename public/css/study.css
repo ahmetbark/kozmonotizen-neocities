@@ -199,3 +199,12 @@ section::before{
 }
 body.portrait section::before{top:82%;background-size:auto,86vw auto}
 .inside .prop.turn{transform:rotate(-2deg)}
+
+dialog:has(#pageList){width:min(90vw,540px);max-height:78dvh;overflow:auto;touch-action:pan-y}
+#pageList{display:grid;gap:12px}
+#pageList>div{display:flex;align-items:center;gap:12px}
+#pageList a{flex:1;text-align:left;overflow-wrap:anywhere}
+#pageList button{font:inherit;font-size:18px;color:#d9ac89;padding:6px;background:none;border:none}
+#pageList button:hover,#pageList a:hover{text-decoration:underline}
+#directory a{overflow-wrap:anywhere}
+.inside .prop.turn{transform:rotate(-2deg)}
