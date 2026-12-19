@@ -38,3 +38,11 @@ body #pageList textarea{margin:10px 0;min-height:30dvh;resize:vertical}
 body #walletLogin{background:#211c1b;color:#f9efde;padding:24px;max-width:86vw;font-size:16px}
 body #layoutPanel:not([hidden]){background:#211c1b;color:#f9efde;box-shadow:0 4px 20px #12080588;padding:12px;font:14px system-ui;max-height:80dvh;overflow:auto}
 @media(max-height:540px){body.inspecting{--rail:255px}body.editing #editor:not([hidden]){padding:7px;gap:6px}#editor .scroll>*{margin-bottom:7px}}
+body #layoutPanel:not([hidden]){display:grid;grid-template-columns:auto 1fr auto auto;width:276px;max-height:85dvh;box-sizing:border-box;left:auto;right:12px;bottom:12px;transform:none;gap:8px}
+#layoutPanel select,#layoutPanel .sceneCoords,#layoutPanel small{grid-column:1/-1}
+#layoutPanel .sceneCoords{display:flex;gap:8px}
+#layoutPanel .sceneCoords input{width:76px;font:inherit;background:#171311;color:inherit;border:1px solid #76614b;padding:4px}
+#layoutPanel input[type=range]{width:100%}
+body #layoutPanel button{padding:7px 5px}
+#layoutPanel button:disabled{opacity:.45}
+body #layoutPanel button:last-of-type{grid-column:1/-1}

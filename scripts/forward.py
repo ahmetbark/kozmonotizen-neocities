@@ -13,6 +13,5 @@ try:
     if ids:
         Path('public/js/forward.js').write_text('window.tenForward='+json.dumps(dict(id=pid,tracks=ids))+';\n')
         print('forward tracks',len(ids))
-        print('playlist:',','.join(ids))
 except Exception as err:
     print('Spotify refresh unavailable',type(err).__name__)

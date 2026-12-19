@@ -642,14 +642,14 @@ const form=login.querySelector('form'),field=form.querySelector('input'),feedbac
 let openEditor,attempt=0;
 function launchRoom(){
  if(!roomAdmin.active||editing)return;
- openEditor??=setupEditor(roomAdmin.toolbar);openEditor()
+ openEditor??=setupEditor();openEditor()
 }
 function adminChange(){
  if(roomAdmin.active&&location.hash==='#pages'){history.replaceState(null,'',location.pathname+location.search);managePages()}
  if(!roomAdmin.active&&modal.open&&$('#pageList'))modal.close();
  if(roomAdmin.active&&pending)flush();
  if(!roomAdmin.active){if(editing)$('#cancelRoom').click();return}
- if(location.hash==='#editor'){history.replaceState(null,'',location.pathname+location.search);launchRoom()}
+ if(location.hash==='#editor'){history.replaceState(null,'',location.pathname+location.search);sharedReady.finally(()=>{queueMicrotask(launchRoom)})}
 }
 window.addEventListener('room-admin-change',adminChange);
 window.addEventListener('edit-room',launchRoom);
@@ -679,9 +679,9 @@ form.onsubmit=async e=>{
  }finally{pass.fill(0)}
  if(!login.open||n!==attempt)return;
  login.close();
- openEditor??=setupEditor(html);openEditor()
+ openEditor??=setupEditor();openEditor()
 };
-function setupEditor(toolbar){
+function setupEditor(){
 const bar=document.createElement('aside'),box=document.createElement('aside');
 box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
 bar.hidden=true;bar.id='editor';document.body.append(bar);
@@ -941,8 +941,9 @@ dest.onchange=async()=>{
  remember();extras[id]={...extras[id],link};redraw()
 };
 $('#removePhoto').onclick=()=>{
+ if(extras[active]&&!confirm(t('Bu görsel silinsin mi?','Delete image?')))return;
  remember();
- if(extras[active]){if(!confirm(t('Bu görsel silinsin mi?','Delete image?'))){undo.pop();return}delete positions[active];delete extras[active];active=ids.find(id=>!removed.has(id))||'6'}
+ if(extras[active]){delete positions[active];delete extras[active];active=ids.find(id=>!removed.has(id))||'6'}
  else if(removed.has(active))removed.delete(active);
  else removed.add(active);
  redraw()

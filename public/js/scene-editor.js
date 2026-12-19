@@ -12,7 +12,18 @@
  for(const [id,label] of Object.entries(names))picker.add(new Option(label,id));
  const minus=btn('−',()=>scale(-5)),slider=create('input','');slider.type='range';slider.min=15;slider.max=275;slider.setAttribute('aria-label',t('ölçek','scale'));
  const plus=btn('+',()=>scale(5)),readout=create('output','');
- const reset=btn(t('sıfırla','reset'),()=>{delete layout[picker.value];draw()});
+ const coords=create('div','');coords.className='sceneCoords';
+ const inputs=['x','y'].map(axis=>{
+  const label=document.createElement('label'),input=document.createElement('input');
+  label.textContent=axis.toUpperCase()+' %';input.type='number';input.step='.1';input.min=-120;input.max=120;
+  input.onchange=()=>{remember();row(picker.value)[axis]=clamp(Number(input.value),-120,120);draw()};
+  label.append(input);coords.append(label);return input
+ });
+ const past=[],future=[];
+ function remember(){past.push(clone(layout));if(past.length>60)past.shift();future.length=0}
+ function travel(from,to){if(!from.length)return;to.push(clone(layout));layout=from.pop();draw()}
+ const undo=btn(t('geri al','undo'),()=>travel(past,future)),redo=btn(t('yinele','redo'),()=>travel(future,past));
+ const reset=btn(t('sıfırla','reset'),()=>{remember();delete layout[picker.value];draw()});
  const save=btn(t('kaydet','save'),persist),cancel=btn(t('vazgeç','cancel'),close);
  const status=create('small','');status.setAttribute('role','status');
  let key,layout={},original={},drag=null,loaded=false,version=0,busy=false;
@@ -31,6 +42,8 @@
   if(panel.hidden)return;
   const n=items[picker.value];if(!n)return;
   const r=n.getBoundingClientRect();Object.assign(outline.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  undo.disabled=!past.length;redo.disabled=!future.length;
+  inputs.forEach((input,i)=>{if(input!==document.activeElement)input.value=+Number(row(picker.value)[i?'y':'x']||0).toFixed(2)});
   slider.value=row(picker.value).s;readout.textContent=slider.value+'%'
  }
  async function read(){
@@ -40,7 +53,7 @@
    original=data[key]?.items||{};layout=clone(original);loaded=true;draw();status.textContent=''
   }catch{status.textContent=t('yüklenemedi · yeniden aç','load failed · reopen')}
  }
- function scale(amount){const v=row(picker.value);v.s=clamp(v.s+amount,15,275);draw()}
+ function scale(amount){remember();const v=row(picker.value);v.s=clamp(v.s+amount,15,275);draw()}
  function close(){if(busy)return;drag=null;panel.hidden=veil.hidden=true;layout=clone(original);draw()}
  async function persist(){
   if(!roomAdmin.active||busy||!loaded)return;
@@ -55,14 +68,14 @@
  toggle.onclick=async()=>{
   if(!roomAdmin.active||busy)return;
   if(!panel.hidden){close();return}
-  panel.hidden=veil.hidden=false;picker.value='main';if(!loaded)await read();draw()
+  past.length=future.length=0;panel.hidden=veil.hidden=false;picker.value='main';if(!loaded)await read();draw()
  };
- picker.onchange=draw;slider.oninput=()=>{row(picker.value).s=Number(slider.value);draw()};
+ picker.onchange=draw;slider.onpointerdown=remember;slider.onkeydown=remember;slider.oninput=()=>{row(picker.value).s=Number(slider.value);draw()};
  veil.onpointerdown=e=>{
   if(!loaded||busy||e.button!==0)return;
   const items=nodes(),inside=n=>{if(!n)return false;const r=n.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
   if(!inside(items[picker.value]))picker.value=['main','lamp','cup'].find(id=>inside(items[id]))||picker.value;
-  const o=row(picker.value);drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:o.x,b:o.y};veil.setPointerCapture(e.pointerId);draw()
+  remember();const o=row(picker.value);drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:o.x,b:o.y};veil.setPointerCapture(e.pointerId);draw()
  };
  veil.onpointermove=e=>{
   if(!drag||e.pointerId!==drag.id)return;
@@ -75,9 +88,9 @@
  window.addEventListener('keydown',e=>{
   if(panel.hidden)return;
   if(e.key==='Escape')return close();
-  if(e.target===slider||e.target===picker)return;
+  if(inputs.includes(e.target)||e.target===slider||e.target===picker)return;
   const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!dir)return;
-  const o=row(picker.value);e.preventDefault();o.x+=100*dir[0]/innerWidth;o.y+=100*dir[1]/innerHeight;draw()
+  remember();const o=row(picker.value);e.preventDefault();o.x+=100*dir[0]/innerWidth;o.y+=100*dir[1]/innerHeight;draw()
  });
  window.addEventListener('resize',draw);window.addEventListener('scene-items',draw);
  document.addEventListener('load',e=>{if(e.target.tagName==='IMG')draw()},true);
