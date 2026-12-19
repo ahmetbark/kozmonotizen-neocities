@@ -273,7 +273,7 @@ function drawers(source){
   const b=document.createElement('button'),name=left?t('sol çekmece','left drawer'):t('sağ çekmece','right drawer');
   b.className='drawer';b.drawer=[x,.249,.189,.092];b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');
   alignDrawer(b);
-  const label=document.createElement('span');label.textContent=name;
+  
   const face=document.createElement('canvas');face.width=Math.round(.189*source.width);face.height=Math.round(.092*source.height);
   face.getContext('2d').drawImage(source,-Math.round(source.width*x),-Math.round(source.height*.249));
   const inside=document.createElement('div');inside.className='inside';inside.setAttribute('aria-hidden','true');
@@ -281,7 +281,7 @@ function drawers(source){
   tray.alt='';item.alt=left?t('cüzdan','wallet'):t('tabanca','revolver');
   for(const photo of [tray,item])photo.referrerPolicy='no-referrer';
   const loadInside=()=>{if(tray.src)return;tray.src=common+'8/8f/Wooden_Tray.jpg';item.src=common+(left?'c/ce/Leather_bi-fold_wallet_by_Eugene_Pik_%282021%29_04.jpg':'b/b8/Colt_Police_Positive_Special.png')};
-  inside.append(tray,item);b.append(label,inside,face);area.append(b);
+  inside.append(tray,item);b.append(inside,face);area.append(b);
   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom+(b.classList.contains('open')?2.35*r.height:0)};
   const showLight=()=>b.classList.add('lit'),clear=()=>b.classList.remove('lit');
   b.onfocus=showLight;b.onblur=clear;
@@ -302,7 +302,7 @@ function drawers(source){
    if(wallet){wallet.hidden=!open;const [dx,dy,dw,dh]=positions.desk;
     place(wallet,[dx+dw*(x+.029),dy+dh*.279,dw*.132,dh*.156,100003])}
   if(open)loadInside();b.style.zIndex=open?100002:positions.desk[4]+1;b.setAttribute('aria-expanded',String(open));inside.setAttribute('aria-hidden',String(!open))};
-  hoverTargets.set(b,{button:b,name,showLight,clear})
+  hoverTargets.set(b,{button:b,name:'',showLight,clear})
  }
 }
 const stageW=1344,stageH=784;
@@ -456,7 +456,7 @@ function syncPhotos(picker){
 }
 
 let catalogReady=false,catalogVersion=0;
-const pageUrl=id=>'/sayfa.html'+query+'&id='+encodeURIComponent(id);
+const pageUrl=id=>id==='tabanca'?'/poligon.html'+query:'/sayfa.html'+query+'&id='+encodeURIComponent(id);
 function pageAnchor(id,title){
  const a=document.createElement('a');a.href=pageUrl(id);a.textContent=title;return a
 }

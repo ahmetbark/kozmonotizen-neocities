@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>poligon · ahmet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090505;color:#ffe3a3;font:bold clamp(13px,2vw,24px) monospace;overflow:hidden;user-select:none}
+main{position:fixed;inset:0;margin:auto;width:min(100vw,200dvh);height:min(100dvh,58vw);isolation:isolate}
+canvas,main:after{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+main:after{content:"";background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px);box-shadow:inset 0 0 9vw #100000bd;pointer-events:none}
+header,footer{position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 2%;height:10%;text-shadow:2px 2px #140900;z-index:1;pointer-events:none}
+header{background:linear-gradient(#090000ca,transparent)}
+footer{bottom:0;font-size:.8em}
+a,button{pointer-events:auto;color:inherit;text-decoration:none;background:none;border:none;font:inherit;cursor:pointer;text-shadow:inherit;padding:.4em}
+a:hover,button:hover{color:white}
+header a{font:900 1.45em Arial}
+#timer{color:#fff3d8}
+#hint{position:absolute;bottom:28%;width:100%;text-align:center;pointer-events:none;text-shadow:2px 2px 1px #000,0 0 6px #000}
+section{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#120301c9;z-index:2;gap:2vh}
+[hidden]{display:none}
+strong{font-size:3em;color:#fff1b6;text-shadow:4px 4px #942817}
+section button{color:#ffac62}
+@media(orientation:portrait){main{display:none}body:before{content:"telefonu yan cevir / rotate phone";display:grid;place-items:center;height:100dvh}}
+</style>
+<main>
+<canvas width="480" height="270"></canvas>
+<header><a id="back">←</a><span id="points"></span><span id="timer">00:30</span><span id="best"></span><button id="sound"></button></header>
+<footer><span id="combo"></span><a href="/range-credits.txt" target="_blank" rel="noopener">Freedoom ↗</a></footer>
+<div id="hint"></div>
+<section hidden><strong></strong><span id="stats"></span><button id="again"></button><a id="exit"></a></section>
+</main>
+<script src="/js/range-assets.js"></script><script src="/js/range.js"></script></html>
