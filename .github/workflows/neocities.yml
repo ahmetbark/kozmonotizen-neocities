@@ -52,3 +52,7 @@ jobs:
           if (( ${#args[@]} )); then
             api upload "${args[@]}" | jq -e '.result == "success"'
           fi
+
+          if [[ "${{ github.event.before }}" == "7fa77ce7a27f059b680126a040ea4d00743fd321" ]]; then
+            api delete -d 'filenames[]=images/room/terminal.webp' -d 'filenames[]=profile-photo.html' | jq -e '.result == "success"'
+          fi

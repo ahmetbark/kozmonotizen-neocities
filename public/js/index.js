@@ -11,22 +11,21 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=study90&lang='+t('en','tr');
+$('#lang').href='?v=study91&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=study90&lang='+document.documentElement.lang;
+const query='?v=study91&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-const profiles={"/goodreads.html":"https://www.goodreads.com/user/show/171101400-kozmonotizen","/letterboxd.html":"https://letterboxd.com/kozmonotizen/","/spotify.html":"https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y"};
-const destination=url=>profiles[url.split('?')[0]]||url;
+const destination=url=>url;
 function approach(b,url){if(!editing)location.assign(destination(url))}
 const places=[
- [t('projeler','projects'),'/projeler.html'+query,1,'room/terminal.webp',false],
+ [t('projeler','projects'),'/projeler.html'+query,1,'',false],
  [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query,2,'studio/gagarin.webp',false],
- [t('harita','map'),'/oda.html?v=globe90&lang='+document.documentElement.lang,5,'',true],
+ [t('harita','map'),'/oda.html?v=globe91&lang='+document.documentElement.lang,5,'',true],
  [t('bilgisel','knowledge'),'/atlas.html'+query,6,'',false],
  [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'',false],
  ['goodreads','/goodreads.html'+query,8,'',false],
@@ -176,9 +175,8 @@ const photos={
 Object.assign(photos,{"6":"https://cdn.shopify.com/s/files/1/0799/5428/0729/files/SM-3468BK_B_FR_3367.jpg?v=1779896266","7":"https://unistframe.ru/upload/iblock/53b/53b3769644e7cc4ac88ad52ffaa6a657.jpg","case":"https://dutchcraftfurniture.com/cdn/shop/files/36x60ShakerBookcase-Cherry-Michael_sCherry.jpg?v=1706650145&width=5760"});
 
 
-const pc=[[4,76],[25.8,61.8],[26.5,15.7],[86.2,2.6],[96,34],[95.7,63],[82,95.5],[76.5,96.5],[4,80]];
 function loadPhoto(path){
- const img=new Image();img.referrerPolicy='no-referrer';img.src=path.startsWith('https:')?path:'/images/'+path;return img.decode().then(()=>img).catch(()=>{if(img.naturalWidth)return img;throw Error(path)})
+ const img=new Image();img.referrerPolicy='no-referrer';img.src=/^(https:|data:image\/)/.test(path)?path:'/images/'+path;return img.decode().then(()=>img).catch(()=>{if(img.naturalWidth)return img;throw Error(path)})
 }
 async function mount(parent,src){
  await Promise.resolve();
@@ -188,7 +186,13 @@ async function mount(parent,src){
  const [x,y,w,h,z]=layout[id];
  place(node,positions[id]);
  let img;
- try{img=await loadPhoto(localPhotos[id]||photos[id]||src)}
+ try{
+  if(id==='1'){
+   const source=extras.pic1797593956456?.src||(await roomAdmin.read('desktop')).desktop?.photos?.pic1797593956456?.src;
+   if(!source)return;
+   img=await loadPhoto(source)
+  }else img=await loadPhoto(localPhotos[id]||photos[id]||src)
+ }
  catch(error){if(!photos[id])throw error;img=await loadPhoto(photos[id])}
  const scale=compact?2:Math.min(4,Math.max(3,Math.ceil(devicePixelRatio*area.clientWidth/1200)));
  const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
@@ -213,7 +217,7 @@ async function mount(parent,src){
    const t=i/c.width, a=12+2*t, b=287-26*t;
    ctx.drawImage(img,(90+134*t)*S,a*S,Math.max(1,134*S/c.width),(b-a)*S,i/scale,0,1/scale,h)
   }
- }else if(id==='1')cut([4,2.6,96,96.5],[pc],100);
+ }else if(id==='1')cut([34,154,709,787],[],750);
  else if(id==='2'){
   const frame=await loadPhoto('room/woodframe.webp');
   ctx.drawImage(frame,18,15,687,990,0,0,w,h);

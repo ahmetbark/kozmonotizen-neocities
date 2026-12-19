@@ -10,8 +10,8 @@ const places=[
  [36.8969,30.7133,'antalya','top']
  ];
  const root=document.querySelector('#content');
- root.innerHTML='<div id="planet"><div class="brass"></div><canvas tabindex="0" role="img"></canvas><div class="foot"></div></div><div id="towns"></div><div class="credit"><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain · NOAA · USGS · Copernicus EU-DEM</a></div>';
- const globe=root.querySelector('canvas'),ctx=globe.getContext('2d'),towns=root.querySelector('#towns'),rad=Math.PI/180;
+ root.innerHTML='<div id="planet"><div class="brass"></div><canvas tabindex="0" role="img"></canvas><div class="foot"></div></div>';
+ const globe=root.querySelector('canvas'),ctx=globe.getContext('2d'),rad=Math.PI/180;
  globe.setAttribute('aria-label',t('döndürmek için sürükle veya yön tuşlarını kullan','drag or use the arrow keys to rotate'));
  const surface=document.createElement('canvas'),W=surface.width=2048,H=surface.height=1024,brush=surface.getContext('2d',{willReadFrequently:true});
  brush.fillStyle='#385965';brush.fillRect(0,0,W,H);brush.fillStyle='#e6cba2';brush.strokeStyle='#745739';brush.lineWidth=1;
@@ -53,14 +53,12 @@ const places=[
    ctx.fillStyle=active===i?'#ffbc51':'#9a2017';ctx.fill();ctx.lineWidth=N*.002;ctx.strokeStyle='#fcecc6';ctx.stroke();
   });
   globe.dots=dots;
-  const selected=dots.find(p=>p[2]===active);
-  if(selected){ctx.textAlign='center';ctx.font='bold '+N*.04+'px Georgia';ctx.lineWidth=5;ctx.strokeStyle='#ffe2b6';ctx.fillStyle='#4b1910';const label=places[active][2];ctx.strokeText(label,selected[0],selected[1]-N*.06);ctx.fillText(label,selected[0],selected[1]-N*.06)}
  }
  function focus(i){
   active=i;lat=(i<0?33:places[i][0])*rad;lon=(i<0?28:places[i][1])*rad;zoom=i<0?1:5;
-  towns.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i+1)));render()
+  render()
  }
- [t('dünya','world'),...places.map(p=>p[2])].forEach((name,j)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>focus(j-1);towns.append(b)});
+ globe.ondblclick=()=>focus(-1);
  globe.onpointerdown=e=>{if(!e.isPrimary)return;globe.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,lat,lon,id:e.pointerId}};
  globe.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
@@ -72,7 +70,7 @@ const places=[
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
    const r=globe.getBoundingClientRect(),x=(e.clientX-r.left)*globe.width/r.width,y=(e.clientY-r.top)*globe.height/r.height;
    const dist=p=>Math.hypot(x-p[0],y-p[1]),pt=globe.dots?.sort((a,b)=>dist(a)-dist(b))[0];
-   if(pt&&dist(pt)<globe.width*.04)focus(pt[2])
+   if(pt&&dist(pt)<globe.width*.04)focus(active===pt[2]?-1:pt[2]);else if(zoom>1)focus(-1)
   }
   drag=null;render()
  };

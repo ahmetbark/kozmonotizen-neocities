@@ -32,10 +32,10 @@ function object(url,crop,mask){
   c.width=Math.round(w*k);c.height=Math.round(h*k);
   const ctx=c.getContext('2d');ctx.scale(k,k);ctx.translate(-x,-y);
   if(mask){ctx.clip(new Path2D(mask),'evenodd')}
-  ctx.drawImage(img,0,0,unit,img.naturalHeight/k)
+  ctx.drawImage(img,0,0,unit,img.naturalHeight/k);scene.style.visibility="visible"
  };img.src=url;return c
 }
-const shelf=false,room=$('#surround');
+const shelf=['letterboxd','spotify','goodreads'].includes(kind),room=$('#surround');
 document.body.classList.add(shelf?'case-view':'desk-view');
 const back=make('canvas');back.className='wood';room.prepend(back);
 const source=new Image();
@@ -43,9 +43,16 @@ source.onload=()=>{
  const S=source.naturalWidth/300;
  back.width=1800;back.height=shelf?990:1000;
  const ctx=back.getContext('2d');
- {
+ if(shelf){
+  // Follow the photographed edges of the same shelf at both ends.
+  const [l,r,b,d]=({goodreads:[14,16,75,72],spotify:[75,72,130,122],letterboxd:[130,122,182,169]})[kind];
+  for(let x=0;x<back.width;x++){
+   const u=x/back.width,a=l+(r-l)*u,z=b+(d-b)*u;
+   ctx.drawImage(source,(90+134*u)*S,(a-6)*S,Math.max(1,134*S/back.width),(z-a+13)*S,x,0,1,back.height)
+  }
+ }else{
   // Reproject the leather writing surface and front lip, keeping the same desk grain.
-  const upright=kind==='projeler';
+  const upright=kind==='projeler'||kind==='oda';
   for(let i=0;i<1000;i++){
    const y=i/1000,v=upright?y/.67:y/.91;
    const edge=Math.min(1,v),a=48-34*edge,b=253+33*edge;
@@ -55,8 +62,8 @@ source.onload=()=>{
  }
  back.classList.add('ready')
 };
-source.src='https://a.1stdibscdn.com/traditional-vintage-hekman-oak-tooled-leather-top-executive-office-desk-60-for-sale/f_53432/f_283283121650520827559/f_28328312_1650520829694_bg_processed.jpg';
-const props={atlas:['1797681492784','1797588924289'],oda:['1797681492784','1797588924289'],projeler:['1797681492784','1797588924289']};
+source.src=shelf?'/images/room/shelves-41.avif':'https://a.1stdibscdn.com/traditional-vintage-hekman-oak-tooled-leather-top-executive-office-desk-60-for-sale/f_53432/f_283283121650520827559/f_28328312_1650520829694_bg_processed.jpg';
+const props={letterboxd:['1797681103357'],spotify:[null,'1797695579514'],goodreads:['1797685495227'],atlas:['1797681492784','1797588924289'],oda:['1797681492784','1797588924289'],projeler:['1797681492784','1797588924289']};
 roomAdmin.read('desktop').then(({desktop})=>{
  const photos=desktop.photos;
  props[kind].forEach((id,i)=>{
@@ -64,15 +71,23 @@ roomAdmin.read('desktop').then(({desktop})=>{
   const im=new Image();im.src=src;im.alt='';im.className=i?'propB':'propA';$('#surround').append(im);window.dispatchEvent(new Event('scene-items'))
  });
  if(kind==='projeler'&&photos.pic1797593956456){
-  object(photos.pic1797593956456.src,[34,154,675,633,750]);scene.classList.remove('fallback');scene.querySelector('.fallbackPC')?.remove()
- }
-}).catch(()=>{});
+  object(photos.pic1797593956456.src,[34,154,675,633,750])
+ }else if(kind==='projeler')scene.style.visibility='visible'
+}).catch(()=>{if(kind==='projeler')scene.style.visibility='visible'});
 if(kind==='projeler'){
- const pc=object('/images/room/terminal.webp',[25,12,590,486,640],'M26 390L166 316L168 80L549 13L613 175L613 346L491 496L26 411Z');
- pc.classList.add('fallbackPC');scene.classList.add('fallback');
+ scene.style.visibility='hidden';
  const app=link('wanderrealm ↗','https://wanderrealm.vercel.app/');
  const icon=new Image();icon.src='/images/wanderrealm.webp';icon.alt='';app.prepend(icon);
  screen.append(app,make('span','> _'));screen.lastChild.className='cursor'
+}
+if(kind==='letterboxd')object('/images/room/sony-39.avif',[64,81,323,282,450],'M64 94L76 81H378L387 94L383 336L351 359Q223 370 104 358L69 336Z');
+if(kind==='spotify') object('/images/room/emerson.jpg',[20,238,1160,722,1200],'M20 685Q17 513 263 488V446H342V490H354Q381 317 608 339L515 243L521 238L621 338Q822 341 849 487L864 486V446H937V494Q1170 518 1179 682Q1175 909 922 938Q599 978 255 937Q40 911 20 685Z M393 480Q453 367 636 378L730 478Q564 470 393 480Z M653 378Q780 385 806 482L751 484Z');
+const profiles={"goodreads":"https://www.goodreads.com/user/show/171101400-kozmonotizen","letterboxd":"https://letterboxd.com/kozmonotizen/","spotify":"https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y"};
+if(profiles[kind]){
+ const holder=make('div');holder.className='profile-window';
+ const a=link('',profiles[kind]),img=new Image();
+ img.alt=kind+' ↗';img.src='/images/room/'+kind+'-public.jpg?v=91';a.title=t('profili aç','open profile');a.append(img);holder.append(a);
+ if(kind==='goodreads')scene.replaceChildren(holder);else screen.replaceChildren(holder);
 }
 if(kind==='atlas')blog();
 function blog(){

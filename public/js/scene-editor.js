@@ -1,7 +1,7 @@
 (()=>{
  const $=s=>document.querySelector(s),kind=document.body.dataset.kind,badge=$('#roomAdmin'),toggle=badge.firstElementChild;
  const mq=matchMedia('(max-aspect-ratio: 1/1)');
- const names=kind==='dante'?{main:'dante',lamp:t('bitki','plant'),cup:'tv',desk:t('kitaplık','bookcase')}:{main:{projeler:t('bilgisayar','computer'),atlas:t('defter','journal'),oda:t('küre','globe')}[kind],lamp:t('lamba','lamp'),cup:t('fincan','cup'),desk:t('masa','desk')};
+ const names=kind==='dante'?{main:'dante',lamp:t('bitki','plant'),cup:'tv',desk:t('kitaplık','bookcase')}:{main:{letterboxd:'tv',goodreads:t('kitap','book'),spotify:t('radyo','radio'),projeler:t('bilgisayar','computer'),atlas:t('defter','journal'),oda:t('küre','globe')}[kind],lamp:kind==='letterboxd'?t('bitki','plant'):t('lamba','lamp'),cup:kind==='spotify'?t('çerçeve','frame'):t('fincan','cup'),desk:document.body.classList.contains('case-view')?t('raf','shelf'):t('masa','desk')};
  const nodes=()=>kind==='dante'?{main:$('#dante img[alt=dante]'),lamp:$('#dante .leafProp'),cup:$('#dante .tvProp'),desk:$('#dante canvas')}:({main:$('#scene')||$('#planet'),lamp:$('.propA'),cup:$('.propB'),desk:$('.wood')});
  const panel=document.createElement('div'),veil=document.createElement('div'),outline=document.createElement('div');
  panel.id='layoutPanel';veil.id='dragArea';outline.id='selectionRect';veil.append(outline);
