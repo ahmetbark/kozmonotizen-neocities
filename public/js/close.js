@@ -35,11 +35,39 @@ function object(url,crop,mask){
   ctx.drawImage(img,0,0,unit,img.naturalHeight/k)
  };img.src=url;return c
 }
-const props={letterboxd:['1797685495227','1797591061393'],spotify:['1797685495227','1797683715382'],goodreads:['1797685495227','1797588924289'],atlas:['1797681492784','1797588924289'],oda:['1797683715382','1797588924289'],projeler:['1797681492784','1797588924289']};
+const shelf=['letterboxd','spotify','goodreads'].includes(kind),room=$('#surround');
+document.body.classList.add(shelf?'case-view':'desk-view');
+const back=make('canvas');back.className='wood';room.prepend(back);
+const source=new Image();
+source.onload=()=>{
+ const S=source.naturalWidth/300;
+ back.width=1800;back.height=shelf?990:1000;
+ const ctx=back.getContext('2d');
+ if(shelf){
+  // Follow the photographed edges of the same shelf at both ends.
+  const [l,r,b,d]=({goodreads:[14,16,75,72],spotify:[75,72,130,122],letterboxd:[130,122,182,169]})[kind];
+  for(let x=0;x<back.width;x++){
+   const u=x/back.width,a=l+(r-l)*u,z=b+(d-b)*u;
+   ctx.drawImage(source,(90+134*u)*S,(a-6)*S,Math.max(1,134*S/back.width),(z-a+13)*S,x,0,1,back.height)
+  }
+ }else{
+  // Reproject the leather writing surface and front lip, keeping the same desk grain.
+  const upright=kind==='projeler';
+  for(let i=0;i<1000;i++){
+   const y=i/1000,v=upright?y/.67:y/.91;
+   const edge=Math.min(1,v),a=48-34*edge,b=253+33*edge;
+   const top=73+30*edge+Math.max(0,v-1)*(upright?36:42);
+   ctx.drawImage(source,a*S,top*S,(b-a)*S,Math.max(1,S*.05),0,i,1800,1)
+  }
+ }
+ back.classList.add('ready')
+};
+source.src=shelf?'/images/room/shelves-41.avif':'https://a.1stdibscdn.com/traditional-vintage-hekman-oak-tooled-leather-top-executive-office-desk-60-for-sale/f_53432/f_283283121650520827559/f_28328312_1650520829694_bg_processed.jpg';
+const props={letterboxd:['1797681103357'],spotify:[null,'1797695579514'],goodreads:['1797685495227'],atlas:['1797681492784','1797588924289'],oda:['1797681492784','1797588924289'],projeler:['1797681492784','1797588924289']};
 roomAdmin.read('desktop').then(({desktop})=>{
  const photos=desktop.photos;
  props[kind].forEach((id,i)=>{
-  const src=photos['pic'+id]?.src;if(!src)return;
+  if(!id)return;const src=photos['pic'+id]?.src;if(!src)return;
   const im=new Image();im.src=src;im.alt='';im.className=i?'propB':'propA';$('#surround').append(im)
  });
  if(kind==='projeler'&&photos.pic1797593956456){
@@ -60,6 +88,7 @@ if(kind==='spotify'){
  dial.id='dial';dial.setAttribute('aria-label',t('radyo aç / kapat','power'));dial.setAttribute('aria-pressed','true');scene.append(dial)
 }
 let list=(window.shelves?.[kind]||[]).filter(o=>safe(o.url,[kind+'.com'])),idx=0;
+if(kind==='goodreads'&&!list.length)list=[["18452.The_Painted_Bird","The Painted Bird","Jerzy Kosiński",1348130740],["11987.The_Myth_of_Sisyphus_and_Other_Essays","The Myth of Sisyphus, and Other Essays","Albert Camus",1533718219],["30474.The_Communist_Manifesto","The Communist Manifesto","Karl Marx",1740105815],["7332.The_Silmarillion","The Silmarillion","J.R.R. Tolkien",1610045590],["6306969-an-edible-history-of-humanity","An Edible History of Humanity","Tom Standage",1312026466],["15855683-hen-z-vakit-varken-g-l-m","Henüz Vakit Varken Gülüm","Nâzım Hikmet",1403914626],["39313290-marksizmin-kayna","Marksizmin Üç Kaynağı","Vladimir Lenin",1521375170],["179612.The_State_and_Revolution","The State and Revolution","Vladimir Lenin",1358889486],["91950.The_Myth_of_Sisyphus","The Myth of Sisyphus","Albert Camus",1347654509],["238953.Das_Kapital","Das Kapital","Karl Marx",1388289025]].map(([slug,title,author,version])=>({title,author,url:'https://www.goodreads.com/book/show/'+slug,image:'https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/'+version+'l/'+parseInt(slug)+'.jpg'}));
 function pager(go){
  const nav=make('div');nav.className='turn';
  const prev=button('‹',()=>go((idx+list.length-1)%list.length)),next=button('›',()=>go((idx+1)%list.length));

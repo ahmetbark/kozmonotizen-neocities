@@ -92,3 +92,55 @@ body.journey #content .credit{color:#f1d9b9;padding:6px}
 body.journey #map{font-family:Georgia,serif}
 body.journey header{padding:20px 4vw}
 #scene button:focus-visible,#scene a:focus-visible{outline:1px dashed currentColor}
+
+/* Use the furniture as the coordinate system for each close-up. */
+body{overflow-x:hidden}
+header{height:9svh;min-height:46px;text-shadow:0 2px 4px #1e0704,0 0 10px #170402}
+#surround:before,#scene.shelf:after{display:none}
+#surround{position:absolute;height:100svh;inset:0;z-index:-1}
+.wood{position:absolute;inset:0;width:100%;height:100%;opacity:0;filter:url(#roomTones) brightness(.88) saturate(.89)}
+.wood.ready{opacity:1}
+.case-view #surround{width:min(100vw,193svh);left:50%;transform:translateX(-50%);background:#482616;box-shadow:0 0 45px #120308b0}
+.case-view #surround:after,.desk-view #surround:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#140405a8,transparent 14%,transparent 84%,#11030699),radial-gradient(ellipse at center,transparent 44%,#13050552)}
+.case-view main,.case-view[data-kind=spotify] main{height:77svh;min-height:0;display:flex;align-items:end;justify-content:center}
+.case-view #scene:before{inset:94% -7% -5%;background:radial-gradient(ellipse,#0e0303ed,transparent 67%)}
+.case-view #under{top:calc(100% + 4svh);text-shadow:1px 1px 3px black,0 0 8px #000}
+.case-view #scene.tv{width:min(76vw,81svh);left:min(11vw,19svh)}
+.case-view[data-kind=spotify] #scene.radio{width:min(76vw,111svh);left:max(-10vw,-16svh)}
+.case-view #scene.book{width:min(69vw,108svh);height:66svh;left:min(9vw,15svh);margin-bottom:1svh;box-shadow:0 7px #451f10,0 13px 14px #170606bf}
+.case-view #scene.book #under{top:calc(100% + 6svh)}
+body[data-kind="letterboxd"] .propA{width:min(52vw,88svh);bottom:-1%;left:-5%}
+body[data-kind="spotify"] .propB{width:min(46vw,71svh);bottom:-5%;right:-6%}
+body[data-kind="goodreads"] .propA{width:min(50vw,85svh);bottom:-1%;left:-10%}
+.desk-view #surround{background:linear-gradient(110deg,#3e1809aa,#8d512488),url('/images/room/parquet.jpg') center / cover}
+.desk-view .wood{filter:url(#roomTones) brightness(.84)}
+body[data-kind=projeler] #surround{background:none}
+body[data-kind=projeler] .wood{top:58%;height:48%}
+body[data-kind=projeler] main{min-height:0;height:77svh;display:flex;align-items:end;justify-content:center}
+body[data-kind=projeler] #scene.computer{width:min(84vw,79svh)}
+body[data-kind=projeler] .propA{bottom:11%;width:min(39vw,56svh);left:-6%}
+body[data-kind=projeler] .propB{bottom:14%;width:min(33vw,51svh);right:-6%}
+body:is([data-kind=atlas],[data-kind=oda]) .propA{left:-9%;top:-32%;width:min(37vw,58svh);transform:rotate(-13deg)}
+body:is([data-kind=atlas],[data-kind=oda]) .propB{right:-9%;bottom:4%;width:min(34vw,48svh);transform:rotate(20deg)}
+body[data-kind=atlas] #scene.journal{width:min(80vw,115svh);height:72svh;box-shadow:0 8px #380f09,0 19px 23px #13030699}
+body.journey #content{filter:drop-shadow(2px 6px 6px #110307cc)}
+body.journey main{width:min(92vw,99svh)}
+body.journey #content .credit,body.journey #content #reset{text-shadow:0 1px 4px black}
+.dark .screen{box-shadow:0 0 8cqw #78c6ff55,inset 0 0 3cqw #020b16}
+.dark #surround .propA{filter:url(#roomTones) brightness(1.32) drop-shadow(0 0 20px #ffab527a)}
+@media(max-aspect-ratio:1/1){
+ .case-view #surround{width:131vw;height:98vw;top:50%;transform:translate(-50%,-50%)}
+ .case-view main,.case-view[data-kind=spotify] main{position:absolute;top:50%;height:35vw;width:100%;left:0}
+ .case-view #scene.tv,.case-view[data-kind=spotify] #scene.radio{width:94vw;left:0}
+ .case-view[data-kind=spotify] #scene.radio{width:99vw}
+ .case-view #under{top:calc(100% + 5vw)}
+ .case-view[data-kind=goodreads] #surround{height:91svh;width:122vw;top:54%}
+ .case-view[data-kind=goodreads] main{height:36svh}
+ .case-view #scene.book,body[data-kind=atlas] #scene.journal{left:0;width:95vw;height:68svh}
+ body[data-kind=projeler] #scene.computer{width:99vw}
+ body[data-kind=projeler] main{height:66svh}
+ body[data-kind=projeler] .wood{top:55%;height:35%}
+ body[data-kind=projeler] .propA{bottom:27%}
+ body[data-kind=projeler] .propB{bottom:31%}
+ .case-view #scene.book #under{top:calc(100% + 4svh)}
+}
