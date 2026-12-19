@@ -104,7 +104,7 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
- if(e.target.closest('#roomAdmin,header'))return;
+ if(e.target.closest('#roomAdmin,header,#rotatePhone,#enterFull'))return;
  if(editing)return;
  if(login.open||e.touches.length!==1||modal.open){release();return}
  const t=e.touches[0];
@@ -140,22 +140,9 @@ function resetStudy(){
 window.addEventListener('pagehide',resetStudy);
 window.addEventListener('pageshow',e=>{if(e.persisted&&!editing)resetStudy()});
 // Coordinates use one 1200 × 700 stage, including touch targets.
-const portraitMedia=matchMedia('(orientation:portrait) and (max-width:1024px)');
-const portrait=portraitMedia.matches;
-const compact=portrait||matchMedia('(any-pointer:coarse)').matches||CSS.supports('-webkit-touch-callout','none');
-document.body.classList.toggle('portrait',portrait);
+const compact=matchMedia('(any-pointer:coarse)').matches||CSS.supports('-webkit-touch-callout','none');
 document.body.classList.toggle('compact',compact);
-function adaptScreen(){
- if(portraitMedia.matches!==portrait&&!editing&&!login.open&&!modal.open)location.reload()
-}
-portraitMedia.addEventListener('change',adaptScreen);
-modal.addEventListener('close',adaptScreen);
-const layout=portrait?{
- desk:[6,647,528,271,2],case:[40,232,163,349,1],
- 1:[335,561,150,131,4],2:[51,9,145,201,1],
- 5:[76,581,89,112,4],6:[233,657,74,33,5],7:[317,222,131,341,6],
- 8:[59,267,105,53,3],10:[85,403,99,52,3],9:[65,514,83,59,3]
-}:{
+const layout={
  desk:[228,280,744,387,2],case:[2,47,219,620,1],
  1:[715,182,190,166,4],2:[515,26,170,235,1],
  5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1007,247,162,420,6],
@@ -331,9 +318,9 @@ function drawers(source){
   hoverTargets.set(b,{button:b,name,showLight,clear})
  }
 }
-const stageW=portrait?540:1344,stageH=portrait?960:784;
-if(!portrait)for(const p of Object.values(layout)){p[0]+=72;p[1]+=42}
-const key=portrait?'ahmet-room-portrait-1':'ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
+const stageW=1344,stageH=784;
+for(const p of Object.values(layout)){p[0]+=72;p[1]+=42}
+const key='ahmet-room-43',ids=Object.keys(layout),copy=o=>JSON.parse(JSON.stringify(o));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const destinations=[['','—'],...places.filter(p=>[8,9,10].includes(p[2])).map(([title,url])=>[url.split('?')[0],title]),['/projeler.html',t('projeler','projects')],['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],['/sanat/yaptiklarim.html',t('yaptıklarım','my work')],['/oda.html',t('harita','map')],['/atlas.html',t('bilgisel','knowledge')],['/',t('ana sayfa','home')]];
 const limitAxis=(n,w,end)=>clamp(n,Math.min(24,w)-w,end-Math.min(w,24));
@@ -343,7 +330,7 @@ function decodeRoom(s){
   const parsed=JSON.parse(s),legacy=Array.isArray(parsed),list=legacy?parsed:parsed.coords;
   // Older room arrays included the window between the painting and globe.
   if(list.length===ids.length+1)list.splice(2,1);
-  if(list.length!==ids.length||Boolean(parsed.portrait)!==portrait)return;
+  if(list.length!==ids.length||parsed.portrait)return;
   const next=copy(layout);
   function check(a){
    if(!Array.isArray(a)||![4,5].includes(a.length)||!a.every(Number.isFinite))throw Error();
@@ -383,7 +370,7 @@ const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room')
 let pages={tabanca:t('tabanca','revolver'),...initial?.pages};
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
 let removed=initial?.removed||new Set();
-const encodeRoom=()=>JSON.stringify({portrait,pages,booksVersion:1,journalVersion:1,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
+const encodeRoom=()=>JSON.stringify({portrait:false,pages,booksVersion:1,journalVersion:1,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
  if(el.dataset.room||el.drawer)el.classList.toggle('roomRemoved',removed.has(el.drawer?'desk':el.dataset.room));
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})
@@ -590,7 +577,7 @@ $('#roomAdmin').firstChild.after(pageButton(manageLabel,managePages));
 fetchPages();
 window.addEventListener('pageshow',e=>{if(e.persisted)fetchPages()});
 
-const sectionKey=portrait?'portrait':'desktop';
+const sectionKey='desktop';
 let legacy=savedRoom(),loaded=false,revision=0;
 const decoded=()=>Promise.allSettled([...area.querySelectorAll('.added img')].map(img=>img.decode()));
 const baseReady=Promise.allSettled(roomAssets);
@@ -808,11 +795,11 @@ function startEditor(){
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
  document.body.classList.add('editing');fold.hidden=box.hidden=false;toolsOpen(false);
- note.textContent=(portrait?t('mobil · ','mobile · '):t('masaüstü · ','desktop · '))+t('sürükle · iki parmakla boyutlandır','drag · pinch to resize');
+ note.textContent=t('sürükle · iki parmakla boyutlandır','drag · pinch to resize');
  redraw()
 }
 function finish(){
- editing=false;stopGesture();quick.hidden=fold.hidden=bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();lighting();adaptScreen()
+ editing=false;stopGesture();quick.hidden=fold.hidden=bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();lighting()
 }
 picker.onchange=()=>{active=picker.value;redraw()};
 function resizeFrom(base,factor,center){
@@ -898,7 +885,7 @@ $('#saveRoom').onclick=async()=>{
 };
 $('#shareRoom').onclick=async()=>{
  if(Object.keys(extras).length){
-  const a=document.createElement('a');a.download=portrait?'oda-mobil.json':'oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
+  const a=document.createElement('a');a.download='oda.json';a.href=URL.createObjectURL(new Blob([encodeRoom()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);note.textContent=t('fotoğraflı düzen dosya olarak indirildi','room with photos exported');return
  }
  const link=location.origin+location.pathname+'?v=room60#room='+encodeURIComponent(encodeRoom());
  try{await navigator.clipboard.writeText(link);note.textContent=t('bağlantı kopyalandı','link copied')}catch{prompt(t('bağlantı','link'),link)}
