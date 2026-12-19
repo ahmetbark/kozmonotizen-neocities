@@ -16,8 +16,16 @@
   text.textContent=body;text.hidden=!body;
   if(title)document.title=title+' · ahmet';
   if(custom){
+   if(id==='page-dante'){
+    let box=document.getElementById('dante');
+    if(!box&&title){
+     box=document.createElement('section');box.id='dante';text.after(box);
+     const script=document.createElement('script');script.src='/js/dante.js?v=72';document.body.append(script)
+    }
+    if(box)box.hidden=!title
+   }
    heading.textContent=title||t('sayfa bulunamadı','page not found');
-   document.getElementById('placeholder').style.display=title&&!body?'grid':'none';
+   document.getElementById('placeholder').style.display=title&&!body&&id!=='page-dante'?'grid':'none';
   }else if(path==='/oda.html'){
    let name=document.getElementById('mapName');
    if(!name){name=document.createElement('h1');name.id='mapName';text.before(name)}
