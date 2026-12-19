@@ -1,4 +1,17 @@
 (()=>{
+// Ordered dithering: perturb each channel before palette quantization.
+{
+ const tile=document.createElement('canvas');tile.width=tile.height=4;
+ const ctx=tile.getContext('2d'),pixels=ctx.createImageData(4,4);
+ [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].forEach((v,i)=>{
+  const n=v*16+8;pixels.data.set([n,n,n,255],4*i)
+ });
+ ctx.putImageData(pixels,0,0);
+ document.querySelector('#thresholds').setAttribute('href',tile.toDataURL())
+}
+
+})();
+(()=>{
  const nav=document.querySelector('#directory');
  const lang=document.documentElement.lang, query='?v=101&lang='+lang;
  const core=[

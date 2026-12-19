@@ -39,20 +39,7 @@ const archived=id=>meta['off:'+id]===true;
 const pageName=id=>meta['title:'+id]||builtins.get(id)||pages[id]||drawerPages.get(id);
 const sitemap=$('#sitemap');
 sitemap.textContent='sitemap';
-sitemap.onclick=()=>{
- show(sitemap.textContent,'<div id="directory"></div>');
- for(const [name,target] of places){
-  const item=document.createElement('a');
-  item.textContent=name;
-  item.href=destination(target);if(target.startsWith('/'))item.dataset.core=target.split('?')[0];
-  $('#directory').append(item)
- }
- updateDirectory();fetchPages();
- if(removed.has('desk')){
-  const enter=document.createElement('button');enter.textContent=t('yönetici','admin');
-  enter.onclick=()=>{modal.close();askPassword()};$('#directory').append(enter)
- }
-};
+sitemap.onclick=()=>location.assign('/sitemap.html'+query+(removed.has('desk')?'&admin=1':''));
 let editing=false;
 const hoverTargets=new Map();
 function matchSpot(x,y){
@@ -470,15 +457,6 @@ const pageUrl=id=>'/sayfa.html'+query+'&id='+encodeURIComponent(id);
 function pageAnchor(id,title){
  const a=document.createElement('a');a.href=pageUrl(id);a.textContent=title;return a
 }
-function updateDirectory(){
- const dir=$('#directory');if(!dir)return;
- for(const a of dir.querySelectorAll("[data-core]")){a.textContent=pageName(a.dataset.core);a.style.display=archived(a.dataset.core)?"none":""}
- dir.querySelectorAll('[data-page]').forEach(a=>a.remove());
- for(const [id,title] of Object.entries(pages)){
-  if(archived(id))continue;
-  const a=pageAnchor(id,title);a.dataset.page=id;dir.append(a)
- }
-}
 function applyPages(){
  document.title=meta['title:/']||'ahmet';
  let intro=$('#roomIntro');
@@ -492,7 +470,7 @@ function applyPages(){
   hoverTargets.get(b).name=label
  }
  for(const d of destinations)if(builtins.has(d[0]))d[1]=pageName(d[0]);
- updateDirectory();syncPhotos();
+ syncPhotos();
  for(const b of area.querySelectorAll('.revolverEntry')){
   const title=pages.tabanca||'';
   b.disabled=!title||archived("tabanca");b.setAttribute('aria-label',title);b.firstChild.textContent=title;
@@ -672,6 +650,7 @@ function adminChange(){
 window.addEventListener('room-admin-change',adminChange);
 window.addEventListener('edit-room',launchRoom);
 adminChange();
+if(location.hash==="#login")askPassword();
 function askPassword(){
  if(roomAdmin.active)return launchRoom();
  if(editing||login.open)return;
