@@ -91,7 +91,7 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
- if(e.target.closest('#roomAdmin,header,#rotatePhone,#enterFull'))return;
+ if(e.target.closest('#roomAdmin,header,#rotatePhone,#enterFull,#recordPlayer'))return;
  if(editing)return;
  if(login.open||e.touches.length!==1||modal.open){release();return}
  const t=e.touches[0];
@@ -367,6 +367,7 @@ function alignDrawer(el){
  place(el,[x+a*w,y+b*h,c*w,d*h,el.classList.contains('open')?100002:positions.desk[4]+1])
 }
 
+const vinylId='pic1797718404081';
 const lampId='pic1797681492784',pcId='pic1797593956456',waxId='pic1797683715382';
 const switchLight=document.createElement('button');
 switchLight.id='nightSwitch';switchLight.type='button';document.body.append(switchLight);
@@ -396,13 +397,14 @@ function toggleLighting(){
 }
 switchLight.onclick=toggleLighting;
 function syncPhotos(picker){
+ const objectNames={pic1797718404081:t('plakçalar','turntable'),pic1797580471830:'poster',pic1797582680556:t('büst','bust'),pic1797583008020:t('raf','shelf'),pic1797583033720:t('sağ raf','right shelf'),pic1797583366038:'enterprise',pic1797587452852:t('saat','clock'),pic1797588924289:t('fincan','cup'),pic1797590261666:t('portre','portrait'),pic1797591061393:'dante',pic1797593956456:t('bilgisayar','computer'),pic1797680970591:t('saksı','plant'),pic1797681103357:t('sarmaşık','vine'),pic1797681492784:t('masa lambası','desk lamp'),pic1797683715382:t('mumlar','candles'),pic1797685495227:t('raf lambası','shelf lamp'),pic1797695579514:t('çerçeve','frame')};
  for(const b of area.querySelectorAll('.added')){
   if(extras[b.dataset.room])continue;
   hoverTargets.delete(b);picker?.querySelector('[value="'+b.dataset.room+'"]')?.remove();b.remove()
  }
  Object.entries(extras).forEach(([id,o],i)=>{
   let b=area.querySelector('[data-room="'+id+'"]');
-  const title=t('fotoğraf ','photo ')+(i+1);
+  const title=objectNames[id]||t('fotoğraf ','photo ')+(i+1);
   if(!b){
    
    b=document.createElement('button');b.dataset.room=id;b.className='added';
@@ -434,20 +436,21 @@ function syncPhotos(picker){
     const steam=document.createElement('i');
     steam.className='cupSteam';steam.setAttribute('aria-hidden','true');b.append(steam)
    }
-   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return !!(editing||id===lampId||extras[id]?.link)&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
-   b.onclick=()=>{if(id===lampId)return toggleLighting();if(!editing&&extras[id]?.link&&!archived(extras[id].link))approach(b,pagePattern.test(extras[id].link)?'/sayfa.html'+query+'&id='+extras[id].link:extras[id].link+query)};
+   b.hit=(x,y)=>{const r=b.getBoundingClientRect();return !!(editing||id===vinylId||id===lampId||extras[id]?.link)&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
+   if(id===vinylId)b.classList.add('turntable');
+   b.onclick=()=>{if(id===vinylId&&!editing)return window.playRecord(b);if(id===lampId)return toggleLighting();if(!editing&&extras[id]?.link&&!archived(extras[id].link))approach(b,pagePattern.test(extras[id].link)?'/sayfa.html'+query+'&id='+extras[id].link:extras[id].link+query)};
    const clear=()=>b.classList.remove('lit'),showLight=()=>b.classList.add('lit');
    b.onfocus=showLight;b.onblur=clear;hoverTargets.set(b,{button:b,clear,showLight})
   }
   if(catalogReady&&pagePattern.test(o.link)&&!pages[o.link])o.link='';
   b.classList.toggle('pageOff',archived(o.link));
-  const name=pages[o.link]||destinations.find(d=>d[0]===o.link)?.[1];
+  const name=id===vinylId?title:pages[o.link]||destinations.find(d=>d[0]===o.link)?.[1];
   if(picker){
    if(!picker.querySelector('[value="'+id+'"]'))picker.add(new Option(title,id));
    picker.querySelector('[value="'+id+'"]').textContent=title
   }
-  b.firstChild.textContent=o.link?name:'';b.setAttribute('aria-label',o.link?name:title);
-  b.tabIndex=o.link&&!archived(o.link)?0:-1;hoverTargets.get(b).name=o.link?name:''
+  const interactive=id===vinylId||!!o.link;b.firstChild.textContent=interactive?name:'';b.setAttribute('aria-label',o.link?name:title);
+  b.tabIndex=interactive&&!archived(o.link)?0:-1;hoverTargets.get(b).name=interactive?name:''
  })
  lighting()
 }
@@ -561,9 +564,10 @@ const decoded=()=>Promise.allSettled([...area.querySelectorAll('.added img')].ma
 const baseReady=Promise.allSettled(roomAssets);
 function reveal(){area.style.removeProperty('visibility');area.removeAttribute('inert')}
 const fallback=setTimeout(reveal,5000);
+function reportSave(value){const el=$('#syncState');if(el)el.textContent=value}
 function queueSave(){
  if(!dirty||!roomAdmin.active)return;
- dirty=false;pending=encodeRoom();++revision;
+ reportSave(t('kaydediliyor…','saving…'));dirty=false;pending=encodeRoom();++revision;
  try{localStorage.setItem(pendingKey,pending)}catch{}
  clearTimeout(saveTimer);saveTimer=setTimeout(flush,400)
 }
@@ -578,11 +582,11 @@ async function flush(){
    catch{
     const status=document.querySelector('#quickSave');
     if(status)status.textContent=t('tekrar dene','retry');
-    saveTimer=setTimeout(flush,5000);return false
+    reportSave(t('bekliyor · çevrimdışı','pending · offline'));saveTimer=setTimeout(flush,5000);return false
    }
    cacheRoom(data);
    if(pending===data){
-    pending=null;
+    pending=null;reportSave(t("kaydedildi","saved"));
     try{localStorage.removeItem(pendingKey);localStorage.removeItem(key)}catch{}
    }
   }
@@ -681,20 +685,30 @@ function setupEditor(toolbar){
 const bar=document.createElement('aside'),box=document.createElement('aside');
 box.id='bounds';box.innerHTML='<i></i>';box.hidden=true;area.append(box);
 bar.hidden=true;bar.id='editor';document.body.append(bar);
-bar.innerHTML=toolbar;
-bar.querySelector('#resetRoom')?.remove();
- $('#rw').max=stageW*3;$('#rh').max=stageH*3;
-const fave=document.createElement('button');
-fave.textContent=t('beğendiklerim ★','favorites ★');
-fave.onclick=()=>{
- queueSave();flush();
- location.assign('/sanat/begendiklerim.html'+query)
-};
-bar.prepend(pageButton(manageLabel,managePages),fave);
-
+bar.innerHTML=`
+<div class="head"><strong>${t('oda','study')}</strong><small id="syncState" role="status"></small><button id="cancelRoom" aria-label="${t('kapat','close')}">×</button></div>
+<div class="commands"><button id="undoRoom">${t('geri al','undo')}</button><button id="again">${t('yinele','redo')}</button><button id="saveRoom">${t('kaydet ve çık','save & exit')}</button></div>
+<div class="scroll">
+<div class="commands"><button id="manage">${t('sayfalar','pages')}</button><button id="newPost">${t('+ yazı','+ post')}</button><button id="addPhoto">${t('+ görsel','+ image')}</button></div>
+<input hidden id="fileRoom" type="file" accept="image/*">
+<div class="activeItem"><select aria-label="${t('eşya','object')}"></select></div>
+<div class="coords">${['X','Y',t('en','width'),t('boy','height')].map((name,i)=>'<label>'+name+'<input type="number" id="'+['posX','posY','rw','rh'][i]+'"></label>').join('')}</div>
+<label>${t('ölçek','scale')} <input type="range" step="0.1"><b id="percent"></b></label>
+<label id="targetLabel">${t('bağlantı','link')}<select id="toRoom"></select></label>
+<div class="commands"><button id="center">${t('ortala','center')}</button><button id="removePhoto"></button><button id="shareRoom"></button></div>
+<output></output>
+<input type="search" id="findLayer" placeholder="${t('eşya ara','search objects')}">
+<div id="objects"></div>
+<div class="commands"><button id="art">${t('eserler','my work')}</button><button id="fav">${t('favoriler','favorites')}</button><button id="logout">${t('çıkış','log out')}</button></div></div>`;
+$('#rw').max=stageW*3;$('#rh').max=stageH*3;
+$('#manage').onclick=managePages;
+for(const [sel,path] of [['#fav','/sanat/begendiklerim.html'],['#art','/sanat/yaptiklarim.html'],['#newPost','/atlas.html']]){
+ $(sel).onclick=async()=>{queueSave();if(await flush())location.assign(path+query+(sel==='#newPost'?'#new':''))}
+}
+$('#logout').onclick=async()=>{queueSave();if(await flush()){finish();roomAdmin.logout()}};
 const picker=bar.querySelector('select'),size=bar.querySelector('input[type=range]'),note=bar.querySelector('output');
 for(const id of ids)picker.add(new Option(id==='case'?t('kitaplık','shelves'):id==='desk'?t('masa','desk'):places.find(p=>p[2]==id)[0],id));
-let active='6',drag,undo=[];
+let active='6',drag,undo=[],redo=[];
 const layers=document.createElement('span'),rank=document.createElement('span');
 layers.id='layers';picker.after(layers);
 function layerOrder(){
@@ -722,6 +736,30 @@ pageOptions();
 window.addEventListener('catalog-updated',()=>{pageOptions();dest.value=extras[active]?.link||''});
 const snapshot=()=>({pos:copy(positions),extra:{...extras},removed:new Set(removed),active});
 function restore(s){dirty=true;positions=s.pos;extras=s.extra;removed=s.removed;active=s.active;redraw()}
+const cards=new Map();
+function refreshList(order){
+ const list=$('#objects'),search=$('#findLayer').value.trim().toLowerCase();
+ let index=0;
+ for(const id of [...order].reverse()){
+  const opt=picker.querySelector('[value="'+id+'"]');if(!opt)continue;
+  let card=cards.get(id);
+  if(!card){
+   card=pageButton('',()=>{active=id;redraw()});
+   const thumb=document.createElement('img'),label=document.createElement('span');
+   thumb.alt='';const item=area.querySelector('[data-room="'+id+'"]');
+   const src=extras[id]?.src||item?.querySelector('img')?.src;
+   if(src)thumb.src=src;
+   else try{const canvas=item?.querySelector('canvas');if(canvas){const c=document.createElement('canvas');c.width=68;c.height=50;c.getContext('2d').drawImage(canvas,0,0,68,50);thumb.src=c.toDataURL()}}catch{}
+   card.append(thumb,label);cards.set(id,card)
+  }
+  if(card.lastChild.textContent!==opt.textContent)card.lastChild.textContent=opt.textContent;
+  card.hidden=!opt.textContent.toLowerCase().includes(search);
+  card.setAttribute('aria-pressed',String(active===id));
+  if(list.children[index]!==card)list.insertBefore(card,list.children[index]||null);
+  index++
+ }
+ for(const [id,card] of cards)if(!positions[id]){card.remove();cards.delete(id)}
+}
 function redraw(){
  syncPhotos(picker);
  $('#shareRoom').textContent=Object.keys(extras).length?t('düzeni indir','export room'):t('bağlantıyı kopyala','copy link');
@@ -745,20 +783,22 @@ function redraw(){
  const [bw,bh]=layout[active]?.slice(2,4)||[180,180];
  size.max=Math.ceil(300*Math.min(stageW/bw,stageH/bh));size.min=1;
  size.value=100*positions[active][2]/(layout[active]?.[2]||180);picker.value=active;
- $('#undoRoom').disabled=!undo.length;dockTools();
+ $('#undoRoom').disabled=!undo.length;$('#again').disabled=!redo.length;
+ $('#posX').value=positions[active][0];$('#posY').value=positions[active][1];
+ $('#percent').textContent=Math.round(size.value)+'%';
+ $('#targetLabel').hidden=!extras[active]||active===vinylId||active===lampId;
+ $('#shareRoom').textContent=t('yedek','backup');
+ if(!drag?.changed&&!pinch?.changed)refreshList(order);
+ dockTools();
  if(dirty){clearTimeout(saveTimer);saveTimer=setTimeout(queueSave,140)}
 }
-function remember(){dirty=true;undo.push(snapshot());if(undo.length>80)undo.shift()}
+function remember(){redo=[];dirty=true;undo.push(snapshot());if(undo.length>80)undo.shift()}
 const fold=document.createElement('button');
 fold.type='button';fold.id='foldTools';fold.hidden=true;document.body.append(fold);
 const quick=document.createElement('button');
 quick.type='button';quick.id='quickSave';quick.hidden=true;quick.textContent=t('kaydet','save');
 quick.onclick=()=>$('#saveRoom').click();fold.after(quick);
-function dockTools(){
- if(!editing||bar.hidden)return;
- const r=box.getBoundingClientRect();
- bar.classList.toggle('dockTop',r.top+r.bottom>innerHeight+46)
-}
+function dockTools(){document.body.classList.toggle('inspecting',editing&&!bar.hidden)}
 window.addEventListener('resize',dockTools);
 function toolsOpen(open){
  quick.hidden=open||!editing;
@@ -770,15 +810,15 @@ function toolsOpen(open){
 fold.onclick=()=>toolsOpen(bar.hidden);
 function startEditor(){
  if(editing)return;
- pageOptions();editing=true;release();current=null;undo=[];
+ pageOptions();editing=true;release();current=null;undo=[];redo=[];window.dispatchEvent(new Event('edit-record-stop'));
  for(const h of hoverTargets.values())h.clear();
  area.querySelectorAll('.drawer.open').forEach(b=>b.onclick());
- document.body.classList.add('editing');fold.hidden=box.hidden=false;toolsOpen(false);
+ document.body.classList.add('editing');fold.hidden=box.hidden=false;toolsOpen(true);
  note.textContent=t('sürükle · iki parmakla boyutlandır','drag · pinch to resize');
  redraw()
 }
 function finish(){
- editing=false;stopGesture();quick.hidden=fold.hidden=bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();lighting()
+ editing=false;stopGesture();document.body.classList.remove("inspecting");quick.hidden=fold.hidden=bar.hidden=box.hidden=true;document.body.classList.remove('editing');redraw();lighting()
 }
 picker.onchange=()=>{active=picker.value;redraw()};
 function resizeFrom(base,factor,center){
@@ -835,13 +875,13 @@ area.addEventListener('pointermove',e=>{
   if(pinch){
    const d=distance();
    if(!pinch.changed){if(Math.abs(d-pinch.distance)<2)return;remember();pinch.changed=true}
-   toolsOpen(false);document.body.classList.add('room-drag');
+   document.body.classList.add('room-drag');
    resizeFrom(pinch.base,d/pinch.distance,true);return
   }
  }
  if(!drag||drag.id!==e.pointerId)return;
  const [x,y,w,h,z]=drag.base,dx=(e.clientX-drag.px)*drag.unit,dy=(e.clientY-drag.py)*drag.unit;
- if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true;toolsOpen(false);document.body.classList.add('room-drag')}
+ if(!drag.changed){if(Math.abs(dx)+Math.abs(dy)<1)return;remember();drag.changed=true;document.body.classList.add('room-drag')}
  if(drag.corner)resizeFrom(drag.base,1+(w*dx+h*dy)/(w*w+h*h),false);
  else{positions[active]=[limitAxis(Math.round(x+dx),w,stageW),limitAxis(Math.round(y+dy),h,stageH),w,h,z];redraw()}
 });
@@ -852,7 +892,13 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEve
 });
 window.addEventListener('blur',stopGesture);
 area.addEventListener('click',e=>{if(editing){e.preventDefault();e.stopImmediatePropagation()}},true);
-$('#undoRoom').onclick=()=>{if(undo.length)restore(undo.pop())};
+$('#undoRoom').onclick=()=>{if(undo.length){redo.push(snapshot());restore(undo.pop())}};
+$('#again').onclick=()=>{if(redo.length){undo.push(snapshot());restore(redo.pop())}};
+$('#center').onclick=()=>{remember();let p=positions[active];p[0]=Math.round((stageW-p[2])/2);p[1]=Math.round((stageH-p[3])/2);redraw()};
+for(const [i,id] of ['#posX','#posY'].entries())$(id).onchange=e=>{
+ remember();const p=positions[active];p[i]=limitAxis(Math.round(+e.target.value),p[i+2],i?stageH:stageW);redraw()
+};
+$('#findLayer').oninput=()=>refreshList(layerOrder());
 
 $('#cancelRoom').textContent=t('kapat','close');
 $('#cancelRoom').onclick=()=>{queueSave();flush();finish()};
@@ -873,7 +919,8 @@ document.addEventListener('keydown',e=>{
  if(!editing)return;
  if(modal.open)return;
  if(e.key==='Escape')$('#cancelRoom').click();
- if(e.target.matches('input,select'))return;
+ if(e.target.matches('input,select,textarea'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'#again':'#undoRoom').click();return}
  const step=e.shiftKey?10:1,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
  if(!d)return;e.preventDefault();remember();
  const p=positions[active];p[0]=limitAxis(p[0]+d[0],p[2],stageW);p[1]=limitAxis(p[1]+d[1],p[3],stageH);redraw()
@@ -895,7 +942,7 @@ dest.onchange=async()=>{
 };
 $('#removePhoto').onclick=()=>{
  remember();
- if(extras[active]){delete positions[active];delete extras[active];active=ids.find(id=>!removed.has(id))||'6'}
+ if(extras[active]){if(!confirm(t('Bu görsel silinsin mi?','Delete image?'))){undo.pop();return}delete positions[active];delete extras[active];active=ids.find(id=>!removed.has(id))||'6'}
  else if(removed.has(active))removed.delete(active);
  else removed.add(active);
  redraw()

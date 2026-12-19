@@ -1,0 +1,40 @@
+html body :is(#editor,#walletLogin,#layoutPanel,#roomAdmin,#foldTools,#quickSave,dialog:has(#pageList)),html body :is(#editor,#walletLogin,#layoutPanel,#roomAdmin,dialog:has(#pageList)) *{
+ font-family:system-ui,sans-serif!important;text-transform:none;letter-spacing:0;text-shadow:none;cursor:auto
+}
+body.inspecting{--rail:clamp(285px,26vw,360px);padding-right:var(--rail);box-sizing:border-box}
+body.inspecting main{width:min(calc(98vw - var(--rail)),167dvh)}
+body.editing #roomAdmin{display:none!important}
+body.editing #editor:not([hidden]){
+ position:fixed;inset:0 0 0 auto;z-index:400;width:var(--rail);height:100dvh;max-height:none;display:flex;flex-flow:column nowrap;align-items:stretch;justify-content:start;gap:10px;padding:14px;background:#211c1b;color:#f9efde;border-left:1px solid #5c4a3d;font:14px/1.4 system-ui;box-shadow:-6px 0 20px #10080640
+}
+#editor .head,#editor .commands,#editor .coords,#editor .activeItem{display:flex;align-items:center;gap:6px}
+#editor .head strong{font-size:20px;margin-right:auto}
+#editor .head small{color:#ddbd92}
+#editor .scroll{min-height:0;overflow:auto;scrollbar-width:thin;padding-right:3px;touch-action:pan-y}
+#editor .scroll>*{margin:0 0 12px}
+#editor .activeItem{flex-direction:column;align-items:stretch}
+#editor #layers{justify-content:space-between}
+#editor .coords label{flex:1;display:grid;min-width:0;font-size:12px;color:#dcc4a8}
+body.editing #editor :is(input,select),body dialog:has(#pageList) :is(input,textarea){width:100%;min-width:0;box-sizing:border-box;border:1px solid #665345;background:#151312;color:#fff2dd;padding:7px 5px;font-size:14px;accent-color:#e7b079}
+#editor #targetLabel select{flex:1}
+#editor #percent{font-size:12px}
+body #editor button,body dialog:has(#pageList) button,body #layoutPanel button{cursor:pointer!important;background:#413631;color:#fcead4;padding:8px 9px;font-size:13px;line-height:1.3;white-space:normal}
+#editor .commands button{flex:1;padding:8px 4px}
+body #editor button:is(:hover,:focus-visible),body #layoutPanel button:hover,body dialog:has(#pageList) button:hover{background:#73533d;color:white;text-shadow:none}
+body #editor #saveRoom,body #editor #addPhoto{background:#edc496;color:#201611}
+body #editor #removePhoto{color:#ffb39e}
+#editor #objects{display:grid;gap:3px}
+#editor #objects button{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;background:#2f2825;overflow-wrap:anywhere}
+#editor #objects button[aria-pressed=true]{background:#62442e;box-shadow:inset 3px 0 #f8c78a}
+#objects img{object-fit:contain;width:43px;height:34px}
+#editor output{display:block;font-size:12px;line-height:1.45;text-align:left}
+body #foldTools:not([hidden]),body #quickSave:not([hidden]){font-size:14px;z-index:401}
+body.inspecting #foldTools:not([hidden]){left:8px;top:8px}
+body.room-drag #editor{visibility:visible;opacity:.75}
+body dialog:has(#pageList){width:min(640px,92vw);box-sizing:border-box;max-height:85dvh;background:#211c1b;color:#f9efde;padding:20px;font-size:15px}
+body #pageList>div{display:flex;align-items:center;gap:6px;padding:8px 0;box-shadow:0 1px #514233}
+body #pageList a{flex:1;overflow-wrap:anywhere;text-align:left}
+body #pageList textarea{margin:10px 0;min-height:30dvh;resize:vertical}
+body #walletLogin{background:#211c1b;color:#f9efde;padding:24px;max-width:86vw;font-size:16px}
+body #layoutPanel:not([hidden]){background:#211c1b;color:#f9efde;box-shadow:0 4px 20px #12080588;padding:12px;font:14px system-ui;max-height:80dvh;overflow:auto}
+@media(max-height:540px){body.inspecting{--rail:255px}body.editing #editor:not([hidden]){padding:7px;gap:6px}#editor .scroll>*{margin-bottom:7px}}
