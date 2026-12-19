@@ -382,12 +382,12 @@ function lighting(){
  switchLight.hidden=!!lamp;
  switchLight.textContent=night?t('gündüz','day'):t('gece','night');
  if(lamp){
-  const label=night?t('ışığı aç','lights on'):t('ışığı kapat','lights off');
+  const label=night?t('ışığı kapat','lights off'):t('ışığı aç','lights on');
   lamp.firstChild.textContent=label;lamp.setAttribute('aria-label',label);
   lamp.tabIndex=0;hoverTargets.get(lamp).name=label
  }
  const lights=[];
- for(const [id,cx,cy,radius] of [[pcId,.5,.39,1.65],['1',.55,.38,1.3],['9',.5,.44,1.55],[waxId,.5,.42,1.95]]){
+ for(const [id,cx,cy,radius] of [[pcId,.5,.39,1.65],['1',.55,.38,1.3],['9',.5,.44,1.55],[waxId,.5,.42,1.95],[lampId,.54,.2,1.28],[lampId,.88,.96,1.85]]){
   if(!positions[id]||removed.has(id)||(!extras[id]&&id.startsWith('pic')))continue;
   const [x,y,w,h]=positions[id];
   lights.push('radial-gradient(ellipse '+(radius*w/stageW*20)+'% '+(radius*w/stageH*20)+'% at '+(40+(x+w*cx)*20/stageW)+'% '+(40+(y+h*cy)*20/stageH)+'%,transparent 4%,#0005 33%,#000 100%)')
