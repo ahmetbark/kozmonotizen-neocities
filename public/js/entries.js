@@ -42,7 +42,7 @@ function galleryLog({section,categories,seed,render,review}){
  }
  function log(){
   if(!roomAdmin.active)return;
-  dialog.replaceChildren(btn(t('kapat','close'),()=>dialog.close()),make('h2',t('kayıtlar','entries')));
+  dialog.replaceChildren(btn(t('kapat','close'),()=>dialog.close()),make('h2',fav?t('kayıtlar','entries'):t('eserlerim','my works')));
   for(const r of rows()){
    const line=make('div');line.className='logLine';
    line.append(make('span',[r.date,label(r),categories.find(c=>c[0]===r.kind)?.[1],r.updated?t('son düzenleme ','last edited ')+new Date(r.updated).toLocaleString(document.documentElement.lang):''].filter(Boolean).join(' · ')),btn(t('düzenle','edit'),()=>edit(r)),btn(t('sil','delete'),async()=>{await remove(r);if(dialog.open)log()}));dialog.append(line)
@@ -53,7 +53,7 @@ function galleryLog({section,categories,seed,render,review}){
   if(!roomAdmin.active||!ready)return;
   const r=row||{id:'new-'+crypto.randomUUID(),kind:categories[0][0],date:today()},rv=review?.get(r.id)||{};
   const form=make('form'),err=make('output'),fields={};dialog.replaceChildren(form);
-  form.append(make('h2',row?t('kaydı düzenle','edit entry'):t('yeni kayıt','new entry')));
+  form.append(make('h2',!fav?(row?t('eserimi düzenle','edit my work'):t('eser ekle','add my work')):row?t('kaydı düzenle','edit entry'):t('yeni kayıt','new entry')));
   function field(key,name,value='',type='text',options){
    const l=make('label',name),n=make(options?'select':type==='area'?'textarea':'input');
    if(options)for(const [v,title] of options)n.add(new Option(title,v));
@@ -61,11 +61,11 @@ function galleryLog({section,categories,seed,render,review}){
    if(type!=='file')n.value=value??'';
    n.name=key;l.append(n);form.append(l);fields[key]=n;return n
   }
-  field('title',t('başlık','title'),r.title).required=true;
+  field('title',fav?t('başlık','title'):t('eser adı','work title'),r.title).required=true;
   field('english',t('ingilizce başlık','english title'),r.english);
   field('kind',t('kategori','category'),r.kind,'',categories);
   field('date',t('kayıt tarihi','log date'),r.date||today(),'date').required=true;
-  field('artist',t('sanatçı / yazar','artist / author'),r.artist);
+  if(fav)field('artist',t('sanatçı / yazar','artist / author'),r.artist);
   field('year',t('yapım yılı','year'),r.year);
   field('tech',t('teknik / tür / akım','medium / genre / movement'),r.tech);
   field('link',t('kaynak bağlantısı','source link'),r.link,'url');
@@ -77,8 +77,22 @@ function galleryLog({section,categories,seed,render,review}){
    field(key,title+' · url',r[key]?.startsWith('https://')?r[key]:'','url');
    field(key+'File',title+t(' yükle · en fazla 8 mb',' upload · max 8 MB'),null,'file').accept=img?'image/jpeg,image/png,image/webp,image/gif':'audio/*';
   }
+  if(!fav){
+   const more=make('details'),summary=make('summary',t('diğer ayrıntılar','more details'));
+   summary.style.cssText='cursor:pointer;margin:10px 0;color:#dcb88c';
+   more.append(summary);
+   fields.date.parentElement.firstChild.textContent=t('eser tarihi','work date');
+   fields.link.parentElement.firstChild.textContent=t('eser bağlantısı','work link');
+   for(const k of ['date','year','tech','link','image','audio','english','en'])more.append(fields[k].parentElement);
+   form.append(fields.imageFile.parentElement,fields.audioFile.parentElement,fields.tr.parentElement,more);
+   more.addEventListener('invalid',()=>more.open=true,true);
+  }
   const update=()=>{
    const music=fields.kind.value==='muzik';
+   if(!fav){
+    fields.tech.parentElement.firstChild.textContent=music?t('müzik türü','genre'):t('teknik / malzeme','medium / materials');
+    fields.audio.disabled=!music;fields.image.disabled=music;
+   }
    for(const k of ['audio','audioFile'])fields[k].parentElement.hidden=!music;
    for(const k of ['image','imageFile'])fields[k].parentElement.hidden=music&&!fav
   };
@@ -92,7 +106,7 @@ function galleryLog({section,categories,seed,render,review}){
    const record={id:r.id,created:r.created||new Date().toISOString(),updated:new Date().toISOString()};
    const changes={[section]:{[r.id]:record}};
    try{
-    for(const k of ['title','english','artist','year','tech','kind','date','link','tr','en'])record[k]=value(k);
+    for(const k of ['title','english','artist','year','tech','kind','date','link','tr','en'])record[k]=k==='artist'&&!fav?(r.artist||''):value(k);
     if(!record.title)throw Error(t('başlık gerekli','title required'));
     for(const k of ['image','audio','link'])if(value(k)&&!/^https:\/\//i.test(value(k)))throw Error('https://');
     for(const key of ['image','audio']){
@@ -122,7 +136,7 @@ function galleryLog({section,categories,seed,render,review}){
   toolbar.hidden=!roomAdmin.active;
   toolbar.replaceChildren();
   if(roomAdmin.active){
-   if(ready)toolbar.append(btn(t('+ yeni kayıt','+ new entry'),()=>edit()),btn(t('kayıtlar','entries'),log));
+   if(ready)toolbar.append(btn(fav?t('+ yeni kayıt','+ new entry'):t('+ eser ekle','+ add work'),()=>edit()),btn(fav?t('kayıtlar','entries'):t('eserlerim','my works'),log));
    else toolbar.append(btn(t('yeniden yükle','retry'),load))
   }else if(dialog.open)dialog.close();
   render(rows(),reset)

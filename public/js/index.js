@@ -411,6 +411,7 @@ function syncPhotos(picker){
    const img=new Image();img.alt='';img.className='photo';img.src=o.src;
    b.append(document.createElement('span'),img);area.append(b);
    if(id==='pic1797591061393'||o.link==='page-dante'){
+    if(id==='pic1797591061393')img.style.filter='url(#roomTones) grayscale(.97) brightness(1.72) contrast(.85) drop-shadow(2px 3px 1px #19080780)';
     b.style.overflow='visible';
     const sleep=document.createElement('i');
     sleep.setAttribute('aria-hidden','true');

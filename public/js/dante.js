@@ -5,7 +5,7 @@
  box.innerHTML=`<div style="position:relative;aspect-ratio:238/137;isolation:isolate">
  <div style="position:absolute;inset:0;pointer-events:none;filter:drop-shadow(4px 6px 5px #19080788)">
  <canvas width="1190" height="3370" style="position:absolute;left:0;top:-364.6%;clip-path:inset(0 1% .32% 3.35%);width:100%;height:auto;max-height:none;filter:url(#roomTones)"></canvas>
- <img alt="dante" draggable="false" style="position:absolute;left:3.78%;top:-57%;width:92.44%;height:120.44%;max-height:none;filter:url(#roomTones) drop-shadow(2px 3px 1px #19080780)">
+ <img alt="dante" draggable="false" style="position:absolute;left:3.78%;top:-57%;width:92.44%;height:120.44%;max-height:none;filter:url(#roomTones) grayscale(.97) brightness(1.72) contrast(.85) drop-shadow(2px 3px 1px #19080780)">
  </div>
  <button disabled type="button" style="position:absolute;inset:-20% 14% 69% 12%;padding:0;background:none;border:0;touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none"></button>
  </div><p style="font-size:1.15rem"></p>`;
