@@ -11,31 +11,22 @@
 }
 
 const $=s=>document.querySelector(s),modal=$('dialog'),area=$('section');
-$('#lang').href='?v=room77&lang='+t('en','tr');
+$('#lang').href='?v=study90&lang='+t('en','tr');
 $('form button').setAttribute('aria-label',t('kapat','close'));
 
-const query='?v=room77&lang='+document.documentElement.lang;
+const query='?v=study90&lang='+document.documentElement.lang;
 function show(title,html){
  $('article').innerHTML='<h1>'+title+'</h1>'+html;
  modal.setAttribute('aria-label',title);modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-let moving=false;
-function approach(b,url){
- if(editing||moving)return;
- if(!/^\/(letterboxd|goodreads|spotify|projeler|atlas|oda)\.html/.test(url)||matchMedia('(prefers-reduced-motion: reduce)').matches||!area.animate)return location.assign(url);
- moving=true;
- const r=b.getBoundingClientRect(),a=area.getBoundingClientRect();
- const dx=r.left+r.width/2,dy=r.top+r.height/2;
- area.style.transformOrigin=(dx-a.left)+'px '+(dy-a.top)+'px';
- const zoom=area.animate([{transform:'none',opacity:1},{transform:'translate('+(innerWidth/2-dx)+'px,'+(innerHeight/2-dy)+'px) scale('+Math.min(6,innerWidth/Math.max(1,r.width)) +')',opacity:.16}],{duration:420,easing:'cubic-bezier(.55,.08,.3,1)',fill:'forwards'});
- window.addEventListener('pageshow',()=>{moving=false;zoom.cancel()},{once:true});
- zoom.onfinish=()=>location.assign(url)
-}
+const profiles={"/goodreads.html":"https://www.goodreads.com/user/show/171101400-kozmonotizen","/letterboxd.html":"https://letterboxd.com/kozmonotizen/","/spotify.html":"https://open.spotify.com/user/21vmivdyyzsuog7dige5e6p4y"};
+const destination=url=>profiles[url.split('?')[0]]||url;
+function approach(b,url){if(!editing)location.assign(destination(url))}
 const places=[
  [t('projeler','projects'),'/projeler.html'+query,1,'room/terminal.webp',false],
  [t('beğendiklerim','favorites'),'/sanat/begendiklerim.html'+query,2,'studio/gagarin.webp',false],
- [t('harita','map'),'/oda.html?v=forge91&lang='+document.documentElement.lang,5,'',true],
+ [t('harita','map'),'/oda.html?v=globe90&lang='+document.documentElement.lang,5,'',true],
  [t('bilgisel','knowledge'),'/atlas.html'+query,6,'',false],
  [t('yaptıklarım','my work'),'/sanat/yaptiklarim.html'+query,7,'',false],
  ['goodreads','/goodreads.html'+query,8,'',false],
@@ -54,7 +45,7 @@ sitemap.onclick=()=>{
  for(const [name,target] of places){
   const item=document.createElement('a');
   item.textContent=name;
-  item.href=target;if(target.startsWith('/'))item.dataset.core=target.split('?')[0];
+  item.href=destination(target);if(target.startsWith('/'))item.dataset.core=target.split('?')[0];
   $('#directory').append(item)
  }
  updateDirectory();fetchPages();
@@ -567,8 +558,9 @@ function renderPages(){
  list.replaceChildren(pageButton(t('+ yeni sayfa','+ new page'),createPage));
  for(const id of [...builtins.keys(),...drawerPages.keys(),...Object.keys(pages).filter(key=>!drawerPages.has(key))]){
   const title=pageName(id),core=builtins.has(id),row=document.createElement('div');
-  const a=pageAnchor(id,title);if(core)a.href=id+query;
+  const a=pageAnchor(id,title);if(core)a.href=destination(id+query);
   row.append(a,pageButton(t('düzenle','edit'),()=>editPage(id)));
+  if(id==='/atlas.html')row.append(pageButton(t('+ yazı','+ post'),()=>location.assign(id+query+'#new')));
   if(id==='page-cuzdan')row.append(pageButton(t('oda düzeni','room layout'),()=>{modal.close();launchRoom()}));
   const protectedPage=core||drawerPages.has(id);
   if(id!=='/'&&(core||pages[id]))row.append(pageButton(protectedPage?(archived(id)?t('geri al','restore'):t('kaldır','remove')):t('sil','delete'),()=>{

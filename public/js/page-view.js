@@ -20,17 +20,12 @@
     let box=document.getElementById('dante');
     if(!box&&title){
      box=document.createElement('section');box.id='dante';text.after(box);
-     const script=document.createElement('script');script.src='/js/dante.js?v=82';document.body.append(script)
+     const script=document.createElement('script');script.src='/js/dante.js?v=90';document.body.append(script)
     }
     if(box)box.hidden=!title
    }
    heading.textContent=title||t('sayfa bulunamadı','page not found');
    document.getElementById('placeholder').style.display=title&&!body&&id!=='page-dante'?'grid':'none';
-  }else if(path==='/oda.html'){
-   let name=document.getElementById('mapName');
-   if(!name){name=document.createElement('h1');name.id='mapName';text.before(name)}
-   name.textContent=title||'';name.hidden=!title;
-   heading.parentElement.style.display=body?'none':'grid'
   }else if(title&&heading){
    (heading.querySelector('button')||heading).textContent=title
   }

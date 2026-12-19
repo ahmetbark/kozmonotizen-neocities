@@ -30,9 +30,6 @@ jobs:
           file public/images/28560.jpg | grep 'JPEG image data'
           curl -A 'Kozmonotizen/1.0 (Neocities)' --max-time 25 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg/960px-Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg' -o public/images/16568.jpg || curl --max-filesize 7500000 -fsSL 'https://upload.wikimedia.org/wikipedia/commons/6/65/Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg' -o public/images/16568.jpg
           file public/images/16568.jpg | grep 'JPEG image data'
-      - name: Read public cinema, library and radio feeds
-        continue-on-error: true
-        run: python3 scripts/public_shelves.py
       - name: Verify site and publish public files
         env:
           KEY: ${{ secrets.NEOCITIES_API_KEY }}

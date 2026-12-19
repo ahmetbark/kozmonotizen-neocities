@@ -112,11 +112,11 @@
   }
   const plant=room.photos.pic1797681103357;
   if(plant){
-   const leaf=new Image();leaf.alt='';leaf.src=plant.src;position(leaf,plant.rect)
+   const leaf=new Image();leaf.alt='';leaf.src=plant.src;leaf.className='leafProp';position(leaf,plant.rect)
   }
   if(!room.removed?.includes('9')){
    const screen=document.createElement('canvas'),w=screen.width=660,h=screen.height=558;
-   position(screen,room.coords[6]);
+   screen.className='tvProp';position(screen,room.coords[6]);
    const sony=new Image();
    sony.onload=()=>{
     const img=sony,ctx=screen.getContext('2d'),mask=new Path2D();
@@ -135,5 +135,8 @@
    sony.src='/images/room/sony-39.avif'
   }
   await img.decode();cat.disabled=false;
+  document.body.dataset.kind='dante';
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/css/scene-editor.css?v=90';document.head.append(style);
+  const editor=document.createElement('script');editor.src='/js/scene-editor.js?v=90';document.body.append(editor);
  }catch{hint.textContent=t('dante yüklenemedi','could not load dante')}
 })();
