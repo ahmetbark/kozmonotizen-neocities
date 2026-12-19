@@ -91,7 +91,7 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
- if(e.target.closest('#roomAdmin,header,#rotatePhone,#enterFull,#recordPlayer'))return;
+ if(e.target.closest('#roomAdmin,header,#rotatePhone,#enterFull,#musicControls'))return;
  if(editing)return;
  if(login.open||e.touches.length!==1||modal.open){release();return}
  const t=e.touches[0];
