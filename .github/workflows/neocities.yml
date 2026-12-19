@@ -18,6 +18,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Bundle the sitemap parchment and animated backdrop
+        run: |
+          set -eu
+          cd public/images/room
+          curl -fsSL --retry 2 --max-time 35 'https://i.pinimg.com/originals/6e/21/6b/6e216b0ce8669a79ccfdf7fb04113de7.gif' -o sitemap.gif
+          file sitemap.gif | grep 'GIF image'
+          curl -fsSL --retry 2 --max-time 25 'https://i.pinimg.com/736x/5b/3a/38/5b3a382cface712ea7db563f7bced3ac.jpg' -o parchment.jpg
+          file parchment.jpg | grep 'JPEG image'
       - name: Bundle journal photos
         run: |
           set -eu
