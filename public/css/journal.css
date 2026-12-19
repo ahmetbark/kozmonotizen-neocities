@@ -2,13 +2,13 @@ body[data-kind=atlas] #surround{background:#482819}
 body[data-kind=atlas] #surround .wood{background:url(/images/room/parquet.jpg) center/cover;filter:brightness(.68) saturate(.84)}
 body[data-kind=atlas] #surround:after{display:none}
 body[data-kind=atlas] #surround .tea {
- position:absolute;inset:28% 6% auto auto;width:min(21vw,36svh);aspect-ratio:1;
+ position:absolute;inset:28% 4% auto auto;width:min(21vw,36svh);aspect-ratio:1;
  border-radius:50%;background:url(/images/room/tea.jpg) 55.4% 25.2% / 118.7% auto;
  box-shadow:1px 3px 4px #1b0909b0,9px 16px 20px #14030796;
  filter:sepia(.26) brightness(.86);transform:none
 }
 body[data-kind=atlas] #scene.journal {
- left:-10vw;width:min(74vw,109svh);height:auto;aspect-ratio:612/456;
+ left:-10vw;width:min(78vw,116svh);height:auto;aspect-ratio:612/456;
  grid-template-columns:50.8% 49.2%;grid-template-rows:100%;
  padding:0;border:0;background:none;box-shadow:none;
  filter:drop-shadow(2px 4px 2px #160706bb) drop-shadow(8px 14px 10px #10040788);
@@ -19,23 +19,37 @@ body[data-kind=atlas] #scene.journal {
  clip-path:polygon(4.3% 9%,5% 7%,7% 6.6%,45% 6.7%,46% 8.3%,54% 8.3%,55% 6.6%,93% 6.1%,95% 6.5%,96% 9%,95.5% 73%,96% 91%,94% 93%,53% 94%,50% 93.5%,8% 94%,5% 93%,4.6% 89%,5% 48%);
  filter:sepia(.22) brightness(.96)
 }
-#scene.journal .leaf {
- margin:19% 7% 20% 20%;padding:0;background:none;border:0;box-shadow:none;
- font-size:clamp(15px,2.25cqw,24px);line-height:max(22px,3.63cqw);color:#33241d
+body[data-kind=atlas]:after{display:none}
+body[data-kind=atlas] #scene.journal{transform:none}
+#scene.journal .leaf{
+ min-width:0;margin:20% 5% 18% 17%;padding:0 2%;
+ background:none;border:0;box-shadow:none;color:#191611;
+ font-size:clamp(18px,2.45cqw,25px);line-height:1.5;
+ scrollbar-color:#806d55 transparent;overflow-wrap:anywhere
 }
-#scene.journal #right{margin:19% 19% 20% 6%}
+#scene.journal #right{margin:20% 17% 18% 5%}
 #scene.journal .leaf:after{display:none}
-#scene.journal article{line-height:inherit}
-#scene.journal h2{font-size:1.35em;margin:0 0 .45em;overflow-wrap:anywhere}
-@media(max-aspect-ratio:1/1){
- body[data-kind=atlas] #scene.journal{left:0;width:100vw;top:5svh}
- body[data-kind=atlas] #surround .tea{top:9%;right:9%;width:min(23vw,18svh)}
+#scene.journal .leaf:has(article,form,nav button){background-color:rgba(255,253,246,.74)}
+#scene.journal :is(article,h2,button,small,input,textarea){
+ text-shadow:none;letter-spacing:normal;text-transform:none;color:inherit
+}
+#scene.journal article{line-height:1.55;margin:.55em 0 1em}
+#scene.journal h2{font-size:1.34em;line-height:1.15;margin:0 0 .35em;overflow-wrap:anywhere}
+#scene.journal small{display:block;font-size:.82em;line-height:1.4;color:#564537}
+#scene.journal button{font-size:1em;line-height:1.28;text-align:left}
+#scene.journal nav button{padding:.45em 0}
+#scene.journal button:is(:hover,:focus-visible,[aria-current=true]){color:#732515;text-decoration:underline!important;text-underline-offset:.15em}
+#scene.journal :is(textarea,input){font:inherit;color:#15120f;background:#fffdf6e0;border:1px solid #8b7760;box-sizing:border-box}
+#scene.journal #right>button:first-child:has(+h2){display:none}
+@media(max-height:540px), (max-width:760px){
+ body[data-kind=atlas] main{min-height:0;height:calc(100dvh - 46px)}
+ body[data-kind=atlas] #scene.journal{width:min(82vw,123dvh);left:-8vw;height:auto}
+ body[data-kind=atlas] #surround .tea{right:2%;width:16vw}
+ #scene.journal .leaf,#scene.journal #right{font-size:17px;line-height:1.4}
+ #scene.journal h2{font-size:1.2em}
+ #scene.journal textarea{height:25dvh}
 }
 @media(max-width:640px){
- body[data-kind=atlas] #scene.journal{width:min(94vw,59svh);aspect-ratio:273/408;grid-template-columns:100%;top:6svh}
- #scene.journal:before{background-size:224% 112%;background-position:8% center;clip-path:inset(1% 0 1% 1% round 3%)}
- #scene.journal:has(.reading):before{background-position:92% center}
- #scene.journal .leaf,#scene.journal #right{margin:12% 9%;line-height:1.55}
- #scene.journal:not(:has(.reading)) #right{display:none}
- #scene.journal textarea{height:19svh}
+ body[data-kind=atlas] #scene.journal{grid-template-columns:50.8% 49.2%!important}
+ #scene.journal .leaf.reading:first-child{display:block}
 }
