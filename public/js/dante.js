@@ -69,7 +69,39 @@
  cat.onclick=e=>{if(!e.detail){const r=cat.getBoundingClientRect();pet(r.left+r.width*.64,r.top+r.height*.4)}};
  try{
   const img=box.querySelector('img');
-  img.src=(await roomAdmin.read('desktop')).desktop.photos.pic1797591061393.src;
+  const room=(await roomAdmin.read('desktop')).desktop;
+  img.src=room.photos.pic1797591061393.src;
+  // Project the room's upper shelf into the same crop as the bookcase.
+  const [sx,sy,sw,sh]=room.coords[9];
+  function position(node,[x,y,w,h,z]){
+   node.style.cssText='position:absolute;max-height:none;object-fit:fill;pointer-events:none;filter:url(#roomTones) drop-shadow(2px 3px 1px #19080780)';
+   Object.assign(node.style,{left:(x-sx)*100/sw+'%',top:((y-sy)*67400/sh/137-364.6)+'%',width:w*100/sw+'%',height:h*67400/sh/137+'%',zIndex:String(z)});
+   img.before(node)
+  }
+  const plant=room.photos.pic1797681103357;
+  if(plant){
+   const leaf=new Image();leaf.alt='';leaf.src=plant.src;position(leaf,plant.rect)
+  }
+  if(!room.removed?.includes('9')){
+   const screen=document.createElement('canvas'),w=screen.width=660,h=screen.height=558;
+   position(screen,room.coords[6]);
+   const sony=new Image();
+   sony.onload=()=>{
+    const img=sony,ctx=screen.getContext('2d'),mask=new Path2D();
+    function cut(box,shapes=[],unit=300){
+  const [l,t,r,b]=box;
+  if(!shapes.length)mask.rect(0,0,w,h);
+  for(const contour of shapes){
+   contour.forEach(([a,b1],i)=>mask[i?'lineTo':'moveTo']((a-l)*w/(r-l),(b1-t)*h/(b-t)));mask.closePath()
+  }
+  ctx.clip(mask,'evenodd');
+  ctx.drawImage(img,l*img.width/unit,t*img.height/unit,(r-l)*img.width/unit,(b-t)*img.height/unit,0,0,w,h)
+ }
+
+    cut([43,54,258,242],[[[44,63],[51,55],[255,55],[257,63],[255,223],[238,235],[221,241],[81,241],[52,225],[47,220]]]);
+   };
+   sony.src='/images/room/sony-39.avif'
+  }
   await img.decode();cat.disabled=false;
  }catch{hint.textContent=t('dante yüklenemedi','could not load dante')}
 })();
