@@ -151,15 +151,15 @@ modal.addEventListener('close',adaptScreen);
 const layout=portrait?{
  desk:[6,647,528,271,2],case:[40,232,163,349,1],
  1:[335,561,150,131,4],2:[51,9,145,201,1],
- 5:[76,581,89,112,4],6:[233,657,74,33,5],7:[329,222,107,341,6],
+ 5:[76,581,89,112,4],6:[233,657,74,33,5],7:[317,222,131,341,6],
  8:[59,267,105,53,3],10:[85,403,99,52,3],9:[65,514,83,59,3]
 }:{
  desk:[228,280,744,387,2],case:[2,47,219,620,1],
  1:[715,182,190,166,4],2:[515,26,170,235,1],
- 5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1022,247,132,420,6],
+ 5:[331,183,124,157,4],6:[562,292,76,48,5],7:[1007,247,162,420,6],
  8:[26,119,140,72,3],10:[48,358,139,74,3],9:[42,556,110,93,3]
 };
-const localPhotos={"5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-60.webp","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
+const localPhotos={"5":"room/globe-39.avif","6":"room/journal-41.avif","7":"room/easel-83.png","8":"room/books-39.jpg","9":"room/sony-39.avif","10":"room/tivoli-39.avif","case":"room/shelves-41.avif"};
 const photos={
  "5": "https://globestore.com/cdn/shop/files/replogle-compass-rose-12-inch-antique-ocean-raised-relief-desktop-globe-desk-globes-36518-4528439.jpg?crop=center&height=1200&v=1768348628&width=1200",
  "6": "https://www.griersonstudio.com.au/cdn/shop/products/Horween-English-Tan_Inside_Pioneer-Journal_Frame-of-Mind_06823e3a-3629-4240-95b8-9dbe62ea4bb5.jpg?v=1611649565&width=1946",
@@ -228,7 +228,7 @@ async function mount(parent,src){
   ctx.clip(mask);ctx.drawImage(img,35*img.width/300,3*img.height/300,231*img.width/300,294*img.height/300,0,0,w,h)
  }else if(id==='6')cut([35,3,264,296],[[[45,4],[258,5],[263,11],[260,286],[254,295],[45,294],[42,287],[42,9]]].concat(Array.from({length:22},(_,i)=>[[35,13+i*13],[42,13+i*13],[42,15+i*13],[35,15+i*13]])));
  else if(id==='7'){
-  ctx.drawImage(img,255,63,194,618,0,0,w,h);
+  ctx.drawImage(img,154,60,279,725,0,0,w,h);
  }
 
 
@@ -340,8 +340,8 @@ function decodeRoom(s){
    if(w<12||h<12||w>stageW*3||h>stageH*3||x+w<1||y+h<1||x>=stageW||y>=stageH||(a.length===5&&(!Number.isInteger(a[4])||a[4]<0||a[4]>100000)))throw Error()
   }
   ids.forEach((id,i)=>{const a=list[i];if(legacy){a[0]+=72;a[1]+=42}check(a);next[id]=a.length===5?a:[...a,layout[id][4]]});
-  if(!parsed.easelVersion){
-   const p=next[7],w=Math.max(12,Math.round(p[3]*194/618));
+  if(parsed.easelVersion!==2){
+   const p=next[7],w=Math.max(12,Math.round(p[3]*279/725));
    p[0]=limitAxis(p[0]+Math.round((p[2]-w)/2),w,stageW);p[2]=w
   }
   const extra={},pages={};
@@ -363,7 +363,7 @@ const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room')
 let pages={tabanca:t('tabanca','revolver'),...initial?.pages};
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
 let removed=initial?.removed||new Set();
-const encodeRoom=()=>JSON.stringify({portrait,pages,easelVersion:1,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
+const encodeRoom=()=>JSON.stringify({portrait,pages,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
  if(el.dataset.room||el.drawer)el.classList.toggle('roomRemoved',removed.has(el.drawer?'desk':el.dataset.room));
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})
@@ -387,7 +387,7 @@ function lighting(){
   lamp.tabIndex=0;hoverTargets.get(lamp).name=label
  }
  const lights=[];
- for(const [id,cx,cy,radius] of [[pcId,.5,.39,1.65],['1',.55,.38,1.3],['9',.5,.44,1.55],[waxId,.5,.42,1.95],[lampId,.54,.2,1.28],[lampId,.88,.96,1.85]]){
+ for(const [id,cx,cy,radius] of [['pic1797685495227',.474,.35,.84],[pcId,.5,.39,1.65],['1',.55,.38,1.3],['9',.5,.44,1.55],[waxId,.5,.42,1.95],[lampId,.54,.2,1.28],[lampId,.88,.96,1.85]]){
   if(!positions[id]||removed.has(id)||(!extras[id]&&id.startsWith('pic')))continue;
   const [x,y,w,h]=positions[id];
   lights.push('radial-gradient(ellipse '+(radius*w/stageW*20)+'% '+(radius*w/stageH*20)+'% at '+(40+(x+w*cx)*20/stageW)+'% '+(40+(y+h*cy)*20/stageH)+'%,transparent 4%,#0005 33%,#000 100%)')

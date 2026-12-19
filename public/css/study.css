@@ -267,3 +267,12 @@ body.night:not(.editing) section :is(.n1,.n9,[data-room="pic1797593956456"]).lit
 }
 
 section [data-room="pic1797681492784"].lit .photo{transform:none}
+
+section [data-room="pic1797685495227"]{overflow:visible}
+body.night section [data-room="pic1797685495227"] .photo{filter:url(#roomTones) brightness(1.12) drop-shadow(0 0 5px #ffab4666)}
+body.night section [data-room="pic1797685495227"]::after{
+ content:"";position:absolute;pointer-events:none;inset:-30%;z-index:2;
+ background:radial-gradient(ellipse 9% 7% at 48.4% 41%,#fff4aeaa,transparent),
+ radial-gradient(ellipse 30% 24% at 48.4% 41%,#ffab384f,transparent),
+ radial-gradient(ellipse 26% 5% at 48.4% 69%,#ffae414d,transparent);
+ mix-blend-mode:screen}
