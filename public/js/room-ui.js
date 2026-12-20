@@ -1,11 +1,7 @@
 (()=>{
- const style=document.createElement('style');
- style.textContent=`
- html body a#lang#lang{font-family:Molaste,Georgia,serif!important;text-transform:lowercase!important;letter-spacing:0!important;font-size:clamp(16px,2.6vh,22px)!important;font-weight:400!important;text-decoration:none}
- html body :is(a#return,a#back){font:bold clamp(29px,4.7vh,44px)/1 Georgia,serif!important;color:#ffe6bc;text-decoration:none;display:inline-grid;place-items:center;min-width:44px;min-height:44px}
- html.fire,html.fire body,html.fire body *{cursor:none!important}
- html.fire dialog,html.fire dialog *{cursor:auto!important}html.fire :is(input,textarea,[contenteditable=true]){cursor:text!important}
- `;document.head.append(style);
+ const ready=()=>document.documentElement.classList.add('controls-ready');
+ document.addEventListener('DOMContentLoaded',()=>document.fonts.load('20px Molaste').then(ready,ready));
+
  const language=document.querySelector('a#lang');if(language)language.textContent=document.documentElement.lang==='en'?'tr':'en';
  const back=document.querySelector('a#return,a#back');if(back){back.textContent='←';document.addEventListener('DOMContentLoaded',()=>{back.textContent='←'});back.ariaLabel=document.documentElement.lang==='en'?'back':'geri'}
  if(!matchMedia('(any-pointer:fine)').matches||location.pathname.startsWith('/poligon'))return;
@@ -27,7 +23,7 @@
  for(let i=0;i<648;i++){
  let p=4*i;if(!pixels[p+3])continue;
  const u=i%24,v=Math.floor(i/24);
- const arrow=(u>=7&&u<=19&&v>=5&&v>=u-2&&v<=22&&u+v<=31)||(u>=12&&u<=16&&v>=17&&v<=24);
+ const arrow=(u>=7&&u<=19&&v>=5&&v>=u-2&&v<=22&&(v<=17||u+v<=31))||(u>=12&&u<=16&&v>=17&&v<=24);
  if(!arrow&&pixels[p+2]>95)continue;
  let x=i%24,y=Math.floor(i/24),hot=pixels[p]>115&&pixels[p+2]<90;
  let delta=hot&&y<14?Math.round(Math.sin(x*.74+n*.86)*Math.max(0,1.55-y*.115)):0;

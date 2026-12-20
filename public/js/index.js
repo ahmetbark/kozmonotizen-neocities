@@ -343,7 +343,8 @@ function decodeRoom(s){
   for(const [id,o] of Object.entries(parsed.photos||{})){
    if(!/^pic[0-9]+$/.test(id)||!/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(o.src)||(!destinations.some(d=>d[0]===o.link)&&!pagePattern.test(o.link)))return;
    check(o.rect);next[id]=o.rect.length===5?o.rect:[...o.rect,10];extra[id]={src:o.src,link:o.link}
-  }if(!parsed.shelf120&&extra.pic1797583008020&&!extra.pic1797800000120){
+  }if(!parsed.journalLink127&&extra.pic1797807560301&&!extra.pic1797807560301.link)extra.pic1797807560301.link='/doga.html';
+ if(!parsed.shelf120&&extra.pic1797583008020&&!extra.pic1797800000120){
    extra.pic1797800000120={...extra.pic1797583008020,link:''};
    next.pic1797800000120=[1080,74,260,250,51]
   }return {pos:next,extra,pages,removed:new Set(Array.isArray(parsed.removed)?parsed.removed.filter(id=>ids.includes(id)):[])}
@@ -360,7 +361,7 @@ const initial=decodeRoom(new URLSearchParams(location.hash.slice(1)).get('room')
 let pages={tabanca:t('tabanca','revolver'),...initial?.pages};
 let positions=initial?.pos||copy(layout),extras=initial?.extra||{};
 let removed=initial?.removed||new Set();
-const encodeRoom=()=>JSON.stringify({portrait:false,pages,shelf120:true,booksVersion:1,journalVersion:1,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
+const encodeRoom=()=>JSON.stringify({portrait:false,pages,shelf120:true,journalLink127:true,booksVersion:1,journalVersion:1,easelVersion:2,removed:[...removed],coords:ids.map(id=>positions[id].slice(0,5)),photos:Object.fromEntries(Object.entries(extras).map(([id,o])=>[id,{...o,rect:positions[id].slice(0,5)}]))});
 function place(el,[x,y,w,h,z]){
  if(el.dataset.room||el.drawer)el.classList.toggle('roomRemoved',removed.has(el.drawer?'desk':el.dataset.room));
  Object.assign(el.style,{left:x*100/stageW+'%',top:y*100/stageH+'%',width:w*100/stageW+'%',height:h*100/stageH+'%',zIndex:z})

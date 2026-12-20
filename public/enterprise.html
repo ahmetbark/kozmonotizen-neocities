@@ -1,11 +1,11 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/folios.css?v=123"><script defer src="/js/room-ui.js?v=126"></script><link rel="author" title="Enterprise NCC-1701-D by morenostefanuto" href="https://sketchfab.com/3d-models/enterprise-ncc-1701-d-6f05e0d3448146a6a65ff2cf6c28040e"><title>USS Enterprise NCC-1701-D</title><link rel="stylesheet" href="/css/room-font.css?v=126"><link rel="preload" as="image" href="https://upload.wikimedia.org/wikipedia/commons/0/0e/Solarsystemscope_texture_2k_stars_milky_way.jpg"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/" title="Solar System Scope 2K Stars Milky Way, CC BY 4.0"><style>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/folios.css?v=123"><link rel="stylesheet" href="/css/controls.css?v=127"><script defer src="/js/room-ui.js?v=127"></script><link rel="author" title="Enterprise NCC-1701-D by morenostefanuto" href="https://sketchfab.com/3d-models/enterprise-ncc-1701-d-6f05e0d3448146a6a65ff2cf6c28040e"><title>USS Enterprise NCC-1701-D</title><link rel="stylesheet" href="/css/room-font.css?v=126"><link rel="preload" as="image" href="https://upload.wikimedia.org/wikipedia/commons/0/0e/Solarsystemscope_texture_2k_stars_milky_way.jpg"><link rel="license" href="https://creativecommons.org/licenses/by/4.0/" title="Solar System Scope 2K Stars Milky Way, CC BY 4.0"><style>
 body{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,36vw,625px);background:black;color:#f7b85b;font:700 clamp(14px,1.5vw,26px)/1 'Arial Narrow',Arial,sans-serif;--gold:#ffb440;--rose:#bc8f9e;--lilac:#aaabdf;--line:clamp(6px,.95vh,14px);--rail:clamp(42px,5vw,88px);--sp:clamp(3px,.42vw,8px)}
 main{position:relative;min-height:0;overflow:hidden;background:black}
-main>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72)}
+main>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.58)}
 model-viewer,iframe{position:relative;width:100%;height:100%;border:none;--progress-bar-color:#ffc650}
 #lang{right:calc(clamp(315px,36vw,625px) + 2vw)}
 #lcars{margin:3vh 1.4vw 3vh 0;min-height:0;display:grid;grid-template-rows:auto 1fr;gap:var(--sp);text-transform:uppercase}
-#lcars :is(header,button,.meter,.station){font-family:Impact,'Arial Narrow',Arial,sans-serif;font-stretch:condensed;font-weight:700;letter-spacing:-.045em;text-transform:uppercase}
+#lcars :is(header,button,.meter,.station){font-family:Impact,'Arial Narrow',Arial,sans-serif;font-stretch:condensed;font-weight:400;letter-spacing:.015em;text-transform:uppercase}
 header,.station,.edges,.meter{display:flex;align-items:center;gap:var(--sp)}
 header{white-space:nowrap;color:var(--gold);font-size:clamp(18px,2.1vw,36px)}
 header:before,header:after{content:'';height:.89em;background:var(--rose);flex:1;border-radius:2em 0 0 2em}
@@ -14,9 +14,9 @@ header:after{flex:.18;background:var(--gold);border-radius:0 2em 2em 0}
 .bridge:after,#folio:before{content:'';position:absolute;left:calc(-1 * var(--rail));width:var(--rail);height:23%;top:23%;background:var(--lilac);border-block:var(--sp) solid black}
 .bridge:before{content:'';position:absolute;left:calc(-1 * var(--rail));width:var(--rail);height:16%;top:54%;background:var(--rose);border-block:var(--sp) solid black}
 nav{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:var(--sp)}
-nav button,#folio .edges button{display:flex;align-items:end;justify-content:end;color:#090708;background:var(--gold);font-size:clamp(12px,1.15vw,20px);height:5.1vh;border:0;cursor:pointer;padding:0 .7vw .6vh}
-nav button:nth-child(3n+1),#prev{border-radius:4em 0 0 4em}
-nav button:nth-child(3n),#next{border-radius:0 4em 4em 0}
+nav button,#folio .edges button{display:flex;align-items:end;justify-content:end;color:#090708;background:var(--gold);font-size:clamp(13px,1.35vw,24px);height:5.1vh;border:0;cursor:pointer;padding:0 .7vw .6vh}
+nav button:nth-child(3n),nav button:first-child,#prev{border-radius:4em 0 0 4em}
+nav button:nth-child(3n+2),#next{border-radius:0 4em 4em 0}
 nav button:nth-child(2n),#folio .edges button:nth-child(2){background:var(--rose)}
 nav button:nth-child(3n+1){background:var(--lilac)}
 nav button:first-child{grid-column:span 2}
