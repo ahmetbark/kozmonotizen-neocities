@@ -1,7 +1,7 @@
 (()=>{
 const $=q=>document.querySelector(q),kind=document.body.dataset.kind,scene=$('#scene'),screen=$('.screen'),under=$('#under');
 const names={projeler:t('projeler','projects'),atlas:t('bilgisel','journal'),oda:t('harita','map')};
-document.title=($('h1').textContent=names[kind]||kind)+' · ahmet';
+document.title=($('h1').textContent=names[kind]||kind)+' — ahmet';
 $('#return').textContent=t('← odaya dön','← back to the study');
 $('#return').href='/?v=close84&lang='+document.documentElement.lang;
 try{document.body.classList.toggle('dark',localStorage.getItem('study-night')==='on')}catch{}
@@ -24,6 +24,7 @@ function pageTurn(n){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&n.animate)n.animate([{opacity:.3,transform:'perspective(1100px) rotateY(-13deg)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})
 }
 const safe=(url,domains)=>{try{const u=new URL(url);return u.protocol==='https:'&&domains.some(d=>u.hostname===d||u.hostname.endsWith('.'+d))?u.href:''}catch{return ''}};
+const waits=[],track=i=>{waits.push(i.decode().catch(()=>{}));return i};
 function object(url,crop,mask){
  const c=make('canvas');c.className='object';c.setAttribute('aria-hidden','true');scene.prepend(c);
  const img=new Image();
@@ -33,7 +34,7 @@ function object(url,crop,mask){
   const ctx=c.getContext('2d');ctx.scale(k,k);ctx.translate(-x,-y);
   if(mask){ctx.clip(new Path2D(mask),'evenodd')}
   ctx.drawImage(img,0,0,unit,img.naturalHeight/k);scene.style.visibility="visible"
- };img.src=url;return c
+ };img.src=url;track(img);return c
 }
 const shelf=['letterboxd','spotify','goodreads'].includes(kind),room=$('#surround');
 document.body.classList.add(shelf?'case-view':'desk-view');
@@ -67,13 +68,14 @@ source.onload=()=>{
  back.classList.add('ready')
 };
 source.src=shelf?'/images/room/shelves-41.avif':'https://a.1stdibscdn.com/traditional-vintage-hekman-oak-tooled-leather-top-executive-office-desk-60-for-sale/f_53432/f_283283121650520827559/f_28328312_1650520829694_bg_processed.jpg';
+track(source);
 }
 const props={letterboxd:['1797681103357'],spotify:[null,'1797695579514'],goodreads:['1797685495227'],atlas:[],oda:['1797681492784','1797588924289'],projeler:['1797681492784','1797588924289']};
-roomAdmin.read('desktop').then(({desktop})=>{
+const propsReady=(props[kind].length?window.roomPhotos():Promise.resolve({photos:{}})).then(desktop=>{
  const photos=desktop.photos;
  props[kind].forEach((id,i)=>{
   if(!id)return;const src=photos['pic'+id]?.src;if(!src)return;
-  const im=new Image();im.src=src;im.alt='';im.className=i?'propB':'propA';$('#surround').append(im);window.dispatchEvent(new Event('scene-items'))
+  const im=new Image();im.src=src;track(im);im.alt='';im.className=i?'propB':'propA';$('#surround').append(im);window.dispatchEvent(new Event('scene-items'))
  });
  if(kind==='projeler'&&photos.pic1797593956456){
   object(photos.pic1797593956456.src,[34,154,675,633,750])
@@ -82,7 +84,7 @@ roomAdmin.read('desktop').then(({desktop})=>{
 if(kind==='projeler'){
  scene.style.visibility='hidden';
  const app=link('wanderrealm ↗','https://wanderrealm.vercel.app/');
- const icon=new Image();icon.src='/images/wanderrealm.webp';icon.alt='';app.prepend(icon);
+ const icon=new Image();icon.src='/images/wanderrealm.webp';icon.alt='';track(icon);app.prepend(icon);
  screen.append(app,make('span','> _'));screen.lastChild.className='cursor'
 }
 if(kind==='letterboxd')object('/images/room/sony-39.avif',[64,81,323,282,450],'M64 94L76 81H378L387 94L383 336L351 359Q223 370 104 358L69 336Z');
@@ -91,10 +93,11 @@ const profiles={"goodreads":"https://www.goodreads.com/user/show/171101400-kozmo
 if(profiles[kind]){
  const holder=make('div');holder.className='profile-window';
  const a=link('',profiles[kind]),img=new Image();
- img.alt=kind+' ↗';img.src='/images/room/'+kind+'-public.jpg?v=91';a.title=t('profili aç','open profile');a.append(img);holder.append(a);
+ img.alt=kind+' ↗';img.src='/images/room/'+kind+'-public.jpg?v=91';a.title=t('profili aç','open profile');track(img);a.append(img);holder.append(a);
  if(kind==='goodreads')scene.replaceChildren(holder);else screen.replaceChildren(holder);
 }
 if(kind==='atlas')blog();
+window.sceneAssets=propsReady.then(()=>Promise.allSettled(waits));
 function blog(){
  const left=$('#left'),right=$('#right'),key='media-blog';
  let posts=[],ready=false,current=null,editing=false;

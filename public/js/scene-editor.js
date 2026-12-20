@@ -96,5 +96,5 @@
  document.addEventListener('load',e=>{if(e.target.tagName==='IMG')draw()},true);
  window.addEventListener('close-layout',close);
  window.addEventListener('room-admin-change',()=>{if(!roomAdmin.active)close()});
- mq.addEventListener('change',()=>{close();read()});read()
+ mq.addEventListener('change',()=>{close();read()});Promise.allSettled([read(),window.sceneAssets]).then(()=>requestAnimationFrame(()=>{draw();document.documentElement.classList.remove('waitScene');document.querySelector('#dante')?.style.removeProperty('opacity')}))
 })();

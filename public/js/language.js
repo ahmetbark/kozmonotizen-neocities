@@ -4,7 +4,7 @@ try{if(!lang)en=localStorage.getItem('language')==='en';localStorage.setItem('la
 const t=(tr,eng)=>en?eng:tr;
 document.documentElement.lang=t('tr','en');
 const change=document.getElementById('lang');
-change.textContent=t('eng','tr');
+change.textContent=t('en','tr');
 change.setAttribute('aria-label',t('switch to English','türkçeye geç'));
 change.href='?v=nav81&lang='+t('en','tr');
 // Returning to the study or switching gallery/language should not add a history step.
@@ -87,7 +87,7 @@ return {save,read:section=>rpc('read',{section}),get active(){return !!html},get
  const letters={ç:'c',Ç:'C',ğ:'g',Ğ:'G',ı:'i',İ:'I',ö:'o',Ö:'O',ş:'s',Ş:'S',ü:'u',Ü:'U'};
  function display(node){
   if(!node.parentElement||node.parentElement.closest('script,style,textarea,[contenteditable],code,pre'))return;
-  const value=node.data.replace(/[çÇğĞıİöÖşŞüÜ]/g,c=>letters[c]);
+  const value=node.data.replace(/\s*[·•]\s*/g,'  ').replace(/[çÇğĞıİöÖşŞüÜ]/g,c=>letters[c]);
   if(value!==node.data)node.data=value;
  }
  function scan(root){
@@ -103,3 +103,11 @@ return {save,read:section=>rpc('read',{section}),get active(){return !!html},get
   }
  }).observe(document.body,{childList:true,subtree:true,characterData:true})
 })();
+
+window.roomPhotos=async()=>{
+ try{
+ const data=JSON.parse(localStorage.getItem('ahmet-room-43-published'));
+ if(data?.photos&&Object.keys(data.photos).length)return data
+ }catch{}
+ return (await roomAdmin.read('desktop')).desktop
+};

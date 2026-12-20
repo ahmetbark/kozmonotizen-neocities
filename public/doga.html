@@ -1,42 +1,16 @@
-<!doctype html><html lang="tr" class="archive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>doğa günlüğü · ahmet</title>
-<link rel="stylesheet" href="/css/wall.css?v=119"><style>
-*{box-sizing:border-box}body{margin:0;background:#411119;color:#322719;font:19px/1.5 Georgia,serif;isolation:isolate}body::before{content:'';position:fixed;inset:0;z-index:-1}main{width:min(88vw,800px);margin:auto;min-height:100dvh;background:#ede3c9;padding:3vh 5vw 8vh;box-shadow:0 0 40px #110503aa}nav{display:flex;justify-content:space-between}a,button{color:#38432b;text-decoration:none;font:inherit;cursor:pointer}button{background:none;border:0;padding:6px 12px;text-decoration:underline}h1,h2{font-weight:400;font-style:italic;line-height:1.14;color:#354029}h1{font-size:clamp(34px,5vw,56px)}h2{margin:.3em 0}article,form{border-top:1px solid #8e8162;padding:24px 0;overflow-wrap:anywhere}p{white-space:pre-wrap}small{color:#70573d}input,textarea{display:block;width:100%;background:#ffffff40;border:1px solid #98866b;padding:8px;font:inherit;margin-bottom:12px}img{display:block;max-height:64vh;max-width:100%;margin:16px auto}
-</style><main><nav><a id="back" href="/">←</a><a id="lang"></a></nav><h1></h1><button hidden id="add"></button><form hidden><label>tarih / date<input type="date" required></label><label>yer / place<input maxlength="120"></label><label>gözlem / subject<input maxlength="180" required></label><label>not / notes<textarea rows="6" required></textarea></label><label>fotoğraf / photo<input type="file" accept="image/jpeg,image/png,image/webp"></label><button>kaydet / save</button><button type="button">×</button></form><output></output><div id="notes"></div></main>
-<script src="/js/language.js?v=93"></script><script>
-(()=>{
-const q=s=>document.querySelector(s),form=q('form'),[date,place,title,body,file]=form.elements,add=q('#add'),out=q('output'),key='media-doga-defteri';
-let list=[],active=null,ready=false;
-q('h1').textContent=t('doğa günlüğü','field journal');add.textContent=t('+ gözlem ekle','+ observation');
-function edit(row){
- active=row;form.reset();form.hidden=false;date.value=row?.date||new Date().toLocaleDateString('sv-SE');place.value=row?.place||'';title.value=row?.title||'';body.value=row?.body||'';title.focus()
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/folios.css?v=123"><script defer src="/js/room-ui.js?v=123"></script><title>doğa günlüğü</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+body{background:linear-gradient(#280f0166,#13060299),url(/images/room/parquet.jpg) center/cover;display:grid;place-items:center;color:#382710}
+#folio{position:relative;isolation:isolate;width:min(88vw,128dvh);aspect-ratio:612/456;perspective:1200px;filter:drop-shadow(6px 12px 9px #120804bc);font:min(2.38vw,3.46dvh)/1.31 'Patrick Hand','Segoe Print',cursive}
+#folio:before{content:'';position:absolute;inset:0;z-index:-1;
+ background:url(/images/room/lined.jpg) center/100% 100%;
+ clip-path:polygon(4.3% 9%,5% 7%,7% 6.6%,45% 6.7%,46% 8.3%,54% 8.3%,55% 6.6%,93% 6.1%,95% 6.5%,96% 9%,95.5% 73%,96% 91%,94% 93%,53% 94%,50% 93.5%,8% 94%,5% 93%,4.6% 89%,5% 48%);
+ background-color:#ffe5b7;background-blend-mode:multiply;filter:contrast(.96)
 }
-add.onclick=()=>edit(null);form.querySelector('[type=button]').onclick=()=>form.hidden=true;
-function render(){
- add.hidden=!ready||!roomAdmin.active;if(add.hidden)form.hidden=true;
- const notes=q('#notes');notes.replaceChildren();
- if(!list.length&&ready)notes.textContent=t('henüz gözlem yok','no observations yet');
- for(const row of list){
- const a=document.createElement('article');notes.append(a);
- function line(tag,text){const el=document.createElement(tag);el.textContent=text;a.append(el);return el}
- line('small',[row.date,row.place].filter(Boolean).join(' · '));line('h2',row.title);
- if(row.photo){const img=line('img','');img.alt=row.title;roomAdmin.read(row.photo).then(r=>{if(r[row.photo]?.data)img.src=r[row.photo].data}).catch(()=>img.remove())}
- line('p',row.body);if(roomAdmin.active)line('button',t('düzenle','edit')).onclick=()=>edit(row)
- }
-}
-form.onsubmit=async e=>{
- e.preventDefault();if(!roomAdmin.active||!ready)return;
- const save=form.querySelector('button');save.disabled=true;
- try{
- const row={date:date.value,place:place.value,title:title.value,body:body.value,photo:active?.photo||''},changes={},f=file.files[0];
- if(f){
- if(f.size>8000000||!/^image\/(jpeg|png|webp)$/.test(f.type))throw Error('jpg / png / webp · 8 mb');
- const data=await new Promise((res,rej)=>{const reader=new FileReader();reader.onload=()=>res(reader.result);reader.onerror=rej;reader.readAsDataURL(f)});
- row.photo='media-'+crypto.randomUUID();changes[row.photo]={data}
- }
- const rows=[row,...list.filter(r=>r!==active)].sort((a,b)=>b.date.localeCompare(a.date));changes[key]={rows};await roomAdmin.save(changes);list=rows;form.hidden=true;out.textContent='';render()
- }catch(err){out.textContent=err.message||'error'}finally{save.disabled=false}
-};
-window.addEventListener('room-admin-change',render);
-roomAdmin.read(key).then(r=>{list=r[key]?.rows||[];ready=true;render()}).catch(()=>out.textContent=t('günlük yüklenemedi','journal unavailable'))
-})();
-</script></html>
+#pages article,.turn{padding:21% 11% 1%;margin-bottom:14%;scrollbar-width:none}
+#pages h2,.turn h2{font:inherit;color:#603315;margin:0}#pages article>div{font-size:.81em;color:#604d36}
+#pages img,.turn img{max-height:28dvh;transform:rotate(-2deg);border:5px solid ivory;box-shadow:1px 2px 4px #37230d77}
+#pages article+article img{transform:rotate(2deg)}
+.turn{position:absolute;top:0;width:50%;height:90%;background:url(/images/room/lined.jpg) center/200% 111% #ffe5b7;background-blend-mode:multiply;clip-path:inset(10% 7% 0);pointer-events:none;backface-visibility:hidden}
+.edges{position:absolute;bottom:8%;left:9%;right:9%;display:flex;justify-content:space-between;align-items:center;font-size:.73em}
+</style><a id="back" href="/">←</a><a id="lang"></a><main id="folio"><div id="pages"></div><div class="edges"><button id="prev" aria-label="previous">◀</button><button hidden id="add"></button><button id="next" aria-label="next">▶</button></div></main><output id="status"></output><dialog id="viewer"><img alt=""></dialog><script src="/js/language.js?v=123"></script><script defer src="/js/landscape.js?v=100"></script><script src="/js/folios.js?v=123"></script></html>

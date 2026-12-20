@@ -71,7 +71,7 @@ function reset(){
  attempts=[];sent=false;$('#top').hidden=false;
  ammo=capacity;until=0;score=hits=shots=streak=start=0;ended=false;last=-1000;fx=[];
  targets=[0,1,2].map(n=>spawn(n,0));$('section').hidden=true;
- $('#hint').textContent=t('hedefleri vur · R veya mermi sayaciyla doldur','shoot targets · R or tap ammo to reload')
+
 }
 function pixel(text){
  const row=document.createElement('span');row.className='pixel';row.ariaLabel=text;
@@ -130,7 +130,7 @@ canvas.onpointerdown=e=>{
  const now=performance.now();
  if(e.button!==0||ended||until||!ammo||yBlocked(e)||now-last<280||start&&now-start>=30000)return;
  const y=pointer(e);
- if(!start){start=now;$('#hint').textContent=''}
+ if(!start){start=now}
  $("#top").hidden=true;shots++;ammo--;last=now;
  if(!muted){const a=sounds[index++%sounds.length];a.volume=.32;a.currentTime=0;a.play().catch(()=>{})}
  const obj=targets.find(o=>o.origin<=now&&Math.hypot(aim-o.x,y-o.y)<=o.size*.55);
@@ -145,7 +145,7 @@ function frame(now){
  requestAnimationFrame(frame);if(ended)return;
  const elapsed=start?(now-start)/1000:0;
  if(until&&now>=until){until=0;ammo=capacity;clickSound(closeSound)}
- $('#hint').textContent=until?t('dolduruluyor','reloading'):start?'':$('#hint').textContent;
+
  if(elapsed>=30){finish();return}
  g.drawImage(bg,0,0);
  for(const o of targets){

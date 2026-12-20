@@ -3,10 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://ipzgpquyifsrixzduvii.supabase.co" crossorigin>
-<title>ahmet</title><style>
+<title>ahmet</title><script defer src="/js/room-ui.js?v=123"></script><style>
 html body section button.added time.pcTime{position:absolute;pointer-events:none;top:39%;left:50%;transform:translate(-50%,-50%);font:700 10cqw/1 "Lucida Console",monospace!important;letter-spacing:-.035em;white-space:nowrap;color:#9affd0;text-shadow:0 0 3cqw #18ffac,0 0 1cqw #2fd79f;z-index:4}
 html body.night section button.added time.pcTime{color:#052a46;text-shadow:0 0 2cqw #88faff}
-section [data-room="pic1797593956456"].lit .photo{transform:none}
+body:not(.editing) section [data-room="pic1797593956456"] :is(.photo,.pcTime){transition:translate .15s ease-out!important}
+body:not(.editing) section [data-room="pic1797593956456"].lit :is(.photo,.pcTime){translate:0 -0.65vw!important}
+body:not(.editing) section [data-room="pic1797593956456"].lit .photo{transform:none!important}
+body:not(.editing) section [data-room="pic1797593956456"].lit .pcTime{opacity:0}
 </style><link rel="stylesheet" href="/css/wall.css?v=119">
 <link rel="stylesheet" href="/css/typography.css?v=molaste97">
 <link rel="stylesheet" href="/css/study.css?v=room96">
@@ -18,6 +21,6 @@ section [data-room="pic1797593956456"].lit .photo{transform:none}
 
 </main><div id="finger" aria-hidden="true"><span></span></div>
 <dialog><form method="dialog"><button>×</button></form><article></article></dialog>
-<script src="/js/language.js?v=93"></script>
+<script src="/js/language.js?v=123"></script>
 <script defer src="/js/landscape.js?v=100"></script>
-<script src="/js/forward.js?v=104"></script><script src="/js/record.js?v=108"></script><script src="/js/index.js?v=study120"></script></html>
+<script src="/js/forward.js?v=104"></script><script src="/js/record.js?v=108"></script><script src="/js/index.js?v=123"></script></html>

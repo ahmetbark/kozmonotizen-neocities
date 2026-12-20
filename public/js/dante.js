@@ -2,7 +2,7 @@
 (async()=>{
  const box=document.getElementById('dante');
  box.style.cssText='position:fixed;left:50%;top:calc(48dvh + min(22vw,22dvh));transform:translate(-50%,-50%);width:min(88vw,88dvh);margin:0;text-align:center;color:#f4dbba';
- box.innerHTML=`<div style="position:relative;aspect-ratio:238/137;isolation:isolate">
+ box.style.opacity=0;setTimeout(()=>box.style.removeProperty('opacity'),4500);box.innerHTML=`<div style="position:relative;aspect-ratio:238/137;isolation:isolate">
  <div style="position:absolute;inset:0;pointer-events:none;filter:drop-shadow(4px 6px 5px #19080788)">
  <canvas width="1190" height="3370" style="position:absolute;left:0;top:-364.6%;clip-path:inset(0 1% .32% 3.35%);width:100%;height:auto;max-height:none;filter:url(#roomTones)"></canvas>
  <img alt="dante" draggable="false" style="position:absolute;left:3.78%;top:-57%;width:92.44%;height:120.44%;max-height:none;filter:url(#roomTones) saturate(.32) brightness(1.58) contrast(.94) sepia(.32) hue-rotate(11deg) drop-shadow(0 2px 1px #270e05ad) drop-shadow(2px 5px 4px #19070466)">
@@ -101,7 +101,7 @@
  cat.onclick=e=>{if(!e.detail){const r=cat.getBoundingClientRect();pet(r.left+r.width*.64,r.top+r.height*.4)}};
  try{
   const img=box.querySelector('img');
-  const room=(await roomAdmin.read('desktop')).desktop;
+  const room=await window.roomPhotos();
   img.src=room.photos.pic1797591061393.src;
   // Project the room's upper shelf into the same crop as the bookcase.
   const [sx,sy,sw,sh]=room.coords[9];
@@ -134,9 +134,9 @@
    };
    sony.src='/images/room/sony-39.avif'
   }
-  await img.decode();cat.disabled=false;
+  await img.decode();await Promise.allSettled([shelf,...box.querySelectorAll("img")].map(i=>i.decode()));cat.disabled=false;
   document.body.dataset.kind='dante';
   const style=document.createElement('link');style.rel='stylesheet';style.href='/css/scene-editor.css?v=90';document.head.append(style);
-  const editor=document.createElement('script');editor.src='/js/scene-editor.js?v=90';document.body.append(editor);
- }catch{hint.textContent=t('dante yüklenemedi','could not load dante')}
+  const editor=document.createElement('script');editor.src='/js/scene-editor.js?v=123';document.body.append(editor);
+ }catch{box.style.removeProperty('opacity');hint.textContent=t('dante yüklenemedi','could not load dante')}
 })();
