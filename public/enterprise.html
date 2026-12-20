@@ -1,0 +1,34 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USS Enterprise · NCC-1701-D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030305;color:#ffbc76;display:grid;grid-template-columns:1fr clamp(228px,28vw,420px);height:100dvh;font:bold clamp(12px,1.25vw,19px)/1.1 'Arial Narrow',Arial,sans-serif;text-transform:uppercase;overflow:hidden}
+main{position:relative;background:radial-gradient(ellipse,#111522,black 73%)}model-viewer,iframe{width:100%;height:100%;border:0;--progress-bar-color:#f9b36b}
+a{color:inherit;text-decoration:none}main>a{position:absolute;left:3vw;top:3vh;font-size:2em}small{position:absolute;bottom:3vh;left:3vw;color:#baa8c8;font:12px monospace;text-transform:none}
+aside{margin:3vh 2vw 3vh 0;display:flex;flex-direction:column;gap:5px;min-height:0;overflow:auto}
+header,footer{background:#faad62;color:black;text-align:right;padding:1.6vh 1vw;border-radius:0 3em 3em 0}
+header{font-size:1.4em}article{flex:1;border-right:3vw solid #ba94cc;border-top:1.2vh solid #ba94cc;border-top-right-radius:3vw;padding:2vh 1vw 2vh 0}h1{font-size:2.25em;letter-spacing:-.06em;margin:0 0 1vh}p{font:normal .88em monospace;color:#c5baf9;margin:1vh 0}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}button{font:inherit;text-transform:inherit;text-align:right;cursor:pointer;padding:1.6vh 1vw;color:black;background:#999de5;border:0;border-radius:2em 0 0 2em}button:nth-child(even){background:#ef9585;border-radius:0 2em 2em 0}button:hover,button[aria-pressed=true]{background:#ffcf83}footer{background:#e78a71}output{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+@media(max-height:500px){h1{font-size:1.6em}header{font-size:1em}body{font-size:11px}}
+</style><main><model-viewer camera-controls auto-rotate rotation-per-second="12deg" camera-orbit="32deg 63deg auto" exposure="1.25" interaction-prompt="none" alt="Enterprise NCC-1701-D"></model-viewer><a href="/" aria-label="oda">←</a><output>loading</output><small><a href="https://sketchfab.com/3d-models/enterprise-ncc-1701-d-6f05e0d3448146a6a65ff2cf6c28040e" target="_blank" rel="noopener">model · morenostefanuto ↗</a></small></main>
+<aside><header>LCARS &nbsp; 01–47</header><article><p>Starfleet / Galaxy class</p><h1>USS<br>Enterprise</h1>NCC-1701-D<p>United Federation<br>of Planets</p></article><nav></nav><footer>Star Trek · The Next Generation</footer></aside>
+<script type="module">
+const ship=document.querySelector('model-viewer'),msg=document.querySelector('output'),nav=document.querySelector('nav'),en=new URLSearchParams(location.search).get('lang')==='en',t=(a,b)=>en?b:a;
+msg.textContent=t('yükleniyor','loading');
+function fallback(){
+ if(!ship.isConnected)return;
+ const f=document.createElement('iframe');f.src='https://sketchfab.com/models/6f05e0d3448146a6a65ff2cf6c28040e/embed?autostart=1';f.allowFullscreen=true;ship.replaceWith(f);msg.hidden=true;nav.hidden=true;nav.style.display='none'
+}
+ship.addEventListener('error',fallback);
+ship.addEventListener('load',()=>msg.hidden=true);
+try{
+ const [_,chunks]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js'),Promise.all(Array.from({length:10},async(_,i)=>{
+ const r=await fetch('/js/ncc-'+i+'.js');if(!r.ok)throw Error();return Uint8Array.from(atob((await r.text()).trim().slice(2,-2)),c=>c.charCodeAt(0))
+ }))]);
+ const blob=new Blob(chunks,{type:'model/gltf-binary'});if(blob.size!==4398196)throw Error();ship.src=URL.createObjectURL(blob);
+ function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn(b);nav.append(b);return b}
+ function view(angle){ship.autoRotate=false;spin.ariaPressed='false';ship.resetTurntableRotation();ship.cameraOrbit=angle+' auto';ship.cameraTarget='auto auto auto';ship.fieldOfView='auto'}
+ const spin=button(t('döndür','rotate'),b=>{ship.autoRotate=!ship.autoRotate;b.ariaPressed=String(ship.autoRotate)});spin.ariaPressed='true';
+ button(t('sıfırla','reset'),()=>view('32deg 63deg'));
+ for(const [tr,eng,a] of [['üst','top','0deg 1deg'],['yan','side','90deg 90deg'],['ön','front','0deg 90deg'],['alt','bottom','0deg 179deg']])button(t(tr,eng),()=>view(a));
+ button(t('yaklaş','zoom in'),()=>ship.zoom(1));button(t('uzaklaş','zoom out'),()=>ship.zoom(-1))
+}catch{fallback()}
+</script></html>

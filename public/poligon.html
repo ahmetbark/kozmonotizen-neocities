@@ -41,12 +41,14 @@ section :is(a,button):focus .pixel{filter:brightness(1.3) drop-shadow(0 2px blac
 :focus>.cursor:last-child{animation:blink .6s steps(1) infinite}
 @keyframes blink{50%{visibility:hidden}}
 main:has(section:not([hidden])) :is(header,#reload,#hint){visibility:hidden}
+#board{color:#ffdda1;background:#130908fa;border:2px solid #743a26;width:min(92vw,490px);padding:14px 22px;max-height:93dvh;overflow:auto;font:700 clamp(13px,2.2vh,19px) monospace}
+#board::backdrop{background:#000b}#board h2{margin:.4em 0}#board p{display:flex;justify-content:space-between;white-space:pre;line-height:1.2;margin:.46em 0}#board button,#board input{color:#ffb371;font:inherit}#board input{background:#241917;border:1px solid #93664a;width:11em;padding:.4em}#board form{margin:1em 0}#board button:hover{color:white}#board>button{float:right}#board output{display:block;font-size:.85em}
 </style>
 <main>
 <canvas width="480" height="270"></canvas>
-<header><a id="back">←</a><button id="sound"></button></header>
+<header><a id="back">←</a><button id="top">TOP 10</button><button id="sound"></button></header>
 <button id="reload" aria-keyshortcuts="R"></button>
 <div id="hint"></div>
-<section hidden><strong></strong><span id="stats"></span><button id="again"></button><a id="exit"></a></section>
-</main>
-<script src="/js/range-assets.js"></script><script src="/js/range-hud.js?v=111"></script><script src="/js/range.js?v=111"></script></html>
+<section hidden><strong></strong><span id="stats"></span><button id="again"></button><button id="ranks"></button><a id="exit"></a></section>
+</main><dialog id="board"><button id="dismiss">×</button><h2>TOP 10</h2><div id="scores"></div><form hidden><input required maxlength="10" pattern="[a-zA-Z0-9_]{1,10}" autocomplete="off"><button></button></form><output></output></dialog>
+<script src="/js/range-assets.js"></script><script src="/js/range-hud.js?v=111"></script><script src="/js/range.js?v=120"></script></html>

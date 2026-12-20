@@ -68,6 +68,7 @@ function spawn(slot,now){
  return {slot,size,origin:now,phase:Math.random()*6,speed:1.1+Math.random()*.7,y0:65+Math.random()*80,x:0,y:0}
 }
 function reset(){
+ attempts=[];sent=false;$('#top').hidden=false;
  ammo=capacity;until=0;score=hits=shots=streak=start=0;ended=false;last=-1000;fx=[];
  targets=[0,1,2].map(n=>spawn(n,0));$('section').hidden=true;
  $('#hint').textContent=t('hedefleri vur · R veya mermi sayaciyla doldur','shoot targets · R or tap ammo to reload')
@@ -80,7 +81,30 @@ function pixel(text){
  }
  return row
 }
-const menu=[$('#again'),$('#exit')];
+let attempts=[],sent=false;
+const board=$('#board'),form=$('#board form'),status=$('#board output'),nick=$('#board input');
+$('#ranks').textContent=t('skorlar','scores');
+nick.placeholder=t('takma ad','nickname');nick.ariaLabel=nick.placeholder;
+form.querySelector('button').textContent=t('gonder','submit');
+async function ranking(save=false){
+ if(!board.open)board.showModal();
+ form.hidden=!ended||!hits||sent;
+ status.textContent=t('yukleniyor','loading');
+ const submit=form.querySelector('button');submit.disabled=true;
+ try{
+ const r=await fetch('https://ipzgpquyifsrixzduvii.supabase.co/rest/v1/rpc/range_board',{method:'POST',headers:{apikey:'sb_publishable_Jpaq5ia60VPMBSd2M5SOfQ_NFLveEIu','Content-Type':'application/json'},body:JSON.stringify(save?{player:nick.value,attempts}:{})});
+ if(!r.ok)throw Error();
+ const rows=await r.json();$('#scores').replaceChildren(...rows.map((v,i)=>{
+ const p=document.createElement('p'),s=document.createElement('span');p.textContent=String(i+1).padStart(2,'0')+'  '+v.nick;s.textContent=v.points+'  '+v.hits+'/'+v.shots;p.append(s);return p
+ }));
+ if(save){sent=true;form.hidden=true}
+ status.textContent=!rows.length?t('henuz skor yok','no scores yet'):save?t('tur tamamlandi','round submitted'):''
+ }catch{status.textContent=t('tabloya ulasilamadi','leaderboard unavailable')}finally{submit.disabled=false}
+}
+form.onsubmit=e=>{e.preventDefault();if(ended&&!sent)ranking(true)};
+$('#dismiss').onclick=()=>board.close();
+$('#top').onclick=$('#ranks').onclick=()=>ranking();
+const menu=[$('#again'),$('#ranks'),$('#exit')];
 for(const item of menu){
  item.ariaLabel=item.textContent;
  item.replaceChildren(pixel(item.textContent));
@@ -90,7 +114,7 @@ for(const item of menu){
  item.onpointerenter=()=>item.focus({preventScroll:true})
 }
 $('section').onkeydown=e=>{
- if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();menu[Number(document.activeElement===menu[0])].focus()}
+ if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();menu[(menu.indexOf(document.activeElement)+(e.key==='ArrowUp'?2:1))%3].focus()}
 };
 function finish(){
  ended=true;high=Math.max(high,score);try{localStorage.rangeBest=high}catch{}
@@ -107,9 +131,10 @@ canvas.onpointerdown=e=>{
  if(e.button!==0||ended||until||!ammo||yBlocked(e)||now-last<280||start&&now-start>=30000)return;
  const y=pointer(e);
  if(!start){start=now;$('#hint').textContent=''}
- shots++;ammo--;last=now;
+ $("#top").hidden=true;shots++;ammo--;last=now;
  if(!muted){const a=sounds[index++%sounds.length];a.volume=.32;a.currentTime=0;a.play().catch(()=>{})}
  const obj=targets.find(o=>o.origin<=now&&Math.hypot(aim-o.x,y-o.y)<=o.size*.55);
+ attempts.push(!!obj);
  if(obj){
  const gain=100*Math.min(5,1+Math.floor(streak/3));score+=gain;hits++;streak++;
  fx.push({x:obj.x,y:obj.y,now,gain});targets[obj.slot]=spawn(obj.slot,now+350)

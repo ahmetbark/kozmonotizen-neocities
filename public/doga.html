@@ -1,0 +1,42 @@
+<!doctype html><html lang="tr" class="archive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>doğa günlüğü · ahmet</title>
+<link rel="stylesheet" href="/css/wall.css?v=119"><style>
+*{box-sizing:border-box}body{margin:0;background:#411119;color:#322719;font:19px/1.5 Georgia,serif;isolation:isolate}body::before{content:'';position:fixed;inset:0;z-index:-1}main{width:min(88vw,800px);margin:auto;min-height:100dvh;background:#ede3c9;padding:3vh 5vw 8vh;box-shadow:0 0 40px #110503aa}nav{display:flex;justify-content:space-between}a,button{color:#38432b;text-decoration:none;font:inherit;cursor:pointer}button{background:none;border:0;padding:6px 12px;text-decoration:underline}h1,h2{font-weight:400;font-style:italic;line-height:1.14;color:#354029}h1{font-size:clamp(34px,5vw,56px)}h2{margin:.3em 0}article,form{border-top:1px solid #8e8162;padding:24px 0;overflow-wrap:anywhere}p{white-space:pre-wrap}small{color:#70573d}input,textarea{display:block;width:100%;background:#ffffff40;border:1px solid #98866b;padding:8px;font:inherit;margin-bottom:12px}img{display:block;max-height:64vh;max-width:100%;margin:16px auto}
+</style><main><nav><a id="back" href="/">←</a><a id="lang"></a></nav><h1></h1><button hidden id="add"></button><form hidden><label>tarih / date<input type="date" required></label><label>yer / place<input maxlength="120"></label><label>gözlem / subject<input maxlength="180" required></label><label>not / notes<textarea rows="6" required></textarea></label><label>fotoğraf / photo<input type="file" accept="image/jpeg,image/png,image/webp"></label><button>kaydet / save</button><button type="button">×</button></form><output></output><div id="notes"></div></main>
+<script src="/js/language.js?v=93"></script><script>
+(()=>{
+const q=s=>document.querySelector(s),form=q('form'),[date,place,title,body,file]=form.elements,add=q('#add'),out=q('output'),key='media-doga-defteri';
+let list=[],active=null,ready=false;
+q('h1').textContent=t('doğa günlüğü','field journal');add.textContent=t('+ gözlem ekle','+ observation');
+function edit(row){
+ active=row;form.reset();form.hidden=false;date.value=row?.date||new Date().toLocaleDateString('sv-SE');place.value=row?.place||'';title.value=row?.title||'';body.value=row?.body||'';title.focus()
+}
+add.onclick=()=>edit(null);form.querySelector('[type=button]').onclick=()=>form.hidden=true;
+function render(){
+ add.hidden=!ready||!roomAdmin.active;if(add.hidden)form.hidden=true;
+ const notes=q('#notes');notes.replaceChildren();
+ if(!list.length&&ready)notes.textContent=t('henüz gözlem yok','no observations yet');
+ for(const row of list){
+ const a=document.createElement('article');notes.append(a);
+ function line(tag,text){const el=document.createElement(tag);el.textContent=text;a.append(el);return el}
+ line('small',[row.date,row.place].filter(Boolean).join(' · '));line('h2',row.title);
+ if(row.photo){const img=line('img','');img.alt=row.title;roomAdmin.read(row.photo).then(r=>{if(r[row.photo]?.data)img.src=r[row.photo].data}).catch(()=>img.remove())}
+ line('p',row.body);if(roomAdmin.active)line('button',t('düzenle','edit')).onclick=()=>edit(row)
+ }
+}
+form.onsubmit=async e=>{
+ e.preventDefault();if(!roomAdmin.active||!ready)return;
+ const save=form.querySelector('button');save.disabled=true;
+ try{
+ const row={date:date.value,place:place.value,title:title.value,body:body.value,photo:active?.photo||''},changes={},f=file.files[0];
+ if(f){
+ if(f.size>8000000||!/^image\/(jpeg|png|webp)$/.test(f.type))throw Error('jpg / png / webp · 8 mb');
+ const data=await new Promise((res,rej)=>{const reader=new FileReader();reader.onload=()=>res(reader.result);reader.onerror=rej;reader.readAsDataURL(f)});
+ row.photo='media-'+crypto.randomUUID();changes[row.photo]={data}
+ }
+ const rows=[row,...list.filter(r=>r!==active)].sort((a,b)=>b.date.localeCompare(a.date));changes[key]={rows};await roomAdmin.save(changes);list=rows;form.hidden=true;out.textContent='';render()
+ }catch(err){out.textContent=err.message||'error'}finally{save.disabled=false}
+};
+window.addEventListener('room-admin-change',render);
+roomAdmin.read(key).then(r=>{list=r[key]?.rows||[];ready=true;render()}).catch(()=>out.textContent=t('günlük yüklenemedi','journal unavailable'))
+})();
+</script></html>
