@@ -129,17 +129,28 @@ function blog(){
   if(editing){right.querySelector('textarea')?.focus();return}
   window.dispatchEvent(new Event('close-layout'));
   editing=true;left.classList.add('reading');const form=make('form'),title=make('input'),body=make('textarea'),save=make('button',t('yayımla','publish')),status=make('small');
+  const draftKey='study-blog-draft-'+(post?.id||'new');
+  function clearDraft(){try{sessionStorage.removeItem(draftKey)}catch{}}
   title.placeholder=t('başlık','title');title.required=body.required=true;title.maxLength=130;title.value=post?.title||'';body.value=post?.body||'';body.placeholder=t('yazı','post');
-  form.append(title,body,save,button(t('vazgeç','cancel'),draw),status);right.replaceChildren(form);right.scrollTop=0;title.focus();
+  try{
+   const draft=JSON.parse(sessionStorage.getItem(draftKey));
+   if(draft&&draft.base===JSON.stringify(post||null)){title.value=draft.title;body.value=draft.body}
+  }catch{}
+  form.oninput=()=>{try{sessionStorage.setItem(draftKey,JSON.stringify({title:title.value,body:body.value,base:JSON.stringify(post||null)}))}catch{}};
+  form.append(title,body,save,button(t('vazgeç','cancel'),()=>{
+   if((title.value!==(post?.title||'')||body.value!==(post?.body||''))&&!confirm(t('Taslak silinsin mi?','Discard draft?')))return;
+   clearDraft();draw()
+  }),status);right.replaceChildren(form);right.scrollTop=0;title.focus();
   form.onsubmit=async e=>{
-   e.preventDefault();if(!roomAdmin.active||!title.value.trim()||!body.value.trim())return;
+   e.preventDefault();if(save.disabled||!roomAdmin.active||!title.value.trim()||!body.value.trim())return;
    save.disabled=true;
    try{
     const fresh=(await roomAdmin.read(key))[key]?.posts||[];
+    if(post&&JSON.stringify(fresh.find(x=>x.id===post.id))!==JSON.stringify(post))throw Error('changed');
     const item={id:post?.id||crypto.randomUUID(),date:post?.date||new Date().toLocaleDateString('sv-SE'),title:title.value.trim(),body:body.value.trim()};
     const next=post?fresh.map(p=>p.id===post.id?item:p):[item,...fresh];
     if(post&&!next.includes(item))throw Error();
-    await roomAdmin.save({[key]:{posts:next}});posts=next;current=item;draw();controls()
+    await roomAdmin.save({[key]:{posts:next}});clearDraft();posts=next;current=item;draw();controls()
    }catch{status.textContent=t('kaydedilemedi','save failed');save.disabled=false}
   }
  }

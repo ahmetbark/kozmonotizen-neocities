@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="license" href="/range-credits.txt"><title>poligon — ahmet</title><link rel="stylesheet" href="/css/room-font.css?v=126"><link rel="stylesheet" href="/css/controls.css?v=127"><script defer src="/js/room-ui.js?v=127"></script>
+<link rel="license" href="/range-credits.txt"><title>poligon — ahmet</title><link rel="stylesheet" href="/css/room-font.css?v=126"><link rel="stylesheet" href="/css/controls.css?v=127"><script defer src="/js/room-ui.js?v=128"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090505;color:#ffe3a3;font:bold clamp(13px,2vw,24px) monospace;overflow:hidden;user-select:none}
@@ -41,16 +41,41 @@ section :is(a,button):focus .pixel{filter:brightness(1.3) drop-shadow(0 2px blac
 :focus>.cursor:last-child{animation:blink .6s steps(1) infinite}
 @keyframes blink{50%{visibility:hidden}}
 main:has(section:not([hidden])) :is(header,#reload,#hint){visibility:hidden}
-#board{color:#ffdda1;background:#130908fa;border:2px solid #743a26;width:min(92vw,490px);padding:14px 22px;max-height:93dvh;overflow:auto;font:700 clamp(13px,2.2vh,19px) monospace}
-#board::backdrop{background:#000b}#board h2{margin:.4em 0}#board p{display:flex;justify-content:space-between;white-space:pre;line-height:1.2;margin:.46em 0}#board button,#board input{color:#ffb371;font:inherit}#board input{background:#241917;border:1px solid #93664a;width:11em;padding:.4em}#board form{margin:1em 0}#board button:hover{color:white}#board>button{float:right}#board output{display:block;font-size:.85em}
-#top{font:bold clamp(14px,3vh,25px) Georgia;letter-spacing:.03em;color:#ffdaaa;text-shadow:1px 2px #210600}
-#board{font-family:Georgia,serif}#board p{font-variant-numeric:tabular-nums}#board h2{text-transform:lowercase}
+
+:root{--u:clamp(1px,min(.24dvh,.143vw),3px)}
+.pixel img{image-rendering:pixelated;pointer-events:none}
+header button{padding:1.4vh 1vw}#top{position:absolute;left:50%;transform:translateX(-50%)}
+header button:is(:focus-visible,:hover) .pixel,#board button:is(:hover,:focus-visible) .pixel{filter:brightness(1.65)}
+#board{background:transparent;border:0;color:#ffdfa2;margin:auto;width:min(96vw,calc(326 * var(--u)));max-height:96dvh;padding:calc(8 * var(--u));scrollbar-width:thin;scrollbar-color:#94432d #160605}
+#board::backdrop{background:#080000eb}
+#board h2{margin:0 auto 3vh;display:flex;justify-content:center}
+#board h2 .pixel{filter:brightness(1.55) drop-shadow(0 3px #360404)}
+#board h2 img{height:calc(13 * var(--u))}
+#board :is(form,p){display:grid;align-items:center;gap:calc(6 * var(--u))}
+#board form{grid-template-columns:1fr auto;max-width:calc(230 * var(--u));margin:2vh auto}
+#board [hidden]{display:none!important}
+#board p{grid-template-columns:11% 39% 24% 20%;margin:0 0 1.5vh;gap:2%}
+#scores .pixel:nth-child(n+3){justify-content:end}
+#scores p:first-child .pixel,#board #send .pixel{filter:brightness(1.7)}
+#board output{display:flex;justify-content:center;margin:2.5vh auto}
+#board button{font-size:0;padding:1vh}
+#board #dismiss{display:block;margin:3vh auto 0}
+#tag{position:relative;display:block;padding:1.5vh 1vw;border-bottom:calc(2 * var(--u)) solid #863324}
+#tag:focus-within{border-color:#ff984d}
+#tag input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text}
+#tag:focus-within .pixel:after,.pixel .underscore{content:'';width:calc(5 * var(--u));height:calc(2 * var(--u));background:#c26a4a;align-self:end}
+#tag:focus-within .pixel:after{animation:blink .65s steps(1) infinite}
+#tag:has(:placeholder-shown) .pixel{opacity:.58}
+#board .number{display:flex;justify-content:center;gap:2px;margin:0 0 3vh}
+#board .number img{height:6vh;image-rendering:pixelated}
+#board .number:empty{display:none}
+@media(prefers-reduced-motion:reduce){#tag:focus-within .pixel:after,.cursor{animation:none!important}}
 </style>
 <main>
 <canvas width="480" height="270"></canvas>
-<header><a id="back">←</a><button id="top">skor tablosu</button><button id="sound"></button></header>
+<header><a id="back">←</a><button id="top"></button><button id="sound"></button></header>
 <button id="reload" aria-keyshortcuts="R"></button>
 
 <section hidden><strong></strong><span id="stats"></span><button id="again"></button><button id="ranks"></button><a id="exit"></a></section>
-</main><dialog id="board"><button id="dismiss">×</button><h2>skor tablosu</h2><div id="scores"></div><form hidden><input required maxlength="10" pattern="[a-zA-Z0-9_]{1,10}" autocomplete="off"><button></button></form><output></output></dialog>
-<script src="/js/range-assets.js"></script><script src="/js/range-hud.js?v=111"></script><script src="/js/range.js?v=126"></script></html>
+</main><dialog id="board" aria-labelledby="heading"><h2 id="heading"></h2><div class="number"></div><form hidden><label id="tag"><span></span><input required maxlength="10" pattern="[a-zA-Z0-9_]{1,10}" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button id="send"></button></form><div id="scores"></div><output aria-live="polite"></output><button id="dismiss"></button></dialog>
+<script src="/js/range-assets.js"></script><script src="/js/range-hud.js?v=111"></script><script src="/js/range.js?v=128"></script></html>

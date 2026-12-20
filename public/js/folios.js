@@ -32,13 +32,23 @@
  function render(dir=0){
  add.hidden=!ready||!roomAdmin.active;if(!roomAdmin.active)dialog.close();
  prev.disabled=pos===0;next.disabled=pos+step>=list.length;
- const old=Array.from(pages.children);pages.replaceChildren();
+ root.querySelector('.turn')?.remove();const old=Array.from(pages.children);pages.replaceChildren();
  for(let j=0;j<step;j++){
  const row=list[pos+j],a=document.createElement('article');pages.append(a);
  function line(tag,s){const el=document.createElement(tag);el.textContent=s;a.append(el);return el}
  if(!row){if(!j)line('h2',trek?t('favori bölümler','favorite episodes'):t('doğa günlüğü','field journal'));continue}
  line('div',[row.date,row.place].filter(Boolean).join('   '));line('h2',row.title);
- if(row.photo){const img=line('img','');img.alt=row.title;photo(row.photo).then(src=>img.src=src).catch(()=>img.replaceWith('×'));img.onclick=()=>{if(!img.src)return;const viewer=q('#viewer');viewer.firstChild.src=img.src;viewer.showModal()}}
+ if(row.photo){
+ const img=line('img','');img.alt=row.title;img.decoding='async';img.tabIndex=0;img.setAttribute('role','button');
+ const retry=line('button',t('yeniden dene','retry'));retry.hidden=true;
+ function load(){
+ retry.hidden=true;img.hidden=false;img.onerror=()=>{cache.delete(row.photo);img.hidden=true;retry.hidden=false};
+ photo(row.photo).then(src=>img.src=src).catch(()=>img.onerror())
+ }
+ retry.onclick=load;load();
+ img.onclick=()=>{if(!img.naturalWidth)return;const viewer=q('#viewer');viewer.firstChild.src=img.src;viewer.firstChild.alt=row.title;viewer.showModal()};
+ img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
+ }
  if(row.body)line('p',row.body);
  if(roomAdmin.active)line('button',t('düzenle','edit')).onclick=()=>edit(row);
  }
@@ -51,8 +61,15 @@
  q('#viewer').onclick=()=>q('#viewer').close();
  function turn(dir){if(dialog.open||q('#viewer').open||pos+step*dir<0||pos+step*dir>=list.length)return;pos+=step*dir;render(dir)}
  prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
- document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)});
- let x;pages.ontouchstart=e=>x=e.touches[0].clientX;pages.ontouchend=e=>{const dx=x-e.changedTouches[0].clientX;if(Math.abs(dx)>55)turn(Math.sign(dx))};
+ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)});
+ let touch;
+ pages.ontouchstart=e=>touch=e.touches.length===1?e.touches[0]:null;
+ pages.ontouchcancel=()=>touch=null;
+ pages.ontouchend=e=>{
+ if(!touch)return;
+ const dx=touch.clientX-e.changedTouches[0].clientX,dy=touch.clientY-e.changedTouches[0].clientY;touch=null;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)turn(Math.sign(dx))
+ };
  form.onsubmit=async e=>{
  e.preventDefault();if(!roomAdmin.active||!ready||save.disabled)return;save.disabled=true;
  try{

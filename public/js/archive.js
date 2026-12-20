@@ -1,13 +1,14 @@
 (()=>{
  const gallery=document.querySelector('#gallery');
- let pending=false;
+ let pending=false,settle;
+ function imagesChanged(){clearTimeout(settle);settle=setTimeout(schedule,65)}
  function schedule(){
  if(!pending){pending=true;requestAnimationFrame(layout)}
  }
  function layout(){
  pending=false;
  const width=gallery.clientWidth,gap=parseFloat(getComputedStyle(gallery).columnGap)||16;
- const target=Math.min(300,Math.max(170,width*.32)),maxH=Math.min(470,Math.max(240,innerHeight*.59)),batch=[];
+ if(!width)return;const target=Math.min(300,Math.max(170,width*.32)),maxH=Math.min(470,Math.max(240,innerHeight*.59)),batch=[];
  function pack(){
  const n=batch.length;
  if(!n)return;
@@ -44,7 +45,9 @@
  }
  pack()
  }
- gallery.addEventListener('load',schedule,true);gallery.addEventListener('error',schedule,true);
- new MutationObserver(schedule).observe(gallery,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','src']});
+ gallery.addEventListener('load',imagesChanged,true);gallery.addEventListener('error',imagesChanged,true);
+ let lastWidth=0;
+ if('ResizeObserver' in window)new ResizeObserver(([entry])=>{if(lastWidth!==entry.contentRect.width){lastWidth=entry.contentRect.width;schedule()}}).observe(gallery);
+ new MutationObserver(changes=>{if(changes.some(c=>c.type==="childList"||c.attributeName==="hidden"))schedule();else imagesChanged()}).observe(gallery,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','src']});
  window.addEventListener('resize',schedule);schedule()
 })();
