@@ -13,12 +13,12 @@
    while(batch.length){
     const [a,b,c]=batch;
     let spans;
-    if(a.r>=1.55||a.r>=1.16&&!b)spans=[6];
+    if(a.r>=1.45||a.r>=1.16&&(!b||b.r>=1.45||a.r>=1.3&&b.r>=1.16))spans=[6];
     else if(b&&a.r>=1.16&&b.r<1.08)spans=[4,2];
-    else if(b&&a.r<1.08&&b.r>=1.16&&b.r<1.8)spans=[2,4];
-    else if(b&&b.r<1.55&&a.r>=1.16)spans=[3,3];
+    else if(b&&a.r<1.08&&b.r>=1.16&&b.r<1.45)spans=[2,4];
+    else if(b&&b.r<1.45&&a.r>=1.16)spans=[3,3];
     else if(c&&b.r<1.16&&c.r<1.16)spans=[2,2,2];
-    else if(b&&b.r<1.55)spans=[3,3];
+    else if(b&&b.r<1.45)spans=[3,3];
     else spans=[a.r<.92?2:4];
     spans.forEach((span,i)=>{
      const {fig}=batch.shift();
