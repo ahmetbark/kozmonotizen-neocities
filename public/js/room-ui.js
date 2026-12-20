@@ -3,24 +3,24 @@
  style.textContent=`
  html body :is(a#return,a#back,a#lang){color:#ffe9bf!important;text-decoration:none!important;display:inline-grid!important;place-items:center;min-width:42px;min-height:40px;line-height:1!important;padding:0!important;filter:drop-shadow(1px 2px 1px #210d07);text-shadow:none!important}
  html body :is(a#return,a#back){font-size:0!important;-webkit-text-stroke:0!important}
- html body :is(a#return,a#back)::before{content:""!important;width:30px;height:20px;background:currentColor;clip-path:polygon(0 40%,14% 40%,14% 20%,28% 20%,28% 0,42% 0,42% 20%,29% 20%,29% 40%,100% 40%,100% 60%,29% 60%,29% 80%,42% 80%,42% 100%,28% 100%,28% 80%,14% 80%,14% 60%,0 60%)}
+ html body :is(a#return,a#back)::before{content:""!important;width:30px;height:20px;background:currentColor;clip-path:polygon(0 40%,12% 40%,12% 20%,24% 20%,24% 0,38% 0,38% 20%,26% 20%,26% 40%,100% 40%,100% 60%,26% 60%,26% 80%,38% 80%,38% 100%,24% 100%,24% 80%,12% 80%,12% 60%,0 60%)}
  html body a#lang{font:900 clamp(16px,2.6vh,24px)/1 'Courier New',monospace!important;letter-spacing:.05em!important;text-transform:uppercase!important}
  html body :is(a#return,a#back,a#lang):hover{color:#ffad45!important}
  html.fire,html.fire body,html.fire body *{cursor:none!important}
  html.fire dialog,html.fire dialog *{cursor:auto!important}html.fire :is(input,textarea,[contenteditable=true]){cursor:text!important}
  `;document.head.append(style);
  const language=document.querySelector('a#lang');if(language)language.textContent=document.documentElement.lang==='en'?'tr':'en';
- const back=document.querySelector('a#return,a#back');if(back){back.textContent='';back.ariaLabel=document.documentElement.lang==='en'?'back':'geri'}
+ const back=document.querySelector('a#return,a#back');if(back){back.textContent='';document.addEventListener('DOMContentLoaded',()=>{back.textContent=''});back.ariaLabel=document.documentElement.lang==='en'?'back':'geri'}
  if(!matchMedia('(any-pointer:fine)').matches||location.pathname.startsWith('/poligon'))return;
  const src=new Image();
  src.onload=()=>{
  const sheet=document.createElement('canvas');sheet.width=24;sheet.height=27;
  const ctx=sheet.getContext('2d');ctx.imageSmoothingEnabled=false;
  ctx.drawImage(src,166,65,426,481,0,0,24,27);
- const data=ctx.getImageData(0,0,24,27),pixels=data.data,stack=[0];
+ const data=ctx.getImageData(0,0,24,27),pixels=data.data,stack=Array.from({length:648},(_,i)=>i).filter(i=>i<24||i>=624||i%24===0||i%24===23);
  while(stack.length){const i=stack.pop(),p=4*i;if(!pixels[p+3]||Math.min(pixels[p],pixels[p+1],pixels[p+2])<174)continue;pixels[p+3]=0;if(i%24)stack.push(i-1);if(i%24<23)stack.push(i+1);stack.push(i-24,i+24)}
  const cursor=document.createElement('canvas');cursor.width=48;cursor.height=58;
- cursor.style.cssText='position:fixed!important;top:0;left:0;pointer-events:none!important;z-index:2147483647;width:48px;height:58px;image-rendering:pixelated;will-change:transform';
+ cursor.style.cssText='position:fixed!important;top:0;left:0;pointer-events:none!important;z-index:2147483647;width:36px;height:43.5px;image-rendering:pixelated;will-change:transform';
  cursor.setAttribute('aria-hidden','true');cursor.hidden=true;document.body.append(cursor);
  const g=cursor.getContext('2d');g.imageSmoothingEnabled=false;
  let n=0;
@@ -30,14 +30,14 @@
  for(let i=0;i<648;i++){
  let p=4*i;if(!pixels[p+3])continue;
  let x=i%24,y=Math.floor(i/24),hot=pixels[p]>115&&pixels[p+2]<90;
- if(hot&&y<15)y+=Math.round(Math.sin(x*.74+n*.86)*Math.max(0,1.65-y*.12));
- g.fillStyle='rgb('+pixels[p]+','+pixels[p+1]+','+pixels[p+2]+')';g.fillRect(x*2,y*2+4,2,2)
+ let delta=hot&&y<14?Math.round(Math.sin(x*.74+n*.86)*Math.max(0,1.55-y*.115)):0;
+ g.fillStyle='rgb('+pixels[p]+','+pixels[p+1]+','+pixels[p+2]+')';g.fillRect(x*2,y*2+4+2*Math.min(0,delta),2,2+2*Math.abs(delta))
  }n++
  }
  const hide=()=>{cursor.hidden=true;document.documentElement.classList.remove('fire')};
  document.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'||e.target.closest('input,textarea,[contenteditable=true],dialog'))return hide();
- cursor.style.transform='translate3d('+(e.clientX-14)+'px,'+(e.clientY-14)+'px,0)';
+ cursor.style.transform='translate3d('+(e.clientX-11)+'px,'+(e.clientY-11)+'px,0)';
  if(cursor.hidden){cursor.hidden=false;paint();document.documentElement.classList.add('fire')}
  },{passive:true,capture:true});
  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)hide()});window.addEventListener('blur',hide);
