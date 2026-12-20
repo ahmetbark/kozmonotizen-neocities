@@ -1,0 +1,20 @@
+html.archive body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+html.archive main{width:min(900px,94vw);padding:18px clamp(14px,2vw,22px) 48px;min-height:100dvh;background:rgba(22,6,8,.82);color:#f4dec3}
+.archive main nav{gap:6px 12px;margin-bottom:22px;color:#d7bca0}
+.archive main nav button{padding:5px 10px}
+.archive main nav button[aria-pressed=true]{color:#fff1d7;text-decoration:underline;text-underline-offset:6px}
+.archive main :is(nav:last-of-type,footer){border-block:1px solid #e5b77c50;padding-block:12px;background:#13050652}
+html.archive main #gallery{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(26px,4vw,44px) clamp(10px,1.7vw,22px);align-items:start}
+.archive main #gallery figure{min-width:0;grid-column:span 2;overflow-wrap:anywhere}
+.archive main #gallery figure a{width:100%}
+html.archive main #gallery figure img{width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain;object-position:center;filter:drop-shadow(2px 5px 5px #0900008a)}
+html.archive main #gallery figure[data-type=muzik] img{aspect-ratio:1;object-fit:none;object-position:10000px 10000px}
+
+html.archive main #gallery figure:is(:hover,:focus-within) img{filter:brightness(1.09)}
+.archive main #gallery figure:is(:hover,:focus-visible){filter:none}
+.archive main #gallery h2{display:flex;align-items:center;justify-content:center;gap:16px;margin:0;text-align:center;color:#f0d3ac;font-size:clamp(17px,2vw,22px)}
+.archive main #gallery h2::before,.archive main #gallery h2::after{content:"";flex:1;height:1px;background:#e5b77c66}
+.archive main #gallery figcaption{font-size:clamp(14px,1.55vw,18px);line-height:1.3}
+.archive main #gallery .score{font-size:17px}
+.archive .portfolio #gallery figure::after{content:attr(aria-label);display:block;position:static;text-align:center;background:none;font-size:clamp(14px,1.55vw,18px);margin-top:12px;padding:0;color:#f4dec3}
+@media(max-width:540px){html.archive main #gallery figure{grid-column:1/-1!important}}
