@@ -14,7 +14,7 @@
 (()=>{
  const nav=document.querySelector('#directory');
  const lang=document.documentElement.lang, query='?v=101&lang='+lang;
- const core=[
+ const core=[['/enterprise.html','enterprise'],['/poligon.html#scores',t('skor tablosu','leaderboard')],
  ['/projeler.html',t('projeler','projects')],
  ['/sanat/begendiklerim.html',t('beğendiklerim','favorites')],
  ['/oda.html',t('harita','map')],
@@ -29,7 +29,7 @@
   for(const [id,name] of entries){
    if(data['off:'+id]===true)continue;
    const link=document.createElement('a');
-   link.href=id.startsWith('/')?id+query:'/sayfa.html'+query+'&id='+encodeURIComponent(id);
+   link.href=id.endsWith('#scores')?'/poligon.html'+query+'#scores':id==='tabanca'?'/poligon.html'+query:id.startsWith('/')?id+query:'/sayfa.html'+query+'&id='+encodeURIComponent(id);
    link.textContent=data['title:'+id]||name;
    links.push(link)
   }

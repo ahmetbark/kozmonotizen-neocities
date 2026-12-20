@@ -39,7 +39,7 @@ function reload(){
 }
 $('#reload').ariaLabel=t('mermi doldur (R)','reload (R)');
 $('#reload').onclick=reload;
-document.addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)reload()});
+document.addEventListener('keydown',e=>{if(!$('#board').open&&e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)reload()});
 const brass=document.createElement('canvas');brass.width=480;brass.height=38;
 const b=brass.getContext('2d');b.imageSmoothingEnabled=false;
 const panels=[[0,96],[96,112],[208,64],[272,96],[368,112]];
@@ -83,12 +83,13 @@ function pixel(text){
 }
 let attempts=[],sent=false;
 const board=$('#board'),form=$('#board form'),status=$('#board output'),nick=$('#board input');
-$('#ranks').textContent=t('skorlar','scores');
+$('#top').textContent=$('#board h2').textContent=t('skor tablosu','leaderboard');
+$('#ranks').textContent=t('skor tablosu','leaderboard');
 nick.placeholder=t('takma ad','nickname');nick.ariaLabel=nick.placeholder;
 form.querySelector('button').textContent=t('gonder','submit');
 async function ranking(save=false){
  if(!board.open)board.showModal();
- form.hidden=!ended||!hits||sent;
+ form.hidden=!ended||!hits||sent;if(!form.hidden)nick.focus();
  status.textContent=t('yukleniyor','loading');
  const submit=form.querySelector('button');submit.disabled=true;
  try{
@@ -120,7 +121,7 @@ function finish(){
  ended=true;high=Math.max(high,score);try{localStorage.rangeBest=high}catch{}
  $('section').hidden=false;$('strong').replaceChildren(...[...String(score)].map(n=>art['sttnum'+n].cloneNode()));$('strong').ariaLabel=String(score);
  $('#stats').replaceChildren(pixel(t('isabet','hits')),pixel(hits+'/'+shots),pixel(t('oran','accuracy')),pixel(Math.round(100*hits/shots)+'%'));
- $('#again').focus()
+ $('#ranks').focus();if(hits)ranking()
 }
 $('#again').onclick=reset;
 function yBlocked(e){const r=canvas.getBoundingClientRect();return e.clientY-r.top>=r.height*232/270}
@@ -131,7 +132,7 @@ canvas.onpointerdown=e=>{
  if(e.button!==0||ended||until||!ammo||yBlocked(e)||now-last<280||start&&now-start>=30000)return;
  const y=pointer(e);
  if(!start){start=now}
- $("#top").hidden=true;shots++;ammo--;last=now;
+ shots++;ammo--;last=now;
  if(!muted){const a=sounds[index++%sounds.length];a.volume=.32;a.currentTime=0;a.play().catch(()=>{})}
  const obj=targets.find(o=>o.origin<=now&&Math.hypot(aim-o.x,y-o.y)<=o.size*.55);
  attempts.push(!!obj);
@@ -162,5 +163,5 @@ function frame(now){
  if(age<76){g.fillStyle='#ff9a3229';g.fillRect(0,0,480,270);draw('pisfa0',x-21,y-32,42,55)}
  draw(age<110?'pisgb0':'pisga0',x-36,y,72,91);hud(elapsed,now)
 }
-reset();requestAnimationFrame(frame)
+reset();requestAnimationFrame(frame);if(location.hash==='#scores')ranking()
 })();

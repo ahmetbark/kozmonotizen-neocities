@@ -2,43 +2,49 @@
  const gallery=document.querySelector('#gallery');
  let pending=false;
  function schedule(){
-  if(pending)return;
-  pending=true;
-  requestAnimationFrame(layout)
+ if(!pending){pending=true;requestAnimationFrame(layout)}
  }
  function layout(){
-  pending=false;
-  const batch=[];
-  function pack(){
-   while(batch.length){
-    const [a,b,c]=batch;
-    let spans;
-    if(a.r>=1.45||a.r>=1.16&&(!b||b.r>=1.45||a.r>=1.3&&b.r>=1.16))spans=[6];
-    else if(b&&a.r>=1.16&&b.r<1.08)spans=[4,2];
-    else if(b&&a.r<1.08&&b.r>=1.16&&b.r<1.45)spans=[2,4];
-    else if(b&&b.r<1.45&&a.r>=1.16)spans=[3,3];
-    else if(c&&b.r<1.16&&c.r<1.16)spans=[2,2,2];
-    else if(b&&b.r<1.45)spans=[3,3];
-    else spans=[a.r<.92?2:4];
-    spans.forEach((span,i)=>{
-     const {fig}=batch.shift();
-     fig.style.gridColumn=(spans.length===1?1+(6-span)/2:1+spans.slice(0,i).reduce((x,y)=>x+y,0))+' / span '+span;
-     fig.classList.toggle('single',spans.length===1);
-     fig.classList.toggle('wide',span===6)
-    })
-   }
-  }
-  for(const fig of gallery.children){
-   if(fig.style.display==='none')continue;
-   if(fig.tagName!=='FIGURE'){pack();continue}
-   const img=fig.querySelector('img');
-   const r=fig.dataset.type==='muzik'?1:img.naturalWidth/(img.naturalHeight||1)||1;
-   batch.push({fig,r})
-  }
-  pack()
+ pending=false;
+ const width=gallery.clientWidth,gap=parseFloat(getComputedStyle(gallery).columnGap)||16;
+ const target=Math.min(300,Math.max(170,width*.32)),maxH=Math.min(470,Math.max(240,innerHeight*.59)),batch=[];
+ function pack(){
+ const n=batch.length;
+ if(!n)return;
+ const cost=[0],choice=[];
+ for(let i=1;i<=n;i++){
+ let sum=0;cost[i]=Infinity;
+ for(let k=1;k<=Math.min(4,i);k++){
+ sum+=batch[i-k].ratio;
+ const height=(width-gap*(k-1))/sum;
+ const h=Math.min(maxH,height);
+ const penalty=(Math.log(h/target)**2*k)+Math.max(0,1-h/height)*.8+(k===1&&sum<1.32&&n>1?1.8:0);
+ if(cost[i-k]+penalty<cost[i]){cost[i]=cost[i-k]+penalty;choice[i]=k}
  }
- gallery.addEventListener('load',schedule,true);
- gallery.addEventListener('error',schedule,true);
- new MutationObserver(schedule).observe(gallery,{childList:true});
- schedule()
+ }
+ const groups=[];
+ for(let i=n;i>0;i-=choice[i])groups.unshift(batch.slice(i-choice[i],i));
+ for(const row of groups){
+ const count=row.length;
+ const sum=row.reduce((a,b)=>a+b.ratio,0);
+ const h=Math.min(maxH,Math.floor((width-gap*(count-1))/sum),count===1&&sum<1.28?target*1.22:maxH);
+ for(const {fig,ratio} of row){
+ fig.classList.toggle('solo',count===1);
+ fig.style.setProperty('--w',Math.floor(h*ratio)+'px');fig.style.setProperty('--h',Math.floor(h)+'px')
+ }
+ }
+ batch.length=0
+ }
+ for(const fig of gallery.children){
+ if(fig.style.display==='none'||fig.hidden)continue;
+ if(fig.tagName!=='FIGURE'){pack();continue}
+ const img=fig.querySelector('img');
+ const ratio=fig.dataset.type==='muzik'||!img?.naturalWidth?1:img.naturalWidth/img.naturalHeight;
+ batch.push({fig,ratio})
+ }
+ pack()
+ }
+ gallery.addEventListener('load',schedule,true);gallery.addEventListener('error',schedule,true);
+ new MutationObserver(schedule).observe(gallery,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','src']});
+ window.addEventListener('resize',schedule);schedule()
 })();

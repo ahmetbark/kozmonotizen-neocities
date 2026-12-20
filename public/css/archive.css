@@ -18,3 +18,9 @@ html.archive main #gallery figure:is(:hover,:focus-within) img{filter:brightness
 .archive main #gallery .score{font-size:17px}
 .archive .portfolio #gallery figure::after,.archive .portfolio #gallery figure:is(:hover,:focus-visible)::after{content:attr(aria-label);display:block;position:static;text-align:center;background:none;font-size:clamp(14px,1.55vw,18px);margin-top:12px;padding:0;color:#f4dec3}
 @media(max-width:540px){html.archive main #gallery figure{grid-column:1/-1!important}}
+html.archive main:is(.portfolio,.collection) #gallery{display:flex!important;flex-flow:row wrap;align-items:flex-start!important;justify-content:center;column-gap:clamp(12px,1.65vw,22px);row-gap:clamp(24px,3.3vw,38px)}
+html.archive main #gallery>h2{flex:0 0 100%;margin:10px 0}
+html.archive main #gallery>figure{flex:0 0 var(--w,30%);max-width:100%;margin:0}
+html.archive main #gallery>figure.solo{margin-inline:calc((100% - var(--w)) / 2)}
+html.archive main #gallery>figure:not([data-type=muzik]) img{width:100%!important;height:var(--h,auto)!important;max-height:none;object-fit:contain;object-position:center;aspect-ratio:auto}
+html.archive main #gallery figcaption{margin:9px 0 4px;justify-content:center;text-align:center}

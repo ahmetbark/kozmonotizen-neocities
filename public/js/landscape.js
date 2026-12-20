@@ -56,12 +56,7 @@
   const style=document.createElement('style');
   style.textContent=`
    header>h1,main>h1[hidden],#pageName{display:none!important}
-   html body header a:is(#return,#back){
-    font-family:Arial,sans-serif!important;font-size:clamp(32px,5svh,46px)!important;
-    font-weight:900!important;line-height:1;letter-spacing:0;
-    -webkit-text-stroke:1.4px currentColor;text-decoration:none!important;
-    min-width:44px;min-height:44px;display:inline-grid;place-items:center
-   }`;
+`;
   document.head.append(style);
  }
  window.addEventListener('wheel',e=>{
