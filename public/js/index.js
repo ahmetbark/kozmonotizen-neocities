@@ -91,7 +91,7 @@ function release(){
  finger.firstChild.textContent='';finger.classList.remove('visible');lit?.clear();lit=null;contact=null;
 }
 document.addEventListener('touchstart',e=>{
- if(e.target.closest('#roomAdmin,header,#rotatePhone,#enterFull,#musicControls'))return;
+ if(e.target.closest('#entrance,#roomAdmin,header,#rotatePhone,#enterFull,#musicControls'))return;
  if(editing)return;
  if(login.open||e.touches.length!==1||modal.open){release();return}
  const t=e.touches[0];
@@ -570,7 +570,33 @@ function renderPages(){
 }
 window.addEventListener('catalog-updated',renderPages);
 const manageLabel=t('sayfalar','pages');
-$('#roomAdmin').firstChild.after(pageButton(manageLabel,managePages));
+const guestTitle=t('ziyaretciler','visitors');
+function guestBook(){
+ if(!roomAdmin.active)return;
+ show(guestTitle,'<div id="guestRows"></div>');
+ const rows=$('#guestRows'),more=pageButton('',next);
+ rows.after(more);
+ let older=null;
+ async function next(){
+  more.disabled=true;more.textContent=t('yukleniyor','loading');
+  try{
+   const data=await roomAdmin.guests(older);
+   if(!roomAdmin.active||!rows.isConnected||!modal.open)return;
+   if(!older&&!data.length)rows.textContent=t('henuz kimse gelmedi','no visitors yet');
+   for(const entry of data.slice(0,50)){
+    const line=document.createElement('div'),name=document.createElement('bdi'),date=document.createElement('time');
+    name.textContent=entry.nickname;date.dateTime=entry.visited_at;
+    date.textContent=new Date(entry.visited_at).toLocaleString(en?'en-GB':'tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+    line.append(name,date);rows.append(line);older=entry.id;
+   }
+   more.hidden=data.length<=50;more.textContent=t('daha eski','older');
+  }catch{more.textContent=t('tekrar dene','try again')}
+  finally{more.disabled=false}
+ }
+ next()
+}
+modal.addEventListener('close',()=>$('#guestRows')?.parentElement.replaceChildren());
+$('#roomAdmin').firstChild.after(pageButton(manageLabel,managePages),pageButton(guestTitle,guestBook));
 fetchPages();
 window.addEventListener('pageshow',e=>{if(e.persisted)fetchPages()});
 
@@ -662,7 +688,7 @@ function launchRoom(){
 }
 function adminChange(){
  if(roomAdmin.active&&location.hash==='#pages'){history.replaceState(null,'',location.pathname+location.search);managePages()}
- if(!roomAdmin.active&&modal.open&&$('#pageList'))modal.close();
+ if(!roomAdmin.active&&modal.open&&$('#pageList,#guestRows'))modal.close();
  if(roomAdmin.active&&pending)flush();
  if(!roomAdmin.active){if(editing)$('#cancelRoom').click();return}
  if(location.hash==='#editor'){history.replaceState(null,'',location.pathname+location.search);sharedReady.finally(()=>{queueMicrotask(launchRoom)})}

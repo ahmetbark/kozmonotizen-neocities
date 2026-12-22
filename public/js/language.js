@@ -74,19 +74,19 @@ const roomAdmin=(()=>{
  if(!r.ok)throw Error('site storage '+r.status);
  return r.json()
 }
-async function save(changes){
+async function authorized(name,data){
  if(!html)throw Error('admin');
  const k=await dbOp('read'),box=Uint8Array.from(atob('2o46lKlOB6g4c03eE0eGGZH1SdRoJ5IPKOMMeseVbbujGNtqgvQ6+DgMXXz0rZCsd+Eb233P7gSic5zcb+qqiaWwQx/p19SWiY510CcfOH8cqDzm1fgKBHrmnd0='),x=>x.charCodeAt(0));
  const proof=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:box.slice(0,12)},k,box.slice(12)));
- return rpc('save',{proof,changes})
+ return rpc(name,{proof,...data})
 }
-return {save,read:section=>rpc('read',{section}),get active(){return !!html},get toolbar(){return html},get salt(){return packed.slice(0,16)},login,logout}
+return {save:changes=>authorized('save',{changes}),guests:older=>authorized('guests',{older}),knock:(nickname,ticket)=>rpc('knock',{nickname,ticket}),read:section=>rpc('read',{section}),get active(){return !!html},get toolbar(){return html},get salt(){return packed.slice(0,16)},login,logout}
 })();
 /* Display only. Keep stored posts, form values, URLs and accessible names intact. */
 ;(()=>{
  const letters={ç:'c',Ç:'C',ğ:'g',Ğ:'G',ı:'i',İ:'I',ö:'o',Ö:'O',ş:'s',Ş:'S',ü:'u',Ü:'U'};
  function display(node){
-  if(!node.parentElement||node.parentElement.closest('script,style,textarea,[contenteditable],code,pre'))return;
+  if(!node.parentElement||node.parentElement.closest('#guestRows,script,style,textarea,[contenteditable],code,pre'))return;
   const value=node.data.replace(/\s*[·•]\s*/g,'  ').replace(/[çÇğĞıİöÖşŞüÜ]/g,c=>letters[c]);
   if(value!==node.data)node.data=value;
  }
