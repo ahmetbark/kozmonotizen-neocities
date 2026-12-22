@@ -2,6 +2,8 @@
  const key='study-entered';
  try{if(sessionStorage.getItem(key))return}catch{}
  const room=document.querySelector('main'),door=document.createElement('div');
+ const font=document.createElement('link');
+ font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap';document.head.append(font);
  door.id='entrance';
  door.innerHTML='<div id="entryDoor"><i></i><i></i><form><label for="visitor">'+t('adin ne?','your name?')+'</label><input id="visitor" required maxlength="40" autocomplete="off" enterkeyhint="go" placeholder=" " aria-description="'+t('isim ahmet icin kaydedilir','name saved for ahmet')+'"><button aria-label="'+t('gir','enter')+'">→</button><p role="status"></p></form></div>';
  room.inert=true;document.body.append(door);
