@@ -17,15 +17,30 @@ html body:not(.editing) section button.added[data-room="pic1797593956456"].lit t
 <link rel="stylesheet" href="/css/studio.css?v=105"><link rel="stylesheet" href="/css/record.css?v=108">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="roomTones" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="thresholds" x="0" y="0" width="4" height="4" preserveAspectRatio="none" result="matrix"/><feTile in="matrix" result="grid"/><feColorMatrix in="SourceGraphic" type="saturate" values="1.18" result="photo"/><feComposite in="photo" in2="grid" operator="arithmetic" k2="1" k3=".20" k4="-.1"/><feComponentTransfer><feFuncR type="discrete" tableValues=".055 .22 .39 .56 .73 .91 1"/><feFuncG type="discrete" tableValues=".035 .17 .33 .50 .68 .84 .965"/><feFuncB type="discrete" tableValues=".09 .18 .30 .46 .61 .78 .885"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="in"/></filter></defs></svg>
 <style>
-#entrance{position:fixed;inset:0;z-index:99000;background:#21130d url('/door.webp') center 49%/cover no-repeat;color:#ffedc4;text-shadow:0 2px 4px black,0 0 12px #100400;overflow:auto;touch-action:pan-y}
-#entrance::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#17070499,transparent 66%),repeating-linear-gradient(#12080026 0 1px,transparent 1px 3px)}
-#entrance form{position:relative;text-align:center;display:grid;justify-items:center;gap:clamp(6px,2vh,18px);padding:clamp(15px,17dvh,200px) 12px 14px}
-#entrance label{font-size:clamp(26px,5.5vh,55px)}
-#entrance input{width:min(76vw,350px);padding:4px;color:inherit;text-shadow:inherit;background:#16070360;border:0;border-bottom:2px solid #eebf83;text-align:center;font:clamp(20px,4vh,32px) Georgia,serif!important;outline-offset:4px}
-#entrance button{color:inherit;background:none;border:0;text-shadow:inherit;font-size:clamp(19px,3.5vh,32px);padding:5px 16px}
-#entrance button:hover{color:white}
-#entrance p{margin:0;font:clamp(15px,2.3vh,21px) Georgia,serif!important}
-#entrance a{position:absolute;right:3%;top:4%;color:inherit;font-size:22px}
+#entrance{position:fixed;inset:0;z-index:99000;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 49% 31%,#ffd89a26,#38081666 56%,#130615da 105%),var(--fabric) center/846px 1128px repeat,#671320;color:#ffe5b0}
+body:has(#entrance)::after{z-index:99002}
+body:has(#entrance)::before{z-index:99001}
+#entrance::before{content:"";position:absolute;inset:89% -1% auto;height:60dvh;transform-origin:50% 0;transform:perspective(145dvh) rotateX(60deg);background:linear-gradient(#200808cc,#31161144 27%),url('/images/room/parquet.jpg') center top/clamp(340px,45vw,850px);box-shadow:inset 0 8px 12px #120405,0 -4px #2c0909,0 -6px #57251c;filter:brightness(.72)}
+#entrance::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 33%,#12000c77 95%),linear-gradient(90deg,#40101615,transparent 40%,#0c031123)}
+#entryDoor{position:absolute;height:min(84dvh,137vw);aspect-ratio:984/1536;left:50%;bottom:10%;transform:translateX(-50%);container-type:inline-size;background:#100605;box-shadow:0 1vh 1.5vh #120405c9,1.3vh 0 2.8vh #18030aa8,0 0 3px 2px #250a06;perspective:120dvh}
+#entryDoor i{position:absolute;inset:0 50% 0 0;background:url('/door.webp') 16.22% 64%/237.8% 113.93% no-repeat;transform-origin:left;filter:brightness(1.24) saturate(1.18) contrast(1.08) drop-shadow(0 1px 1px #000)}
+#entryDoor i+i{inset:0 0 0 50%;background-position:88.79% 64%;transform-origin:right}
+#entrance form{position:absolute;inset:14% 7% auto;display:grid;justify-items:center;gap:3cqw;text-shadow:0 2px 3px #100000,0 0 12px #1c0403}
+#entrance label{font-size:clamp(23px,9cqw,62px);line-height:1.2;white-space:nowrap}
+#entrance input{width:74%;min-width:0;border:0;outline:none;background:transparent;border-bottom:2px solid #fdd597;text-align:center;color:#fff1cf;font:italic clamp(19px,7cqw,44px)/1.3 Georgia,serif!important;text-shadow:inherit;box-shadow:0 3px 2px -2px #160305;border-radius:0;padding:0}
+#entrance input:focus{border-color:#fff6d5}
+#entrance button{position:absolute;right:-3%;bottom:-.3em;color:inherit;text-shadow:inherit;font:bold clamp(23px,8cqw,44px) Georgia,serif!important;padding:0 .12em}
+#entrance input:placeholder-shown+button{visibility:hidden}
+#entrance [role=status]{font:16px Georgia,serif!important;margin:0}
+#entrance [role=status]:empty{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #entryDoor i{transition:transform .52s ease-in}
+ #entrance.opening i{transform:rotateY(84deg)}
+ #entrance.opening i+i{transform:rotateY(-84deg)}
+ #entrance.opening form{opacity:0}
+ #entrance.opening{opacity:0;transition:opacity .28s .27s}
+}
+@media(max-height:280px){#entryDoor{height:125dvh;bottom:-37dvh}}
 #guestRows{max-height:55dvh;overflow:auto;touch-action:pan-y;width:min(76vw,540px)}
 #guestRows div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #e2d4bd30}
 #guestRows bdi,#guestRows time{font:18px Georgia,serif!important;text-align:left;overflow-wrap:anywhere;text-transform:none}
@@ -38,6 +53,6 @@ html body:not(.editing) section button.added[data-room="pic1797593956456"].lit t
 </main><div id="finger" aria-hidden="true"><span></span></div>
 <dialog><form method="dialog"><button>×</button></form><article></article></dialog>
 <script src="/js/language.js?v=130"></script>
-<script src="/js/entrance.js?v=130"></script>
+<script src="/js/entrance.js?v=131"></script>
 <script defer src="/js/landscape.js?v=126"></script>
 <script src="/js/forward.js?v=104"></script><script src="/js/record.js?v=108"></script><script src="/js/index.js?v=130"></script></html>

@@ -3,8 +3,7 @@
  try{if(sessionStorage.getItem(key))return}catch{}
  const room=document.querySelector('main'),door=document.createElement('div');
  door.id='entrance';
- door.innerHTML='<form><label for="visitor">'+t('kim o?','who is it?')+'</label><input id="visitor" required maxlength="40" autocomplete="off" placeholder="'+t('adin veya takma adin','name or nickname')+'"><p>'+t('yazdigin isim kaydedilir, sadece ahmet gorur.','your name is saved and only ahmet can see it.')+'</p><button>'+t('kapiyi cal','knock')+'</button><p role="status"></p></form>';
- const language=change.cloneNode(true);language.removeAttribute('id');door.append(language);
+ door.innerHTML='<div id="entryDoor"><i></i><i></i><form><label for="visitor">'+t('adin ne?','your name?')+'</label><input id="visitor" required maxlength="40" autocomplete="off" enterkeyhint="go" placeholder=" " aria-description="'+t('isim ahmet icin kaydedilir','name saved for ahmet')+'"><button aria-label="'+t('gir','enter')+'">→</button><p role="status"></p></form></div>';
  room.inert=true;document.body.append(door);
  const form=door.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),status=form.lastElementChild;
  const ticket=crypto.randomUUID();
@@ -20,14 +19,15 @@
   const name=field.value.trim();
   if(!name){field.value='';field.reportValidity();return}
   field.readOnly=submit.disabled=true;
-  status.textContent='…';
+  status.textContent='';submit.textContent='…';
   let timer;
   try{
    await Promise.race([roomAdmin.knock(name,ticket),new Promise((_,reject)=>{timer=setTimeout(reject,12000)})]);
-   enter()
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches)enter();
+   else{door.classList.add('opening');setTimeout(enter,560)}
   }catch{
    status.textContent=t('kaydedilemedi, tekrar dene.','could not save, try again.');
-   field.readOnly=submit.disabled=false;
+   submit.textContent='→';field.readOnly=submit.disabled=false;
   }finally{clearTimeout(timer)}
  }
 })();
